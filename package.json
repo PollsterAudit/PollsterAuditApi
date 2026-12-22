@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node src/index.js",
     "validate": "node src/validateConfigs.js",
-    "test": "node --test"
+    "test": "node --test \"test/*.test.js\"",
+    "save-pages": "node test/pages/trim.js"
   },
   "type": "module",
   "engines": {
