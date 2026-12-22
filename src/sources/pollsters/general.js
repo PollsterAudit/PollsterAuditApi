@@ -563,7 +563,8 @@ export function mentionsResult(text, id, isResult, parties) {
  */
 export function mentionsTogether(text, values, isSame) {
     const number = "\\d{1,2}(?:\\.\\d+)?(?![\\d.,]\\d) ?%?";
-    const runs = text.matchAll(new RegExp(`(?<![\\d.,]|\\p{L})${number}(?:(?:(?<=%) ?|(?<= )| )${number}){${values.length - 1},}`, "gu"));
+    const percentages = text.replace(/(?<= )\d{1,4} (?=\d{1,2}(?:\.\d+)?%)/g, ""); // How many people - E.x. 227 37% 258 41%
+    const runs = percentages.matchAll(new RegExp(`(?<![\\d.,]|\\p{L})${number}(?:(?:(?<=%) ?|(?<= )| )${number}){${values.length - 1},}`, "gu"));
     const sorted = values.toSorted((a, b) => a - b);
     return runs.some(([run]) => {
         const numbers = run.match(/\d+(?:\.\d+)?/g).map(Number);
@@ -635,8 +636,12 @@ export async function getAnyText(file) {
         $("*").append(" ").prepend(" "); // Otherwise there's nothing between the cells of a table
         text = $("title").first().text() + " " + $("body").text();
     }
+    text = text.replace(/\s+/g, " ");
+    if (text.includes("Frequency Percent")) {
+        text = text.replace(/(?<=\p{L}\)? )\d{1,4} (?=\d{1,3}\.\d )/gu, ""); // How many people - E.x. Liberal Party 871 35.3
+    }
     // Newspapers write the small ones as words - E.x. nine per cent
-    return text.replace(/\s+/g, " ").replace(writtenPercent, word => words.indexOf(word.toLowerCase())).trim();
+    return text.replace(writtenPercent, word => words.indexOf(word.toLowerCase())).trim();
 }
 
 /**

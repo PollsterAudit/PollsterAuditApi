@@ -128,3 +128,21 @@ test("pages that only have images use the pdf that they link to", async t => {
     // Nanos only lets us use the links on Wikipedia
     assert.deepEqual((await check([createPoll({ pollster: "nanos" })], pages)).downloads, [url]);
 });
+
+test("short pages can link to the report", async t => {
+    const link = "https://example.com/tables.pdf";
+    const polls = [createPoll()];
+    const pages = { [url]: Buffer.from(`<p>Our new poll.</p><a href="${link}">Download</a>`), [link]: await createPdf([filler + article]) };
+    assert.deepEqual((await setup(t)(polls, pages)).statuses, ["same"]);
+    assert.deepEqual((await setup(t)(polls, { [url]: pages[url] })).statuses, ["images"]);
+});
+
+test("reports can include undecided voters, or only the two largest parties", async t => {
+    const getStatus = async text => (await setup(t)([createPoll()], { [url]: page(text) })).statuses;
+    const withUndecided = "Conducted from May 3 to 6, 2015. Liberal Party 28% Conservative Party 26% NDP 17% Bloc Quebecois 5% Green Party 6% Undecided 17% Total 100%";
+    assert.deepEqual(await getStatus(withUndecided), ["same"]);
+    assert.deepEqual(await getStatus(withUndecided.replace("NDP 17%", "NDP 22%")), ["unsure"]);
+    const short = "The poll of 1,204 Canadians was conducted from May 3 to 6, 2015. Nationally, the Liberals are at 34% and the Conservatives at 31%.";
+    assert.deepEqual(await getStatus(short), ["same"]);
+    assert.deepEqual(await getStatus(short.replace("34%", "38%")), ["unsure"]);
+});

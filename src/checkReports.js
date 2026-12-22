@@ -11,6 +11,7 @@ const maxOwnDays = 3; // Wikipedia is often a day or two off
 const maxLinked = 2; // PDFs from the same page
 const minMentions = 4;
 const minCharted = 5; // Fewer numbers could be from another question
+const maxScaled = 0.6; // Points, since both numbers can be rounded
 const minText = 300; // Less than this is a scan, or a page that needs a browser
 // Other errors can also be from a website that doesn't allow bots
 const deadErrors = ["ENOTFOUND", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH"];
@@ -55,18 +56,26 @@ export function compareReadings(readings, text, end, result, regions = 1) {
     const largest = known.toSorted((a, b) => result.parties[b] - result.parties[a]).slice(0, 2);
     const getUsable = (sets, least) => sets.map(parties => Object.fromEntries(Object.entries(parties).filter(([id]) => known.includes(id))))
         .filter(parties => largest.every(id => id in parties) && Object.keys(parties).length >= Math.min(least, known.length));
-    const isFound = getUsable(readings.flatMap(({ parties, others = [] }) => [parties, ...others]), 3)
+    const all = readings.flatMap(({ parties, others = [] }) => [parties, ...others]);
+    const isFound = getUsable(all, 3)
         .concat(getUsable(readings.flatMap(({ groups = [] }) => groups), 4)).some(parties => getWrong(parties).length === 0);
     // Some articles only mention the first two
-    const isShort = getUsable(readings.map(({ parties }) => parties), 2).some(parties => getWrong(parties).length === 0) &&
+    const isClose = parties => getWrong(parties).length > 0 && getWrong(parties).length <= 2 && largest.every(id => !getWrong(parties).includes(id));
+    const isShort = getUsable(all, 2).some(parties => getWrong(parties).length === 0) && !getUsable(all, 4).some(isClose) &&
         mentionsDay(text, end) && result.sample !== null && mentionsNumber(text, result.sample);
     // Others have the parties all over the text. A few large numbers could be from anywhere, so every party has to be in there
     const isMentioned = known.length >= minMentions && mentionsDay(text, end) && readings.some(({ mentions }) => mentions && known.every(id =>
         [...mentions[id] ?? []].some(value => isSameResult(result.parties[id], value))));
     const isCharted = known.length >= minCharted && mentionsDay(text, end) &&
         mentionsTogether(text, known.map(id => result.parties[id]), isSameResult);
+    // Wikipedia only has decided voters, but some reports still have the other ones in there
+    const isScaled = known.length >= minMentions && mentionsDay(text, end) && getUsable(all, known.length).some(parties => {
+        const getSum = results => known.reduce((sum, id) => sum + results[id], 0);
+        const scale = getSum(result.parties) / getSum(parties);
+        return scale > 1.03 && scale < 1.6 && known.every(id => Math.abs(result.parties[id] - parties[id] * scale) <= maxScaled);
+    });
     let differences = [];
-    if (!isFound && !isShort && !isMentioned && !isCharted) {
+    if (!isFound && !isShort && !isMentioned && !isCharted && !isScaled) {
         const [best = {}] = getUsable(readings.map(({ parties }) => parties), 4);
         differences = getWrong(best);
         // Otherwise it's another table, another poll, or a sentence that the parser doesn't understand
@@ -97,7 +106,7 @@ export function compareReadings(readings, text, end, result, regions = 1) {
 /**
  * Downloads a report, and gets its text
  *
- * @return the status if it can't be read, otherwise the file and its text
+ * @return the text and its file, or the status if it can't be read
  */
 async function getReport(url, isAbout, getFile) {
     let file;
@@ -118,10 +127,10 @@ async function getReport(url, isAbout, getFile) {
         console.warn(`Unable to read ${url}: ${error.message}`);
         return { status: "images" };
     }
-    if (text === null || text.length < minText) {
-        return { status: "images" };
+    if (text !== null && text.length >= minText && isAbout(text)) {
+        return { url, file, text };
     }
-    return isAbout(text) ? { url, file, text } : { status: "missing" };
+    return { status: text === null || text.length < minText ? "images" : "missing", url, file };
 }
 
 /**
@@ -136,7 +145,8 @@ async function findReport(url, { pollster, end }, isAbout, getFile) {
     if (report.status !== "missing" || pollster === "nanos" || url.includes("//web.archive.org/")) {
         return report;
     }
-    return getReport(`https://web.archive.org/web/${end.replaceAll("-", "")}id_/${url}`, isAbout, getFile);
+    const copy = await getReport(`https://web.archive.org/web/${end.replaceAll("-", "")}id_/${url}`, isAbout, getFile);
+    return copy.text ? copy : { ...report, status: copy.status }; // The page can still have a link to the report
 }
 
 /**
@@ -184,14 +194,14 @@ export async function checkReports(election, config, polls, { apiDir }, limit, {
         if (found.text && handler?.isReport(url)) {
             own = await Promise.resolve(handler.parse(found.file, url)).catch(() => null); // It's usually for the newer reports
         }
-        const texts = [found.text];
+        const texts = found.text ? [found.text] : [];
         const regions = new Set(group.map(({ report }) => report.region)).size;
         const compare = ({ report, result }) => {
             const parties = Object.keys(result.parties).filter(id => result.parties[id] !== null);
             const readings = texts.map(text => readAny(text, { url, parties, country: config.country.id }));
             return compareReadings(own && result.region === election.region ? [own, ...readings] : readings, texts.join(" "), report.end, result, regions);
         };
-        if (found.text && pollster !== "nanos" && group.some(check => compare(check).status === "unsure")) {
+        if (found.file && pollster !== "nanos" && (!found.text || group.some(check => compare(check).status === "unsure"))) {
             for (const link of getLinkedPdfs(found.file, found.url).slice(0, maxLinked)) {
                 limit.left--;
                 const linked = await getReport(link, text => mentionsParties(text, parties), getFile);
@@ -201,7 +211,7 @@ export async function checkReports(election, config, polls, { apiDir }, limit, {
         for (const check of group) {
             const { report } = check;
             const base = { ...report, readerVersion, differences: [], attempts: report.readerVersion === readerVersion ? report.attempts + 1 : 1 };
-            if (!found.text) {
+            if (texts.length === 0) {
                 check.report = { ...base, status: found.status };
                 continue;
             }

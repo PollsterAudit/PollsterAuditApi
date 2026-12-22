@@ -83,7 +83,7 @@ test("finds numbers that need more understanding of the sentence", () => {
 test("finds charts that have the names somewhere else", () => {
     const isSame = (a, b) => a === b;
     const values = [34, 40, 12, 3, 7, 2];
-    for (const text of ["Decided vote 40% 34% 12% 7% 3% 2% 1% Liberal", "40%34% 12%7% 3%2%", "40 34 12 7 3 2"]) {
+    for (const text of ["Decided vote 40% 34% 12% 7% 3% 2% 1% Liberal", "40%34% 12%7% 3%2%", "400 40% 340 34% 120 12% 70 7% 30 3% 20 2%", "40 34 12 7 3 2"]) {
         assert.ok(mentionsTogether(text, values, isSame), text);
     }
     for (const text of ["40% 34% 12% 7% 3% Liberal 2%", "40% 34% 12% 7% 3% 1%", "40% 9% 34% 8% 12% 6% 7% 5% 3% 4% 2%", "140 34 12 7 3 2"]) {
