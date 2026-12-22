@@ -1,3 +1,4 @@
+import { getPublication } from "../polls/polls.js";
 import { validateSchema } from "../schemas.js";
 import { writeJsonToFile } from "../utils.mjs";
 
@@ -16,7 +17,7 @@ function getPoll(poll, result, config) {
         parties: result.parties,
         others: result.others,
         sources: poll.sources.map(({ type, url, citation }) => ({
-            type, url, citation: citation ? { url: citation.url, date: citation.date } : null
+            type, url, citation: citation ? { url: citation.url, ...getPublication(citation.sourceExt), date: citation.date } : null
         }))
     };
 }

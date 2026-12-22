@@ -234,7 +234,10 @@ test("v2", () => {
             ...shared, ...result, pollsterName: "Nanos",
             sources: [
                 { type: "pollster", url: "https://nanos.co/poll.pdf", citation: null },
-                { type: "wikipedia", url: page, citation: { url: "https://nanos.co/poll.pdf", date: "2026-12-19" } }
+                {
+                    type: "wikipedia", url: page,
+                    citation: { url: null, title: "Liberals ahead", publisher: "Toronto Star", date: "2026-12-19" } // Offline
+                }
             ]
         }]
     };

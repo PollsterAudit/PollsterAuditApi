@@ -12,7 +12,7 @@ import {
     toIsoDate,
     userAgent
 } from "../utils.mjs";
-import { assignIds, getPeriod } from "../polls/polls.js";
+import { assignIds, getPeriod, getPublication } from "../polls/polls.js";
 import { Source } from "./Source.js";
 
 // What the columns are called within the wikipedia tables. Every other heading is a party, which use their abbreviation
@@ -208,31 +208,34 @@ export class WikipediaSource extends Source {
         if ($cell.text().trim() === '') {
             return null;
         }
-        // The first one that has a source. Cells can also link to notes, which don't
+        // The first one that has a link, otherwise the first offline source. Cells can also link to notes, which have neither
+        let offline = null;
         for (const href of $cell('a[href]').toArray().map(el => $cell(el).attr('href'))) {
             if (this.isExternalLink(href)) { // Not using wikipedia citations, using direct link
                 return { url: href, date: null };
             }
             const citation = href.startsWith('#') ? this.getReference($, references.get(href.substring(1))) : null;
-            if (citation) {
+            if (citation?.url) {
                 return citation;
             }
+            offline ??= citation;
         }
-        return null;
+        return offline;
     }
 
     /**
-     * Gets the citation from an entry in the list of references, or null if it doesn't link to a source
+     * Gets the citation from an entry in the list of references, or null if it isn't a source. The url is null if it's
+     * offline, which most of the older ones are
      */
     getReference($, reference) {
         // Find the link inside .reference-text > cite > a
         const $ref = $(reference);
         const url = $ref.find('.reference-text cite a[href]').toArray()
-            .map(el => $(el).attr('href')).find(href => this.isExternalLink(href));
-        if (!url) {
+            .map(el => $(el).attr('href')).find(href => this.isExternalLink(href)) ?? null;
+        const { date, sourceExt } = this.getReferenceDetails($ref);
+        if (!url && !getPublication(sourceExt).title) {
             return null;
         }
-        const { date, sourceExt } = this.getReferenceDetails($ref);
         return { url, date, ...(sourceExt ? { sourceExt } : {}) };
     }
 

@@ -43,3 +43,11 @@ export function getPeriod(election, date) {
 export function getMainResult(poll, election) {
     return poll.results.find(result => result.region === election.region) ?? null;
 }
+
+/**
+ * Gets the title and publisher of a citation. Wikipedia adds these to its references using the OpenURL format
+ */
+export function getPublication(sourceExt) {
+    const get = (...names) => names.map(name => sourceExt?.[name]?.trim()).find(value => value) ?? null;
+    return { title: get("rft.atitle", "rft.btitle"), publisher: get("rft.jtitle", "rft.pub") };
+}

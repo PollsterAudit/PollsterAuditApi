@@ -148,3 +148,13 @@ test("the date of a citation can be missing or invalid", () => {
     assert.deepEqual(getCitation('<span title="rft.date=2015-10&amp;rft.pub=Gallup"></span>'),
         { url, date: "2015-10", sourceExt: { "rft.pub": "Gallup" } });
 });
+
+test("offline sources keep their details, but a link is better", () => {
+    const offline = '<li id="cite_note-1"><span class="reference-text"><cite><a href="/wiki/Star">Star</a></cite>' +
+        '<span title="rft.jtitle=Toronto+Star&amp;rft.atitle=Tied&amp;rft.date=1988-11-14"></span></span></li>';
+    const getCitation = cell => parse(createPage(columns, [row.with(2, cell)],
+        offline + createReference("cite_note-2", '<a href="https://example.com/a">Poll</a>')))[0].sources[0].citation;
+    assert.deepEqual(getCitation('<a href="#cite_note-1">[1]</a>'),
+        { url: null, date: "1988-11-14", sourceExt: { "rft.jtitle": "Toronto Star", "rft.atitle": "Tied" } });
+    assert.equal(getCitation('<a href="#cite_note-1">[1]</a><a href="#cite_note-2">[2]</a>').url, "https://example.com/a");
+});

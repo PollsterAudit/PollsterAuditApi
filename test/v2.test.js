@@ -22,7 +22,7 @@ function createPoll({ end, pollster = "nanos", regions = ["ca"], name = pollster
             ({ region, sample: 1000 - i, marginOfError: 3, parties: { "ca-lpc": 40 + i }, others: null })),
         sources: [{
             type: "wikipedia", url, retrieved: "2026-12-19", position: 0,
-            citation: { url, date: null, sourceExt: { "rft.pub": "Nanos" } }, raw: { pollster: name, method: "Telephone" }
+            citation: { url, date: null, sourceExt: { "rft.pub": "Nanos", "rft.btitle": "Weekly report" } }, raw: { pollster: name, method: "Telephone" }
         }]
     };
 }
@@ -67,7 +67,7 @@ test("polls only have what's useful to others", t => {
         id: "ca-federal-46/nanos/2026-12-11/1", period: "pre-campaign_period", pollster: "nanos", pollsterName: "Nanos",
         dates: { start: null, end: "2026-12-11", precision: "day" }, methods: ["telephone"], rolling: null,
         sample: 1000, marginOfError: 3, parties: { "ca-lpc": 40 }, others: null,
-        sources: [{ type: "wikipedia", url, citation: { url, date: null } }]
+        sources: [{ type: "wikipedia", url, citation: { url, title: "Weekly report", publisher: "Nanos", date: null } }]
     });
     assert.deepEqual([polls[1].pollster, polls[1].pollsterName], [null, "New"]);
 });

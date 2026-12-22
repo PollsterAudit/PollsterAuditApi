@@ -104,7 +104,7 @@ export function publishV1(config, pollsByElection, { baseUrl, outputDir }) {
         citations[year] = {
             "wikipedia": {
                 [source.url]: polls.flatMap(poll => poll.sources)
-                    .filter(source => source.type === "wikipedia" && source.citation)
+                    .filter(source => source.type === "wikipedia" && source.citation?.url)
                     .map(source => source.citation)
             }
         };

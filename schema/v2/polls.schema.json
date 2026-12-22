@@ -124,7 +124,7 @@
                   ]
                 },
                 "citation": {
-                  "description": "The source that Wikipedia links to. null if it's offline, or if this source is the pollster",
+                  "description": "The source that Wikipedia uses. null if it doesn't have one, or if this source is the pollster",
                   "anyOf": [
                     {
                       "type": "null"
@@ -133,15 +133,44 @@
                       "type": "object",
                       "required": [
                         "url",
+                        "title",
+                        "publisher",
                         "date"
                       ],
                       "additionalProperties": false,
                       "properties": {
                         "url": {
-                          "description": "Where the poll was published",
-                          "allOf": [
+                          "description": "Where the poll was published, or null if it's offline, such as an old newspaper",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
                             {
                               "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "description": "The title of the article or report",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          ]
+                        },
+                        "publisher": {
+                          "description": "The newspaper, website, or company that published it",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string",
+                              "minLength": 1
                             }
                           ]
                         },

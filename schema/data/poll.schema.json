@@ -205,7 +205,7 @@
           "minimum": 0
         },
         "citation": {
-          "description": "The source that Wikipedia links to, or null if it's offline",
+          "description": "The source that Wikipedia uses, or null if it doesn't have one that we can read",
           "anyOf": [
             {
               "type": "null"
@@ -219,8 +219,11 @@
               "additionalProperties": false,
               "properties": {
                 "url": {
-                  "description": "Where the poll was published",
-                  "allOf": [
+                  "description": "Where the poll was published, or null if it's offline. The details are in sourceExt",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
                     {
                       "$ref": "../common.schema.json#/definitions/scrapedUrl"
                     }
