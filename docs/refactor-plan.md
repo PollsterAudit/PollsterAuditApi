@@ -262,6 +262,7 @@ Only reports that a post on nanos.co links to are used. For most of 2025 the pos
   can read.
 - The 2006 poll from Strategic Counsel on January 10th has a margin of error of 1500. That's a mistake on Wikipedia,
   the sample size is in the wrong column. It should be fixed there.
+- The Irish poll from Millward Brown on February 14th 2018 adds up to 106%. Wikipedia has the same numbers.
 - The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
 - `28-29` for the PCs in October 1972 is published as `28`.
 - `2026` only has a pre-campaign period. The campaign has to be added to the config when the election is called.
