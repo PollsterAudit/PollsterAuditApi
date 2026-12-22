@@ -41,7 +41,7 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 - 🌎 **Plans for expansion**:
     - Provincial-level polling
     - Issue-based and leadership polling
-    - Direct parsing from pollster websites (less reliance on third parties). Reports from Nanos are already compared with Wikipedia to find mistakes
+    - Direct parsing from pollster websites (less reliance on third parties). Reports from Nanos are already used if Wikipedia links to them, and compared to find [mistakes](docs/wikipedia-mistakes.md)
     - Automatically updating wikipedia with polls from credible sources
 
 We prioritize **verifiable and transparent sources** and aim to include citations for all polling data.   

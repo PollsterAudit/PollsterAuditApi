@@ -4,8 +4,7 @@ Written 2026-12-21. The goal is to support three things that the old code couldn
 pollsters, regional results, and other countries. `/v1/` has to keep working the whole time, since pollsteraudit.ca
 reads it.
 
-**Every phase is done.** Using the numbers from Nanos is built but turned off, since that needs their permission first. See
-[what's next](#whats-next).
+**Every phase is done**, and the numbers from Nanos are used since December 22nd 2026. See [what's next](#whats-next).
 
 ## What was in the way
 
@@ -153,17 +152,32 @@ The pollster's own numbers win, and Wikipedia fills in whatever is missing. Both
 but the numbers don't, keep the pollster's version and send it to Discord. Those are either a mistake on Wikipedia or
 a bug in our parser, and both are worth seeing.
 
-`merge.js` does all of this. It only gets polls from Wikipedia for as long as Nanos has `compareOnly` turned on.
+`merge.js` does all of this.
+
+### Using the numbers from Nanos
+
+On December 22nd 2026, Nanos said that we can use their data as long as it's from the same link as on Wikipedia. So a report
+is only used while Wikipedia links to that exact file, for a poll that ended on the same day.
+
+- **This is checked on every update.** If the link on Wikipedia changes, the numbers of that report are removed again. The
+  history of the `api` branch still has them.
+- **Reports with another link are only compared**, and their numbers are never saved.
+- **Reports are found using the links on Wikipedia too**, since the posts on nanos.co only go back a year.
+- **The tables on SharePoint and the data portal aren't part of this**, so there are no regional results from Nanos.
+
+81 of the 85 polls from Nanos use their report. Two have another link on Wikipedia, and two have a dead link. Compared with
+only using Wikipedia, this changed 12 polls in `/v1/`.
 
 ### Comparing reports
 
-`compareOnly` sources never change the api, and their numbers are never saved. `compare.js` looks for the same poll on Wikipedia, and Discord gets a message
-if any number isn't exactly the same. It doesn't use the 0.5 points from merging, since that would hide small mistakes.
+`compare.js` looks for the same poll on Wikipedia, and Discord gets a message if any number isn't exactly the same. It doesn't use the 0.5 points from merging, since that would hide small mistakes.
 
-- **`_saved/compared/` never has the numbers in it**, even with `compareOnly` turned off. The `api` branch is public and the reports are copyrighted. It only
-  has the link, a hash of what Wikipedia has, and which parties are different.
+- **New pollsters start with `compareOnly` turned on.** Those never change the api, and their numbers are never saved. Ask
+  the pollster before turning it off.
+- **`_saved/compared/` never has the numbers in it.** The `api` branch is public, and it also has the reports that we can't
+  use. It only has the link, a hash of what Wikipedia has, and which parties are different.
 - **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 are downloaded per update, so
-  the first 11 updates catch up with the older ones.
+  the first 17 updates catch up with the older ones. Until then, those polls have the numbers from Wikipedia.
 - **Problems are sent again if Discord was down**, since they stay in the file until they're fixed.
 
 ### Failures
@@ -206,7 +220,7 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 1. **Saved pages as tests.** Done. `test/pages/` has a trimmed copy of each page, and `test/expected/` has their output.
 2. **IDs and countries.** Done. The config is in `config/ca/`, and gets checked before every update.
 3. **Split the steps.** Done. `/v1/` is exactly the same as before.
-4. **First pollster.** Done. Nanos is being compared, and its numbers can be used by turning off `compareOnly`.
+4. **First pollster.** Done. The numbers from Nanos are used, and compared with Wikipedia.
 5. **`/v2/` and regions.** Done. Canada has 1,069 regional results from 15 elections, using the tables on Wikipedia.
 6. **Second country.** Done. Ireland has 306 polls, for the elections in 2020, 2024, and the next one.
 
@@ -239,49 +253,22 @@ If a page with national polls fails before it was ever saved, the whole update s
 ## What's next
 
 **More regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full
-tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers, so ask them before
-republishing any of this.
+tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
+doesn't use these for its regional tables, so their permission doesn't include them.
 
-**Using the numbers from Nanos.** Set `compareOnly` to `false` in `config/ca/sources.json`. With the reports until December
-11th 2026 that changes exactly the 9 polls below, and nothing else in `/v1/`. It makes their numbers public, so ask
-them first, and run the comparison for a few weeks.
-
-### Nanos compared with Wikipedia
-
-On December 21st 2026, 42 of the 51 national reports matched exactly. These didn't:
-
-| Poll | What Wikipedia should change |
-| --- | --- |
-| 2026-12-11 | GPC and PPC are swapped |
-| 2026-12-04 | Margin of error |
-| 2026-11-27 | Margin of error, PPC |
-| 2026-11-06 | Sample size |
-| 2026-10-30 | NDP. The report itself has GPC and PPC swapped between its text and its chart |
-| 2026-10-23 | GPC and PPC are swapped |
-| 2026-10-16 | PPC |
-| 2026-03-13 | LPC |
-| 2026-02-27 | BQ and GPC are swapped |
-
-Only reports that a post on nanos.co links to are used. For most of 2025 the posts don't link to one.
+**Fixing Wikipedia.** Every mistake that we know of is in [wikipedia-mistakes.md](wikipedia-mistakes.md), for one large edit.
 
 ## Decisions for you
 
-- **Can we republish the numbers from Nanos?** Their reports say that they're copyrighted. This is needed for both of the
-  things above. Wikipedia's content has a clear license.
 - **Should `/v1/` ever go away?** I'd keep it, since it's a small file. Other people may be using it.
 
 ## Smaller things that are left
 
 - 116 polls still have no source in `/v2/`, and 95 of those are from 2006. Wikipedia doesn't have a source for most of them.
-- The 2006 poll from Strategic Counsel on January 10th has a margin of error of 1500. That's a mistake on Wikipedia,
-  the sample size is in the wrong column. It should be fixed there.
-- The Irish poll from Millward Brown on February 14th 2018 adds up to 106%. Wikipedia has the same numbers.
-- The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
 - `28-29` for the PCs in October 1972 is published as `28`. Anything else would be a guess, and would change `/v1/`.
-- `2026` only has a pre-campaign period. When the election is called, add the campaign to `elections.json` with its dates.
+- `2026` only has a pre-campaign period. The election is scheduled for October 15th 2029, but can be called earlier. Once it
+  is, add the campaign to `elections.json` with its dates.
 - `country` is `null` for crt telephone interviewing systems, IQOP, Multi-Réso, and Pluriel Research. I couldn't find where
   they're from.
 - cheerio still asks for old versions of `parse5` and `css-what`, which `npm audit` reports. `overrides` in `package.json`
   uses the fixed ones, so remove that once cheerio does.
-- These add up to more than 103%, and Wikipedia has the same numbers: CROP on May 25th 1989 in Quebec (120%), Gallup in
-  January 1965 in Quebec (110%), Léger on May 28th 1997 in Quebec (106%), and Angus Reid on May 8th 1997 in Quebec (104%).

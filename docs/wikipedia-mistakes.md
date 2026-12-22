@@ -1,0 +1,140 @@
+# Mistakes on Wikipedia
+
+Notes for one large edit, checked on 2026-12-22. Nothing here has been changed on Wikipedia yet. Our own
+numbers for the next election and 2025 get fixed on the first update after an edit. The older pages are locked, so run the
+"clean" workflow (`run-clean.yml`) once after editing those.
+
+Dates are the last day of polling, which is how the tables list them.
+
+## Confirmed
+
+I compared each of these with the source that Wikipedia links to.
+
+### [Next election](https://en.wikipedia.org/wiki/Opinion_polling_for_the_46th_Canadian_federal_election)
+
+| Poll | Column | Wikipedia has | Should be |
+| --- | --- | --- | --- |
+| Nanos, 2026-12-11 | GPC, PPC | 3.4, 2.7 | 2.7, 3.4 |
+| Nanos, 2026-12-04 | Margin of error | 3.1 | 3.0 |
+| Nanos, 2026-11-27 | PPC | 3.9 | 3.7 |
+| Nanos, 2026-11-27 | Margin of error | 3.1 | 3.0 |
+| Nanos, 2026-11-06 | Sample size | 1,000 | 1,011 |
+| Nanos, 2026-10-30 | NDP | 12.9 | 13.6 |
+| Nanos, 2026-10-23 | GPC, PPC | 2.3, 2.0 | 2.0, 2.3 |
+| Nanos, 2026-10-16 | PPC | 1.6 | 1.2 |
+| Nanos, 2026-03-13 | LPC | 47.8 | 47.6 |
+| Nanos, 2026-02-27 | BQ, GPC | 5.1, 4.9 | 4.9, 5.1 |
+| Nanos, 2025-10-31 | Sample size | 924, which is only the decided voters | 1,060 |
+| Nanos, 2025-09-19 | GPC | 3.2 | 3.4 |
+| Nanos, 2025-05-23 | Sample size | 1,127 | 1,081 |
+| Nanos, the 5 polls from 2025-05-02 to 2025-05-30 | Method | Telephone | Telephone and online. The reports say "hybrid telephone and online" |
+| Liaison, 2026-07-18 | BQ, NDP, GPC, PPC, others | 5, 10, 1, 1, 0 | 6, 12, 2, 2, 1 |
+| Liaison, 2026-06-27 | BQ, NDP, PPC | 5, 11, 1 | 6, 13, 2 |
+
+Both Liaison polls mix two charts. The LPC and CPC are from the one with decided voters, and the rest are from the one that
+includes undecided voters.
+
+These have the wrong link:
+
+| Poll | Links to | Should link to |
+| --- | --- | --- |
+| Nanos, 2026-06-12 | An article from Abacus Data | https://nanos.co/wp-content/uploads/2026/06/PN-Political-Package-2026-06-12-FOR-RELEASE.pdf |
+| Nanos, 2026-02-20 | A table on SharePoint | https://nanos.co/wp-content/uploads/2026/02/Political-Package-20260220klv038-FOR-RELEASE.pdf |
+| Nanos, 2025-12-26 | A page that doesn't exist (404) | I couldn't find it |
+| Nanos, 2025-12-19 | A page that doesn't exist (404) | I couldn't find it |
+| Liaison, 2026-08-22 | The report from the week before, which ends on August 15th | I couldn't find it. The numbers are the same as that week too, so check those |
+
+We only use the numbers from Nanos if Wikipedia has the same link, so fixing the first two also makes us use those reports.
+
+### Older elections
+
+| Page | Poll | Column | Wikipedia has | Should be |
+| --- | --- | --- | --- | --- |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Nanos, 2021-12-10 | PPC | 6.7 | 4.7. The source has 5.7 four weeks later, after going up by 1.0 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Pallas, 2024-04-08, Quebec | Margin of error | 2, which is for all of Canada | About 3.7 for 700 people. The source only says that it's higher |
+| [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Strategic Counsel, 2006-01-10 | Margin of error | 1500, which is the sample size | 2.5, and a sample size of 1,500 |
+| [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Léger, 2005-12-07 | Link | A report from November 10th 2005 | I couldn't find it |
+| [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Léger, 2004-05-31, Quebec | Margin of error | 1.8, which is for all of Canada | 3.1 |
+| [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ekos, 2003-02-20, Alberta | Canadian Alliance | 32 | 30 |
+
+## Probably wrong
+
+I couldn't open the source of these, or it doesn't settle it. Check them before changing anything.
+
+### The numbers add up to too much
+
+| Poll | Total |
+| --- | --- |
+| CROP, 1989-05-25, Quebec | 120% |
+| Gallup, January 1965, Quebec | 110% |
+| CROP, June 1980 | 109% |
+| Millward Brown, 2018-02-14, Ireland | 106% |
+| Léger, 1997-05-28, Quebec | 106% |
+| Angus Reid, 1997-05-08, Quebec | 104% |
+| Compass, 1997-04-25 | 104% |
+| Gallup, July 1979 | 104% |
+
+Gallup in August 1953 only adds up to 88%, and Ipsos on 2001-03-10 to 93%, even though both have a number for others. Polls
+without a number for others aren't in this list, since the smaller parties are just missing.
+
+### The margin of error is too small for the sample size
+
+| Poll | Sample size | Margin of error | Expected |
+| --- | --- | --- | --- |
+| Narrative Research, 2024-08-18, each Atlantic province | 300 to 400 | 2.6, which fits all 1,450 people | 4.9 to 5.7 |
+| Corbett Communications, 2019-07-10, Ontario | 481 | 3 | 4.5 |
+| Environics, 2001-01-15, Alberta | 221 | 2.7 | 6.6 |
+| Sorecom, 1984-05-30, Quebec | 2,031 | 1.25 | 2.2 |
+
+### The link is older than the poll, or it's for another poll
+
+| Poll | Links to |
+| --- | --- |
+| Harris-Decima, 2007-11-12 | An article from 2007-10-03. The poll from 2007-10-03 has no source, so this link is probably in the wrong row |
+| Decima, 2007-04-21 | An article from 2007-01-18 |
+| Ipsos, 2004-02-12, Alberta | A release from 2004-01-23 |
+| Ipsos, 2002-07-18, Alberta | A release from 2002-05-31 |
+| Angus Reid, 2008-05-19 | The same article as Strategic Counsel on 2008-06-09 |
+| Behaviour & Attitudes, 2016-12-13, Ireland | The report from November 2016 |
+
+### Two polls have the same numbers
+
+One of them could've been copied by mistake. Polls from a few days apart are left out, since that's normal during a campaign.
+
+- Nanos on 2023-07-14 and 2023-08-11, and on 2022-12-30 and 2023-01-06
+- Nanos on 2016-10-14 and 2016-11-11. Wikipedia matches the reports, so this could be a mistake by Nanos
+- Harris-Decima on 2011-01-16 and 2011-02-27
+- Strategic Counsel on 2005-12-03 and 2005-12-11
+
+## The source is unclear
+
+- **Nanos, 2026-10-30, GPC and PPC.** The text of the report has 1.9 and 2.7, and its chart has 2.7 and 1.9. Wikipedia uses the
+  chart. We keep Wikipedia's numbers for these two.
+
+## Polls without a source
+
+| Page | Polls |
+| --- | --- |
+| Next election | Abacus Data 2026-06-17 |
+| 2025 | JL Partners 2025-04-16 |
+| 2019 | MQO Research 2019-01-27, regional |
+| 2008 | Harris-Decima 2008-09-24, 2008-03-16 and 2007-10-03, Decima 2007-03-25 and 2006-09-04, Strategic Counsel 2008-04-13 and 2008-02-17, Environics 2006-10-12, Ipsos 2006-08-24 |
+| 2006 | 95 polls |
+| 2004 | Nanos 2004-06-18, 2004-06-16 and 2004-06-07, Ekos 2001-12-12, and two regional ones from Nanos on 2004-06-24 |
+| 1997 | Angus Reid 1995-11-01, regional |
+| Ireland, 2020 | Survation 2020-02-02, Ireland Thinks 2019-12-24 |
+
+## Looks wrong, but isn't
+
+These match their source, so leave them alone.
+
+- Angus Reid on 2021-04-25 adds up to 103% because of rounding.
+- Campaign Research on 2019-10-19 and 2019-10-20, Ipsos on 2012-04-05, and Angus Reid on 2023-06-03 have a small margin of
+  error, but that's what the pollster published.
+- Ipsos on 2017-03-30 and 2017-09-27, and Liaison on 2026-10-17 and 2026-10-31, really do have the same numbers.
+
+## How these were found
+
+Discord gets a message whenever a report from Nanos doesn't match. Everything else came from checking every saved poll for its
+total, its margin of error, links that are older than the poll or shared by two polls, and repeated numbers. That doesn't find
+a wrong number that still looks normal, so there could be more in polls that aren't from Nanos.

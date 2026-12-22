@@ -138,6 +138,25 @@ test("reports from pollsters are compared, but don't change the api unless wikip
     assertSameFiles(fourth.outputDir + "v1", first.outputDir + "v1");
 });
 
+test("the numbers from a report replace the ones on wikipedia if it has the same link", async t => {
+    const run = setup(t);
+    const getReport = url => url === reportUrl ? createPdf(createReport()) : getPosts();
+    const link = /https:\/\/nanos\.co\/[^"]*2026-12-11[^"]*\.pdf/g;
+    const edit = (html, name) => name === "2026" ? html.replace(link, reportUrl) : html;
+    const getPoll = ({ outputDir }) => JSON.parse(fs.readFileSync(outputDir + "v2/ca/federal-46/polls.json", "utf8"))
+        .polls.find(poll => poll.id === "ca-federal-46/nanos/2026-12-11/1");
+    const readV1 = ({ outputDir }) => fs.readFileSync(outputDir + "v1/2026/pre-campaign_period.json", "utf8");
+    const first = await run("first", "missing", { getReport, edit });
+    assert.deepEqual([getPoll(first).sample, getPoll(first).parties["ca-lpc"]], [1043, 40.1]);
+    assert.deepEqual(getPoll(first).sources.map(source => source.type), ["pollster", "wikipedia"]);
+    assert.match(readV1(first), /"nanos[^\]]*40\.1/i);
+    // Wikipedia's numbers are back once the link is gone
+    const second = await run("second", "first", { getReport });
+    assert.notEqual(getPoll(second).parties["ca-lpc"], 40.1);
+    assert.ok(!fs.existsSync(second.outputDir + "_saved/polls/ca-federal-46/nanos.json"));
+    assert.notEqual(readV1(second), readV1(first));
+});
+
 test("a table with other columns uses the saved polls", async t => {
     const run = setup(t);
     const first = await run("first");
