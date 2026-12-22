@@ -106,6 +106,7 @@ These are from Ireland:
 | Next | Ireland Thinks, 2026-10-02 | PBP–Solidarity | 3 | 2 |
 | 2024 | Ipsos MRBI, 2020-06-14 | Fianna Fáil | 13 | 14 |
 | 2020 | Behaviour & Attitudes, 2018-03-13 | Solidarity–PBP | 2 | 1 |
+| 2020 | Behaviour & Attitudes, 2017-09-12 | Independent Alliance | 4 | 3 |
 
 ## Probably wrong
 
