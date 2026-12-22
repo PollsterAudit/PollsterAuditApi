@@ -4,8 +4,8 @@ Written 2026-12-21. The goal is to support three things that the old code couldn
 pollsters, regional results, and other countries. `/v1/` has to keep working the whole time, since pollsteraudit.ca
 reads it.
 
-**Every phase is done.** Two things are built but turned off or empty, since they need a decision first: using the numbers
-from Nanos, and regional results. See [what's next](#whats-next).
+**Every phase is done.** Using the numbers from Nanos is built but turned off, since that needs their permission first. See
+[what's next](#whats-next).
 
 ## What was in the way
 
@@ -55,6 +55,7 @@ src/
   sources/
     Source.js           fetch() and parse(), returns polls
     wikipedia.js
+    wikipediaRegions.js the tables that only have one region
     pollsters/nanos.js  one file per pollster
   compare.js            compares the reports of a pollster with Wikipedia
   savedPolls.js         the polls from the last update
@@ -206,8 +207,21 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 2. **IDs and countries.** Done. The config is in `config/ca/`, and gets checked before every update.
 3. **Split the steps.** Done. `/v1/` is exactly the same as before.
 4. **First pollster.** Done. Nanos is being compared, and its numbers can be used by turning off `compareOnly`.
-5. **`/v2/` and regions.** Done. `/v2/` publishes regional results as soon as a source has them, but none do yet.
+5. **`/v2/` and regions.** Done. Canada has 1,069 regional results from 15 elections, using the tables on Wikipedia.
 6. **Second country.** Done. Ireland has 306 polls, for the elections in 2020, 2024, and the next one.
+
+## Regional results
+
+These come from the tables for each province on the Wikipedia pages that we already use. They're in `wikipediaRegions` within
+`sources.json`, separate from the national ones, so a problem with one of these tables never holds back the national polls.
+
+- Wikipedia doesn't say which rows are from the same poll. Rows with the same pollster, day, and citation as another poll
+  are added to it. That makes 461 of the results part of a national poll. The others are polls with only regional results,
+  and their number starts with `r`.
+- "Prairies" on the pages from 1993 to 2004 means Manitoba and Saskatchewan, so that's `ca-sk-mb`.
+- Toronto, the Greater Toronto Area, Peel, and Mississauga have a few polls too. They're left out, since they aren't provinces
+  or groups of them.
+- Many rows from the 1990s only have the main parties, so they add up to less than 100%.
 
 ## Adding a country
 
@@ -224,8 +238,8 @@ If a page fails before it was ever saved, the whole update stops. So try a new c
 
 ## What's next
 
-**Regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full tables
-on SharePoint, which I haven't opened. Nanos also sells a data portal with regional numbers, so ask them before
+**More regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full
+tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers, so ask them before
 republishing any of this.
 
 **Using the numbers from Nanos.** Set `compareOnly` to `false` in `config/ca/sources.json`. With the reports until December
@@ -252,21 +266,22 @@ Only reports that a post on nanos.co links to are used. For most of 2025 the pos
 
 ## Decisions for you
 
-- **Can we republish regional tables?** Wikipedia's content has a clear license. The reports from Nanos say that they're
-  copyrighted.
+- **Can we republish the numbers from Nanos?** Their reports say that they're copyrighted. This is needed for both of the
+  things above. Wikipedia's content has a clear license.
 - **Should `/v1/` ever go away?** I'd keep it, since it's a small file. Other people may be using it.
 
 ## Smaller things that are left
 
-- 128 polls still have no source in `/v2/`. Wikipedia either has no reference for them, or one without a title that we
-  can read.
+- 116 polls still have no source in `/v2/`, and 95 of those are from 2006. Wikipedia doesn't have a source for most of them.
 - The 2006 poll from Strategic Counsel on January 10th has a margin of error of 1500. That's a mistake on Wikipedia,
   the sample size is in the wrong column. It should be fixed there.
 - The Irish poll from Millward Brown on February 14th 2018 adds up to 106%. Wikipedia has the same numbers.
 - The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
-- `28-29` for the PCs in October 1972 is published as `28`.
-- `2026` only has a pre-campaign period. The campaign has to be added to the config when the election is called.
-- `country` is `null` for Complan, Comquest, crt telephone interviewing systems, Delphi Polling, GPC P.A., and Pluriel
-  Research.
-- `npm audit` still reports 8 issues that all come from cheerio, which has no fixed version yet. We only parse pages
-  from Wikipedia, so the risk is low.
+- `28-29` for the PCs in October 1972 is published as `28`. Anything else would be a guess, and would change `/v1/`.
+- `2026` only has a pre-campaign period. When the election is called, add the campaign to `elections.json` with its dates.
+- `country` is `null` for crt telephone interviewing systems, IQOP, Multi-Réso, and Pluriel Research. I couldn't find where
+  they're from.
+- cheerio still asks for old versions of `parse5` and `css-what`, which `npm audit` reports. `overrides` in `package.json`
+  uses the fixed ones, so remove that once cheerio does.
+- These add up to more than 103%, and Wikipedia has the same numbers: CROP on May 25th 1989 in Quebec (120%), Gallup in
+  January 1965 in Quebec (110%), Léger on May 28th 1997 in Quebec (106%), and Angus Reid on May 8th 1997 in Quebec (104%).

@@ -36,7 +36,7 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 
 ## 📦 Current Data Source
 
-- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada and Ireland. Only `/v2/` has Ireland.
+- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada and Ireland. Only `/v2/` has Ireland and regional results.
 - 🧪 **Federal polling only** for now (national voting intention).
 - 🌎 **Plans for expansion**:
     - Provincial-level polling
