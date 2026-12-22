@@ -74,6 +74,8 @@ I couldn't open the source of these, or it doesn't settle it. Check them before 
 | Compass, 1997-04-25 | 104% |
 | Gallup, July 1979 | 104% |
 
+Totals up to 103% are left out, since that can be rounding.
+
 Gallup in August 1953 only adds up to 88%, and Ipsos on 2001-03-10 to 93%, even though both have a number for others. Polls
 without a number for others aren't in this list, since the smaller parties are just missing.
 
@@ -99,8 +101,11 @@ without a number for others aren't in this list, since the smaller parties are j
 
 ### Two polls have the same numbers
 
-One of them could've been copied by mistake. Polls from a few days apart are left out, since that's normal during a campaign.
+One of them could've been copied by mistake. Polls from a few days apart are left out, since that's normal during a campaign. So
+are 10 pairs from Gallup between 1950 and 1988, since whole percentages without a sample size often repeat.
 
+- Ekos on 2008-09-30 and 2008-10-07, and on 2008-10-02 and 2008-10-09. Both are exactly a week apart, so several rows could've
+  been copied
 - Nanos on 2023-07-14 and 2023-08-11, and on 2022-12-30 and 2023-01-06
 - Nanos on 2016-10-14 and 2016-11-11. Wikipedia matches the reports, so this could be a mistake by Nanos
 - Harris-Decima on 2011-01-16 and 2011-02-27
