@@ -89,5 +89,5 @@ function parseRolling(...items) {
 }
 //endregion
 
-export { userAgent, writeJsonToFile, writeToFile, getJsonFile, parseCleanFloat, parseDate, toIsoDate,
+export { userAgent, writeJsonToFile, writeToFile, getJsonFile, removeFootnotes, parseCleanFloat, parseDate, toIsoDate,
     cleanPollingFirmName, normalizePollingFirmName, parseMethods, parseRolling };

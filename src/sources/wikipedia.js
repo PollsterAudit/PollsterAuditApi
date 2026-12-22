@@ -8,6 +8,7 @@ import {
     parseDate,
     parseMethods,
     parseRolling,
+    removeFootnotes,
     toIsoDate,
     userAgent
 } from "../utils.mjs";
@@ -68,7 +69,7 @@ export class WikipediaSource extends Source {
 
         const polls = source.tables.flatMap(options => {
             const { table, columns } = this.getTable($, options, config.parties);
-            const rows = this.parseTable($, table, columns);
+            const rows = this.parseTable($, table, columns, options);
             if (rows.length === 0) { // Also prevents publishing an empty table if the page is broken
                 throw new Error(`No polls found under ${options.section}`);
             }
@@ -111,7 +112,7 @@ export class WikipediaSource extends Source {
     /**
      * Finds the table below a header, and which column of it has each heading
      */
-    getTable($, { section, headings }, parties) {
+    getTable($, { section, headings, names }, parties) {
         // Find the header element that contains the name
         const checkHeaderName = section.trim().toUpperCase();
         const elements = $("h1, h2, h3, h4, h5, h6, table").toArray();
@@ -126,7 +127,7 @@ export class WikipediaSource extends Source {
             throw new Error(`Failed to find a table after the header: ${section}`);
         }
         return {
-            columns: this.getColumns($, element, section, headings, parties),
+            columns: this.getColumns($, element, section, headings, parties, names),
             table: tabletojson.convert($.html(element), {
                 forceIndexAsNumber: true,
                 stripHtmlFromCells: false // False so that we can extract url's from sources/citations
@@ -138,17 +139,18 @@ export class WikipediaSource extends Source {
      * Finds which column has each heading, using the first row of the table. <br>
      * Wikipedia editors can move columns at any time. Without this, we would publish the results under the wrong party.
      */
-    getColumns($, table, section, headings, parties) {
+    getColumns($, table, section, headings, parties, customNames = {}) {
+        // Remove footnotes, brackets, & formatting - E.x. Margin<br>of error[2] -> marginoferror
+        const normalize = text => text.replace(/\[[^\]]*\]|\([^)]*\)|[^\p{L}]/gu, "").toLowerCase();
         const names = $(table).find("tr").first().children("th, td").toArray().map(el => {
             const cell = $(el).clone();
             cell.find("style").remove();
-            // Remove footnotes, brackets, & formatting - E.x. Margin<br>of error[2] -> marginoferror
-            return cell.text().replace(/\[[^\]]*\]|\([^)]*\)|[^\p{L}]/gu, "").toLowerCase();
+            return normalize(cell.text());
         });
         const columns = {};
         for (const heading of headings) {
-            const expected = columnNames[heading] ??
-                [parties.find(party => party.id === heading).abbreviations[0].toLowerCase()];
+            const expected = customNames[heading] ? [normalize(customNames[heading])] : columnNames[heading] ??
+                [normalize(parties.find(party => party.id === heading).abbreviations[0])];
             const matches = names.flatMap((name, i) => expected.includes(name) ? [i] : []);
             if (matches.length !== 1) {
                 throw new Error(`Expected a single column for '${heading}' under ${section}, but found ` +
@@ -206,16 +208,25 @@ export class WikipediaSource extends Source {
         if ($cell.text().trim() === '') {
             return null;
         }
-        const href = $cell('a[href]').toArray().map(el => $cell(el).attr('href'))
-            .find(href => href.startsWith('#') || this.isExternalLink(href));
-        if (!href) {
-            return null;
+        // The first one that has a source. Cells can also link to notes, which don't
+        for (const href of $cell('a[href]').toArray().map(el => $cell(el).attr('href'))) {
+            if (this.isExternalLink(href)) { // Not using wikipedia citations, using direct link
+                return { url: href, date: null };
+            }
+            const citation = href.startsWith('#') ? this.getReference($, references.get(href.substring(1))) : null;
+            if (citation) {
+                return citation;
+            }
         }
-        if (!href.startsWith('#')) { // Not using wikipedia citations, using direct link
-            return { url: href, date: null };
-        }
+        return null;
+    }
+
+    /**
+     * Gets the citation from an entry in the list of references, or null if it doesn't link to a source
+     */
+    getReference($, reference) {
         // Find the link inside .reference-text > cite > a
-        const $ref = $(references.get(href.substring(1)));
+        const $ref = $(reference);
         const url = $ref.find('.reference-text cite a[href]').toArray()
             .map(el => $(el).attr('href')).find(href => this.isExternalLink(href));
         if (!url) {
@@ -228,7 +239,7 @@ export class WikipediaSource extends Source {
     /**
      * Gets the text of every cell that we use, for each row that has a poll
      */
-    parseTable($, table, columns) {
+    parseTable($, table, columns, { hasClient }) {
         const rows = [];
         const headingCount = Object.keys(columns).length;
         const references = new Map($(".references").children("[id]").toArray().map(el => [$(el).attr("id"), el]));
@@ -252,7 +263,8 @@ export class WikipediaSource extends Source {
                 return;
             }
             // TODO: temp fix for wikipedia including the election as the final row v
-            if (values.PollingFirm === "" || values.PollingFirm.toLowerCase().includes("election")) {
+            // Some tables have the election in another column, and nothing as the pollster - E.x. – | —N/a
+            if (/^\W*(n\/a)?$/i.test(removeFootnotes(values.PollingFirm)) || values.PollingFirm.toLowerCase().includes("election")) {
                 return; // Invalid table data (usually an info row)
             }
             if (values.Date === "") {
@@ -266,7 +278,7 @@ export class WikipediaSource extends Source {
             // Dates without a day use the first day of the month - E.x. April 1945
             const precision = /^\p{L}+\.?,?\s+\d{4}\b/u.test(values.Date.trim()) ? "month" : "day";
             values.Date = { time, precision };
-            values.PollingFirm = cleanPollingFirmName(values.PollingFirm);
+            values.PollingFirm = cleanPollingFirmName(hasClient ? values.PollingFirm.split("/")[0] : values.PollingFirm);
             rows.push({ values, position, citation: this.getCitation($, values.Citation, references) });
         });
         return rows;

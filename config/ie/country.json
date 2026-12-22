@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schema/config/country.schema.json",
+  "id": "ie",
+  "name": "Ireland",
+  "languages": [
+    "en",
+    "ga"
+  ],
+  "associations": [],
+  "regions": []
+}

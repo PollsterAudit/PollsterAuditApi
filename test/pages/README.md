@@ -1,6 +1,6 @@
 # Saved Wikipedia pages
 
-These are trimmed copies of the Wikipedia pages listed in the config, saved on 2026-12-21 and used by the tests. Most
+These are trimmed copies of the Wikipedia pages listed in the config, saved in December 2026 and used by the tests. Most
 rows were removed, so don't use them as data.
 
 They come from [Wikipedia](https://en.wikipedia.org/), and are available under the

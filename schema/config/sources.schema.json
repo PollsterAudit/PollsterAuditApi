@@ -178,6 +178,37 @@
               }
             }
           ]
+        },
+        "names": {
+          "description": "What the table calls its columns, for headings where that isn't one of the usual names or the abbreviation of the party. Only the letters matter. Two headings can use the same column, such as when the citation is next to the pollster - E.x. {\"ie-pbps\": \"S–PBP\"}",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "[A-Za-z]"
+          }
+        },
+        "hasClient": {
+          "description": "If the pollster is followed by a slash and whoever paid for the poll - E.x. Red C/Business Post",
+          "type": "boolean"
         }
       }
     }

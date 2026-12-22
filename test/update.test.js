@@ -9,8 +9,10 @@ import { getPages } from "./pages/pages.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
 const expectedDirectory = new URL("expected/", import.meta.url).pathname;
+// /v1/ only has Canada
+const expectedDirectories = ["v1", "v2/ie"];
 const websiteDir = new URL("../website/", import.meta.url).pathname;
-const pages = new Map(getPages().map(({ year, url }) => [url, year]));
+const pages = new Map(getPages().map(({ name, url }) => [url, name]));
 
 function readFiles(directory) {
     return Object.fromEntries(fs.readdirSync(directory, { recursive: true }).sort()
@@ -46,12 +48,12 @@ function setup(t) {
             if (url.startsWith("https://nanos.co/")) {
                 return { data: getReport(url) };
             }
-            const year = pages.get(url);
-            requests.push(year);
-            if (failing.includes(year)) {
+            const name = pages.get(url);
+            requests.push(name);
+            if (failing.includes(name)) {
                 throw new Error("Request failed");
             }
-            return { data: edit(fs.readFileSync(new URL(`pages/${year}.html`, import.meta.url), "utf8"), year) };
+            return { data: edit(fs.readFileSync(new URL(`pages/${name}.html`, import.meta.url), "utf8"), name) };
         });
         t.mock.method(axios, "post", async (_, message) => messages.push(message));
         process.env.ALERTS_DISCORD_WEBHOOK = "https://example.com/";
@@ -67,11 +69,13 @@ test("the saved pages create the expected files", async t => {
     assert.equal(requests.length, pages.size);
     if (process.env.UPDATE_EXPECTED) {
         fs.rmSync(expectedDirectory, { recursive: true, force: true });
-        fs.cpSync(outputDir + "v1", expectedDirectory + "v1", {
-            recursive: true, filter: file => !file.endsWith(".html")
-        });
+        for (const directory of expectedDirectories) {
+            fs.cpSync(outputDir + directory, expectedDirectory + directory, {
+                recursive: true, filter: file => !file.endsWith(".html")
+            });
+        }
     }
-    assertSameFiles(outputDir + "v1", expectedDirectory + "v1");
+    expectedDirectories.forEach(directory => assertSameFiles(outputDir + directory, expectedDirectory + directory));
 });
 
 test("an update without changes only downloads the pages that aren't locked, and has the same output", async t => {
@@ -81,7 +85,7 @@ test("an update without changes only downloads the pages that aren't locked, and
     const file = first.outputDir + "_saved/polls/ca-federal-46/wikipedia.json";
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/"retrieved":"[^"]+"/g, '"retrieved":"2026-01-01"'));
     const second = await run("second", "first");
-    assert.deepEqual(second.requests, [2026, 2025]);
+    assert.deepEqual(second.requests, ["2026", "2025", "ie-dail-35"]);
     assert.deepEqual(second.embeds, []);
     assertSameFiles(second.outputDir, first.outputDir);
 });
@@ -93,24 +97,24 @@ test("a locked page is downloaded again if its config changed", async t => {
     const saved = JSON.parse(fs.readFileSync(file, "utf8"));
     fs.writeFileSync(file, JSON.stringify({ ...saved, configHash: "0".repeat(64) }));
     // Uses the saved polls when that fails, and tries again on the next update
-    const second = await run("second", "first", { failing: [1945] });
-    assert.deepEqual(second.requests, [2026, 2025, 1945]);
+    const second = await run("second", "first", { failing: ["1945"] });
+    assert.deepEqual(second.requests, ["2026", "2025", "1945", "ie-dail-35"]);
     assert.equal(second.embeds.length, 1);
     const third = await run("third", "second");
-    assert.deepEqual(third.requests, [2026, 2025, 1945]);
-    assert.deepEqual((await run("fourth", "third")).requests, [2026, 2025]);
+    assert.deepEqual(third.requests, ["2026", "2025", "1945", "ie-dail-35"]);
+    assert.deepEqual((await run("fourth", "third")).requests, ["2026", "2025", "ie-dail-35"]);
 });
 
 test("a source that stops working uses the saved polls, and is only sent to discord once", async t => {
     const run = setup(t);
     const first = await run("first");
-    const second = await run("second", "first", { failing: [2026] });
+    const second = await run("second", "first", { failing: ["2026"] });
     assert.deepEqual(second.embeds.map(embed => embed.description), ["• ca-federal-46/wikipedia: Request failed"]);
     assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
-    assert.deepEqual((await run("third", "second", { failing: [2026] })).embeds, []);
+    assert.deepEqual((await run("third", "second", { failing: ["2026"] })).embeds, []);
     // Sent again if it breaks after being fixed
     await run("fourth", "third");
-    assert.equal((await run("fifth", "fourth", { failing: [2026] })).embeds.length, 1);
+    assert.equal((await run("fifth", "fourth", { failing: ["2026"] })).embeds.length, 1);
 });
 
 test("reports from pollsters are compared, but never change the api", async t => {
@@ -133,7 +137,7 @@ test("reports from pollsters are compared, but never change the api", async t =>
 test("a table with other columns uses the saved polls", async t => {
     const run = setup(t);
     const first = await run("first");
-    const edit = (html, year) => year === 2026 ? html.replace(">LPC<", ">Liberal<") : html;
+    const edit = (html, name) => name === "2026" ? html.replace(">LPC<", ">Liberal<") : html;
     const second = await run("second", "first", { edit });
     assert.match(second.embeds[0].description, /Expected a single column for 'ca-lpc'/);
     assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
@@ -141,6 +145,6 @@ test("a table with other columns uses the saved polls", async t => {
 
 test("nothing is written if a source fails without any saved polls", async t => {
     const run = setup(t);
-    await assert.rejects(run("first", "missing", { failing: [1984] }), /ca-federal-33\/wikipedia.*no saved polls/);
+    await assert.rejects(run("first", "missing", { failing: ["1984"] }), /ca-federal-33\/wikipedia.*no saved polls/);
     assert.deepEqual(fs.readdirSync(run.directory), []);
 });

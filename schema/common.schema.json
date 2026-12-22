@@ -48,6 +48,11 @@
       "type": "string",
       "format": "date"
     },
+    "partialDate": {
+      "description": "YYYY-MM-DD. Leave out the day, or the month and day, if they're unknown",
+      "type": "string",
+      "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?)?$"
+    },
     "scrapedDate": {
       "description": "A date that came from a citation. Usually YYYY-MM-DD, sometimes without the day. It's copied from Wikipedia, so it can be anything",
       "type": "string",

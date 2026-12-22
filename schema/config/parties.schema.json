@@ -60,7 +60,7 @@
           "description": "The date the party was founded",
           "allOf": [
             {
-              "$ref": "../common.schema.json#/definitions/date"
+              "$ref": "../common.schema.json#/definitions/partialDate"
             }
           ]
         },
@@ -68,7 +68,7 @@
           "description": "The date the party was dissolved. Don't include if the party is still active",
           "allOf": [
             {
-              "$ref": "../common.schema.json#/definitions/date"
+              "$ref": "../common.schema.json#/definitions/partialDate"
             }
           ]
         },

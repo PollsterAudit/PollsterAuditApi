@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { getConfigErrors, getCountryIds, loadConfig } from "../src/config.js";
 
 test("the config of every country is valid", () => {
-    assert.deepEqual(getCountryIds(), ["ca"]);
+    assert.deepEqual(getCountryIds(), ["ca", "ie"]);
     getCountryIds().forEach(loadConfig);
 });
 

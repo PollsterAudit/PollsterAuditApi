@@ -26,7 +26,7 @@ Main endpoints:
 - [`/v1/citations.json`](https://api.pollsteraudit.ca/v1/citations.json) – Contains all citations used within this dataset
 - [`/v1/parties.json`](https://api.pollsteraudit.ca/v1/parties.json) – Contains information about all the parties found within the dataset
 - [`/v1/pollsters.json`](https://api.pollsteraudit.ca/v1/pollsters.json) – Contains information about all pollsters found within the dataset
-- [`/v2/index.json`](https://api.pollsteraudit.ca/v2/index.json) – Links to the polls of every election, using IDs for parties and pollsters. This is new, so its format can still change
+- [`/v2/index.json`](https://api.pollsteraudit.ca/v2/index.json) – Links to the polls of every election in each country, using IDs for parties and pollsters. This is new, so its format can still change
 
 Every file has a schema in [`schema/`](schema).
 
@@ -36,7 +36,7 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 
 ## 📦 Current Data Source
 
-- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada.
+- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada and Ireland. Only `/v2/` has Ireland.
 - 🧪 **Federal polling only** for now (national voting intention).
 - 🌎 **Plans for expansion**:
     - Provincial-level polling

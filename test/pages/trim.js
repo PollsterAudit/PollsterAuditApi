@@ -1,6 +1,6 @@
 // Saves a trimmed copy of the Wikipedia pages that we use, so that the tests don't need the network.
 // Run it after adding a page to the config, or when a page has something new that should be tested:
-//   npm run save-pages -- 2026         only this page, leave out the year to save all of them
+//   npm run save-pages -- 2026         only this page, use the id of the election for other countries. Saves all of them by default
 //   npm run save-pages -- 2026 ~/dir   use ~/dir/2026.html instead of downloading it
 // Then run `UPDATE_EXPECTED=1 npm test` and check what changed within test/expected/
 import fs from "node:fs";
@@ -70,13 +70,13 @@ export function trimPage(html, sectionNames) {
     return output.join("\n") + "\n";
 }
 
-const [onlyYear, directory] = process.argv.slice(2);
-for (const { year, url, sectionNames } of getPages()) {
-    if (onlyYear && onlyYear !== "all" && onlyYear !== String(year)) {
+const [onlyName, directory] = process.argv.slice(2);
+for (const { name, url, sectionNames } of getPages()) {
+    if (onlyName && onlyName !== "all" && onlyName !== name) {
         continue;
     }
-    const html = directory ? fs.readFileSync(`${directory}/${year}.html`, "utf8") :
+    const html = directory ? fs.readFileSync(`${directory}/${name}.html`, "utf8") :
         (await axios.get(url, { headers: { "User-Agent": "PollsterAuditBot/1.0" }, timeout: 60000 })).data;
-    fs.writeFileSync(new URL(`${year}.html`, import.meta.url), trimPage(html, sectionNames));
-    console.log(`Saved ${year}`);
+    fs.writeFileSync(new URL(`${name}.html`, import.meta.url), trimPage(html, sectionNames));
+    console.log(`Saved ${name}`);
 }

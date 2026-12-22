@@ -114,6 +114,23 @@ test("fails when a column is missing or there twice", () => {
     assert.throws(() => parse(createPage(columns.with(4, "LPC"), [row])), /'ca-lpc'.*found 2/);
 });
 
+test("columns can have another name, and two headings can share one", () => {
+    const page = createPage(["Pollster/Client", ...columns.slice(1, 3), "Lib–Dem", ...columns.slice(4)], [
+        row.with(0, 'Nanos Research/CTV <a href="#cite_note-nb1">[nb 1]</a><a href="#cite_note-1">[1]</a>')
+    ], createReference("cite_note-nb1", "Only a note") + createReference("cite_note-1", '<a href="https://example.com/a">Poll</a>'));
+    const names = { PollingFirm: "Pollster / Client", Citation: "Pollster / Client", "ca-lpc": "Lib-Dem" };
+    const [poll] = parse(page, { names, hasClient: true });
+    assert.deepEqual([poll.pollster, poll.sources[0].raw.pollster], ["nanos", "Nanos Research"]);
+    assert.equal(poll.sources[0].citation.url, "https://example.com/a"); // Notes don't have a source
+    assert.equal(poll.results[0].parties["ca-lpc"], 40);
+    assert.throws(() => parse(page), /'PollingFirm'.*found 0/);
+});
+
+test("election results aren't polls, even if they don't say so in the pollster column", () => {
+    const polls = parse(createPage(columns, ["–", "N/A", "—N/a", "2015 election", ""].map(name => row.with(0, name)).concat([row])));
+    assert.equal(polls.length, 1);
+});
+
 test("tables without a class are supported, and missing headers fail", () => {
     assert.equal(parse(createPage(columns, [row], "", "")).length, 1);
     assert.throws(() => parse(createPage(columns, [row]), { section: "Missing" }), /Header not found/);

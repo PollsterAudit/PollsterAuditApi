@@ -1,0 +1,105 @@
+{
+  "$schema": "../../schema/config/sources.schema.json",
+  "sources": {
+    "wikipedia": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Next_Irish_general_election",
+        "election": "ie-dail-35",
+        "tables": [
+          {
+            "section": "Polls",
+            "period": "all",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ie-ff",
+              "ie-fg",
+              "ie-sf",
+              "ie-sd",
+              "ie-lab",
+              "ie-aon",
+              "ie-ii",
+              "ie-gp",
+              "ie-pbps",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ],
+            "names": {
+              "Citation": "Sources",
+              "Others": "O/I"
+            }
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2024_Irish_general_election",
+        "election": "ie-dail-34",
+        "locked": true,
+        "tables": [
+          {
+            "section": "National polls",
+            "period": "all",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ie-sf",
+              "ie-ff",
+              "ie-fg",
+              "ie-gp",
+              "ie-lab",
+              "ie-sd",
+              "ie-pbps",
+              "ie-aon",
+              "ie-ii",
+              "Others",
+              "SampleSize"
+            ],
+            "names": {
+              "PollingFirm": "Polling firm / Commissioner",
+              "Citation": "Polling firm / Commissioner",
+              "Others": "O/I"
+            },
+            "hasClient": true
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2020_Irish_general_election",
+        "election": "ie-dail-33",
+        "locked": true,
+        "tables": [
+          {
+            "section": "National opinion polls",
+            "period": "all",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ie-fg",
+              "ie-ff",
+              "ie-sf",
+              "ie-lab",
+              "ie-pbps",
+              "ie-sd",
+              "ie-gp",
+              "ie-ri",
+              "ie-ia",
+              "Others",
+              "SampleSize"
+            ],
+            "names": {
+              "PollingFirm": "Polling firm / Commissioner",
+              "Citation": "Polling firm / Commissioner",
+              "Others": "O/I",
+              "ie-pbps": "S–PBP"
+            },
+            "hasClient": true
+          }
+        ]
+      }
+    ]
+  }
+}
