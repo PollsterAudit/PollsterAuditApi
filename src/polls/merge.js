@@ -33,7 +33,10 @@ function getDaysBetween(a, b) {
 export function matchPolls(polls, others) {
     const matches = [];
     const used = new Set();
-    const isSameElection = (a, b) => a.election === b.election && a.pollster !== null && a.pollster === b.pollster;
+    // Without a region that both have, there's nothing to compare. So a national poll can't match a regional one
+    const hasSameRegion = (a, b) => a.results.some(({ region }) => b.results.some(result => result.region === region));
+    const isSameElection = (a, b) => a.election === b.election && a.pollster !== null && a.pollster === b.pollster &&
+        hasSameRegion(a, b);
     const match = (poll, other, differences = []) => {
         used.add(poll).add(other);
         matches.push([poll, other, differences]);

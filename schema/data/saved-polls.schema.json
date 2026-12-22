@@ -14,10 +14,13 @@
   "additionalProperties": false,
   "properties": {
     "source": {
-      "description": "wikipedia, or the id of a pollster",
+      "description": "wikipedia, wikipedia-regions, or the id of a pollster",
       "anyOf": [
         {
-          "const": "wikipedia"
+          "enum": [
+            "wikipedia",
+            "wikipedia-regions"
+          ]
         },
         {
           "$ref": "../common.schema.json#/definitions/pollsterId"

@@ -27,13 +27,46 @@ const columnNames = {
 };
 
 /**
+ * Finds the table below a header.
+ *
+ * @param options.section the header right above the table
+ * @param options.within a header before that one, needed if the page has multiple sections with the same name
+ * @param options.table which table to use if the section has multiple, starting at 1
+ * @param options.region the region that the table is for, if it isn't a national one
+ */
+export function findTable($, { section, within, table = 1, region }) {
+    const elements = $("h1, h2, h3, h4, h5, h6, table").toArray()
+        .filter(el => !$(el).hasClass("sidebar")); // Visible in 1980
+    const findHeader = (name, start) => {
+        const index = elements.findIndex((el, i) => i >= start && el.tagName !== "table" &&
+            $(el).text().trim().toUpperCase() === name.trim().toUpperCase());
+        if (index === -1) {
+            throw new Error(`Header not found: ${name}`);
+        }
+        return index + 1;
+    };
+    const start = findHeader(section, within ? findHeader(within, 0) : 0);
+    // Every region has the same columns, so if its table gets removed we would use the one from the next region
+    const next = region ? elements.findIndex((el, i) => i >= start && el.tagName !== "table") : -1;
+    const element = elements.slice(start, next === -1 ? undefined : next).filter(el => el.tagName === "table")[table - 1];
+    if (!element) {
+        throw new Error(`Failed to find a table after the header: ${section}`);
+    }
+    return element;
+}
+
+/**
  * This source handles extracting polls from wikipedia tables.
  *
  * @author FX
  */
 export class WikipediaSource extends Source {
-    constructor() {
+    /**
+     * @param pages the pages that were already downloaded, since multiple sources can use the same one
+     */
+    constructor(pages = new Map()) {
         super(1);
+        this.pages = pages;
     }
 
     getId() {
@@ -50,24 +83,33 @@ export class WikipediaSource extends Source {
     }
 
     async getPolls(source, config) {
-        const response = await axios.get(source.url, {
-            timeout: 60000, // Otherwise a stalled connection would hang until the workflow gets cancelled
-            headers: { "User-Agent": userAgent }
-        });
-        return this.parse(response.data, source, config);
+        if (!this.pages.has(source.url)) {
+            this.pages.set(source.url, axios.get(source.url, {
+                timeout: 60000, // Otherwise a stalled connection would hang until the workflow gets cancelled
+                headers: { "User-Agent": userAgent }
+            }));
+        }
+        return this.parse((await this.pages.get(source.url)).data, source, config);
     }
 
     /**
      * Gets the polls from a page
      */
     parse(html, source, config) {
+        return assignIds(this.getTablePolls(html, source, config));
+    }
+
+    /**
+     * Gets a poll for each row, in the order of the tables. They don't have an id yet
+     */
+    getTablePolls(html, source, config) {
         const $ = cheerio.load(html);
         const election = config.elections.find(election => election.id === source.election);
         const pollsterIds = new Map(config.pollsters.flatMap(pollster =>
             [pollster.name, ...(pollster.alternatives ?? [])].map(name => [normalizePollingFirmName(name), pollster.id])));
         const retrieved = toIsoDate(Date.now());
 
-        const polls = source.tables.flatMap(options => {
+        return source.tables.flatMap(options => {
             const { table, columns } = this.getTable($, options, config.parties);
             const rows = this.parseTable($, table, columns, options);
             if (rows.length === 0) { // Also prevents publishing an empty table if the page is broken
@@ -89,7 +131,7 @@ export class WikipediaSource extends Source {
                     methods: parseMethods(method),
                     rolling: parseRolling(method, values.SampleSize),
                     results: [{
-                        region: election.region,
+                        region: options.region ?? election.region,
                         sample: parseCleanFloat(values.SampleSize),
                         marginOfError: parseCleanFloat(values.MarginOfError),
                         parties: Object.fromEntries(partyIds.map(id => [id, parseCleanFloat(values[id])])),
@@ -106,28 +148,15 @@ export class WikipediaSource extends Source {
                 };
             });
         });
-        return assignIds(polls);
     }
 
     /**
      * Finds the table below a header, and which column of it has each heading
      */
-    getTable($, { section, headings, names }, parties) {
-        // Find the header element that contains the name
-        const checkHeaderName = section.trim().toUpperCase();
-        const elements = $("h1, h2, h3, h4, h5, h6, table").toArray();
-        const header = elements.findIndex(el =>
-            el.tagName !== "table" && $(el).text().trim().toUpperCase() === checkHeaderName);
-        if (header === -1) {
-            throw new Error(`Header not found: ${section}`);
-        }
-        // Prevents the sidebar from being selected, visible in 1980
-        const element = elements.slice(header + 1).find(el => el.tagName === "table" && !$(el).hasClass("sidebar"));
-        if (!element) {
-            throw new Error(`Failed to find a table after the header: ${section}`);
-        }
+    getTable($, options, parties) {
+        const element = findTable($, options);
         return {
-            columns: this.getColumns($, element, section, headings, parties, names),
+            columns: this.getColumns($, element, options, parties),
             table: tabletojson.convert($.html(element), {
                 forceIndexAsNumber: true,
                 stripHtmlFromCells: false // False so that we can extract url's from sources/citations
@@ -136,13 +165,14 @@ export class WikipediaSource extends Source {
     }
 
     /**
-     * Finds which column has each heading, using the first row of the table. <br>
+     * Finds which column has each heading, using the first row of the table that has multiple cells. <br>
      * Wikipedia editors can move columns at any time. Without this, we would publish the results under the wrong party.
      */
-    getColumns($, table, section, headings, parties, customNames = {}) {
+    getColumns($, table, { section, headings, names: customNames = {} }, parties) {
         // Remove footnotes, brackets, & formatting - E.x. Margin<br>of error[2] -> marginoferror
         const normalize = text => text.replace(/\[[^\]]*\]|\([^)]*\)|[^\p{L}]/gu, "").toLowerCase();
-        const names = $(table).find("tr").first().children("th, td").toArray().map(el => {
+        const rows = $(table).find("tr").toArray().map(row => $(row).children("th, td").toArray());
+        const names = (rows.find(cells => cells.length > 1) ?? []).map(el => {
             const cell = $(el).clone();
             cell.find("style").remove();
             return normalize(cell.text());
@@ -267,7 +297,8 @@ export class WikipediaSource extends Source {
             }
             // TODO: temp fix for wikipedia including the election as the final row v
             // Some tables have the election in another column, and nothing as the pollster - E.x. – | —N/a
-            if (/^\W*(n\/a)?$/i.test(removeFootnotes(values.PollingFirm)) || values.PollingFirm.toLowerCase().includes("election")) {
+            if (/^\W*(n\/a)?$/i.test(removeFootnotes(values.PollingFirm)) ||
+                /election|voting result/i.test(values.PollingFirm)) {
                 return; // Invalid table data (usually an info row)
             }
             if (values.Date === "") {

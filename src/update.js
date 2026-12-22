@@ -1,6 +1,7 @@
 import { sendAlerts } from "./alerts.js";
 import { compareWithReports } from "./compare.js";
 import { getCountryIds, loadConfig } from "./config.js";
+import { combinePolls } from "./polls/polls.js";
 import { mergePolls } from "./polls/merge.js";
 import { validatePolls } from "./polls/validate.js";
 import { publishV1 } from "./publish/v1.js";
@@ -9,9 +10,8 @@ import { publishWebpages } from "./publish/webpages.js";
 import { createSavedPolls, getSavedPath, keepRetrievedDates, loadSavedPolls } from "./savedPolls.js";
 import { validateSchema } from "./schemas.js";
 import { WikipediaSource } from "./sources/wikipedia.js";
+import { WikipediaRegionsSource } from "./sources/wikipediaRegions.js";
 import { normalizePollingFirmName, writeJsonToFile } from "./utils.mjs";
-
-const wikipedia = new WikipediaSource();
 
 /**
  * Gets the polls from a source. Uses the ones from the last update if the source is locked, or if it stopped working
@@ -57,6 +57,9 @@ function getUnknownPollsters(polls) {
  */
 export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
     const paths = { baseUrl, websiteDir, apiDir, outputDir };
+    const pages = new Map();
+    const wikipedia = new WikipediaSource(pages);
+    const wikipediaRegions = new WikipediaRegionsSource(pages);
     const alerts = [];
     const countries = [];
     const saved = [];
@@ -64,21 +67,27 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
     for (const config of getCountryIds().map(id => loadConfig(id))) {
         const pollsByElection = new Map();
         for (const election of config.elections) {
-            const wikipediaPolls = [];
+            const getAllPolls = async (handler, sources = []) => {
+                const polls = [];
+                for (const source of sources.filter(source => source.election === election.id)) {
+                    const data = await getPolls(handler, source, config, paths, alerts);
+                    saved.push([getSavedPath(handler, source), data]);
+                    polls.push(...data.polls);
+                }
+                return polls;
+            };
+            const wikipediaPolls = await getAllPolls(wikipedia, config.sources.wikipedia);
+            const regionalPolls = await getAllPolls(wikipediaRegions, config.sources.wikipediaRegions);
             const reportPolls = [];
-            for (const source of (config.sources.wikipedia ?? []).filter(source => source.election === election.id)) {
-                const data = await getPolls(wikipedia, source, config, paths, alerts);
-                saved.push([getSavedPath(wikipedia, source), data]);
-                wikipediaPolls.push(...data.polls);
-            }
             for (const source of (config.sources.pollsters ?? []).filter(source => source.election === election.id)) {
                 const { files, polls } = await compareWithReports(source, config, wikipediaPolls, paths, alerts);
                 compared.push(...files);
                 reportPolls.push(...polls);
             }
-            if (wikipediaPolls.length > 0) {
-                alerts.push(...getUnknownPollsters(wikipediaPolls));
-                pollsByElection.set(election.id, mergePolls(wikipediaPolls, reportPolls).polls);
+            const polls = combinePolls(wikipediaPolls, regionalPolls);
+            if (polls.length > 0) {
+                alerts.push(...getUnknownPollsters(polls));
+                pollsByElection.set(election.id, mergePolls(polls, reportPolls).polls);
             }
         }
         countries.push({ config, pollsByElection });

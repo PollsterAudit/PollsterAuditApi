@@ -135,7 +135,7 @@ export function getConfigErrors({ country, elections, parties, pollsters, source
             const name = `${source.name}, ${table.section}`;
             if (table.period) {
                 checkExists(periodIds, table.period, "period", name);
-            } else if (periods.some(period => !period.from && !period.to)) {
+            } else if (periods.length > 1 && periods.some(period => !period.from && !period.to)) {
                 errors.push(`${name} has no period, but some of the election's periods don't have dates`);
             }
             table.headings.filter(heading => heading.includes("-"))

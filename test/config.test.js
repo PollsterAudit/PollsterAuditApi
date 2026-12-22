@@ -30,6 +30,9 @@ test("mistakes that the schemas can't find", () => {
     assertError(({ elections }) => elections.at(-1).periods[1].to = "1945-04-17", /overlaps with/);
     assertError(({ elections }) => elections.at(-1).periods[1].from = "1946-01-01", /ends before it starts/);
     assertError(({ sources }) => sources.wikipedia[0].tables[0].period = "campaign_period", /unknown period/);
-    assertError(({ sources }) => delete sources.wikipedia[0].tables[0].period, /don't have dates/);
+    assertError(({ elections, sources }) => {
+        delete sources.wikipedia[0].tables[0].period; // Only needed with multiple periods
+        elections[0].periods.push({ id: "campaign_period", name: "Campaign period" });
+    }, /don't have dates/);
     assertError(({ sources }) => sources.wikipedia[1].election = "ca-federal-46", /used more than once/);
 });

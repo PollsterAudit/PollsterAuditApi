@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadConfig } from "../src/config.js";
 import { mergePolls } from "../src/polls/merge.js";
-import { assignIds } from "../src/polls/polls.js";
+import { assignIds, combinePolls } from "../src/polls/polls.js";
 import { getPollErrors, validatePolls } from "../src/polls/validate.js";
 import { keepRetrievedDates } from "../src/savedPolls.js";
 
@@ -129,4 +129,30 @@ test("the retrieved date only changes when the poll does", () => {
     assert.equal(update(poll => poll.sources[0].position = 1), "2026-12-19"); // Another poll got added
     assert.equal(update(poll => poll.results[0].sample = 1000), "2026-12-25");
     assert.equal(update(poll => poll.sources[0].citation = { url, date: null }), "2026-12-25");
+});
+
+test("regional results are added to the national poll that they're from", () => {
+    const cite = (poll, name) => ({ ...poll, sources: [{ ...poll.sources[0], citation: { url: url + name, date: null } }] });
+    const national = cite(createPoll({}), "a");
+    const createRegional = (region, name, options) => cite(createPoll({ region, ...options }), name);
+    const quebec = createRegional("ca-qc", "a", { number: "r1" });
+    const others = [
+        createRegional("ca-on", "b", { number: "r2" }), // Another citation
+        createRegional("ca-on", "a", { end: "2026-12-17", number: "r1" }), // Another day
+        createRegional("ca-qc", "a", { number: "r3" }), // Already has a result for Quebec
+        createPoll({ region: "ca-on", number: "r4" }) // No citation, so it could be any poll
+    ];
+    const [combined, ...rest] = combinePolls([national], [quebec, ...others]);
+    assert.deepEqual(combined, { ...national, results: [...national.results, ...quebec.results] });
+    assert.deepEqual(rest, others);
+    // Could be from either of these
+    const second = cite(createPoll({ number: 2 }), "a");
+    assert.deepEqual(combinePolls([second, national], [quebec]), [second, national, quebec]);
+    [combined, ...rest].forEach(poll => assert.deepEqual(getPollErrors(poll, config), []));
+});
+
+test("national polls are never merged with regional ones", () => {
+    const regional = createPoll({ region: "ca-qc", number: "r1" });
+    const official = createOfficial({});
+    assert.deepEqual(mergePolls([regional], [official]).polls, [official, regional]);
 });

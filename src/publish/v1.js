@@ -44,7 +44,9 @@ function getRange(ranges) {
 }
 
 function getParties(config) {
-    return config.parties.map(({ id, ...party }) => party);
+    // Without the ones that only have regional results
+    const headings = new Set((config.sources.wikipedia ?? []).flatMap(source => source.tables).flatMap(table => table.headings));
+    return config.parties.filter(party => headings.has(party.id)).map(({ id, ...party }) => party);
 }
 
 function getPollsters(config, abbreviations) {
@@ -103,7 +105,7 @@ export function publishV1(config, pollsByElection, { baseUrl, outputDir }) {
         index[year]["range"] = getRange(Object.values(index[year]).map(period => period.range));
         citations[year] = {
             "wikipedia": {
-                [source.url]: polls.flatMap(poll => poll.sources)
+                [source.url]: polls.filter(poll => getMainResult(poll, election)).flatMap(poll => poll.sources)
                     .filter(source => source.type === "wikipedia" && source.citation?.url)
                     .map(source => source.citation)
             }

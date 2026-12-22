@@ -6,20 +6,10 @@
 import fs from "node:fs";
 import axios from "axios";
 import * as cheerio from "cheerio";
+import { findTable } from "../../src/sources/wikipedia.js";
 import { getPages } from "./pages.js";
 
 const maxRows = 25; // For each table. Unusual rows are always kept
-
-function getTable($, sectionName) {
-    const elements = $("h1, h2, h3, h4, h5, h6, table").toArray();
-    const header = elements.findIndex(el =>
-        el.tagName !== "table" && $(el).text().trim().toUpperCase() === sectionName.toUpperCase());
-    const table = elements.slice(header + 1).find(el => el.tagName === "table" && !$(el).hasClass("sidebar"));
-    if (header === -1 || !table) {
-        throw new Error(`Failed to find the table for ${sectionName}`);
-    }
-    return $(table);
-}
 
 // Describes what's unusual about a row, so that the first one of each kind is kept
 function getShape($, row) {
@@ -47,17 +37,24 @@ function trimTable($, table) {
     });
 }
 
-export function trimPage(html, sectionNames) {
+export function trimPage(html, tables) {
     const $ = cheerio.load(html);
     $("style, script, link, sup.noprint").remove();
     const output = [`<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>${$("title").text()}</title></head><body>`];
     const references = new Set();
-    for (const name of sectionNames) {
-        const table = getTable($, name);
+    let lastHeaders = "";
+    for (const options of tables) {
+        const table = $(findTable($, options));
         trimTable($, table);
         table.find("*").addBack().removeAttr("style data-sort-value data-mw-deduplicate title typeof");
         table.find('a[href^="#"]').each((_, a) => references.add($(a).attr("href").substring(1)));
-        output.push(`<h2>${name}</h2>`, $.html(table).replace(/\n\s*\n/g, "\n"));
+        // Tables in the same section stay below the same header
+        const headers = (options.within ? `<h2>${options.within}</h2>\n` : "") + `<h3>${options.section}</h3>`;
+        if (headers !== lastHeaders) {
+            output.push(headers);
+        }
+        lastHeaders = headers;
+        output.push($.html(table).replace(/\n\s*\n/g, "\n"));
     }
     output.push('<ol class="references">');
     $(".references").children("[id]").each((_, reference) => {
@@ -71,12 +68,12 @@ export function trimPage(html, sectionNames) {
 }
 
 const [onlyName, directory] = process.argv.slice(2);
-for (const { name, url, sectionNames } of getPages()) {
+for (const { name, url, tables } of getPages()) {
     if (onlyName && onlyName !== "all" && onlyName !== name) {
         continue;
     }
     const html = directory ? fs.readFileSync(`${directory}/${name}.html`, "utf8") :
         (await axios.get(url, { headers: { "User-Agent": "PollsterAuditBot/1.0" }, timeout: 60000 })).data;
-    fs.writeFileSync(new URL(`${name}.html`, import.meta.url), trimPage(html, sectionNames));
+    fs.writeFileSync(new URL(`${name}.html`, import.meta.url), trimPage(html, tables));
     console.log(`Saved ${name}`);
 }
