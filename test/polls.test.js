@@ -69,6 +69,14 @@ test("polls that are nearly the same get merged, using the numbers of the pollst
     }]);
 });
 
+test("how much of a rolling poll is new comes from whichever one knows it", () => {
+    const unknown = { new: null, of: null };
+    const known = { new: 1, of: 3 };
+    const getRolling = (wikipedia, official) => mergePolls([createPoll({ rolling: wikipedia })], [createOfficial({ rolling: official })]).polls[0].rolling;
+    assert.deepEqual([getRolling(known, unknown), getRolling(unknown, known), getRolling(null, unknown), getRolling(known, null)],
+        [known, known, unknown, known]);
+});
+
 test("polls that aren't the same are kept", () => {
     const official = createOfficial({});
     const others = [
@@ -82,6 +90,9 @@ test("polls that aren't the same are kept", () => {
     // The next release of a rolling poll can have the same numbers
     const rolling = { new: 1, of: 4 };
     assert.equal(mergePolls([createPoll({ end: "2026-12-17", rolling })], [createOfficial({ rolling })]).polls.length, 2);
+    // Two days in a row can also be nearly the same. The report is for the one on the same day, even if that has other numbers
+    const days = [createPoll({ parties: { ...parties, "ca-lpc": 39 } }), createPoll({ end: "2026-12-17" })];
+    assert.deepEqual(mergePolls(days, [official]).polls.map(poll => [poll.dates.end, poll.sources.length]), [["2026-12-18", 2], ["2026-12-17", 1]]);
     // Never from the same source
     assert.equal(mergePolls([createPoll({ number: 2 }), createPoll({})], []).polls.length, 2);
 });

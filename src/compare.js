@@ -21,6 +21,8 @@ import { createSavedPolls, getSavedPath, loadSavedPolls } from "./savedPolls.js"
 import { getJsonFile, toIsoDate } from "./utils.mjs";
 
 const maxDownloads = 5; // Per update. The first ones catch up with the older reports
+export const maxOlderDownloads = 10; // Per update, for every past election together
+const maxOlderTime = 2 * 60000; // Most of those are on the Internet Archive, which can be slow
 
 export const handlers = Object.fromEntries([nanos, abacusData, angusReid, ekos, innovativeResearch, ipsos, leger, liaisonStrategies,
     mainstreetResearch, pallasData, pollara, redC, researchCo, sparkAdvocacy].map(handler => [handler.id, handler]));
@@ -58,23 +60,29 @@ async function readQuestions(handler, file, url, report, config) {
     }
 }
 
-function createPoll(handler, report, url, election, questions, config) {
+/**
+ * @param onWikipedia the results of the same poll, if Wikipedia has it
+ */
+function createPoll(handler, report, url, election, questions, config, onWikipedia = {}) {
     const regions = getRegionResults(questions).filter(({ region }) =>
         region !== election.region && config.country.regions.some(({ id }) => id === region));
     // Wikipedia fills these in, since we don't know which number is the right one
     const isClear = id => !report.chart || report.chart[id] === report.parties[id];
+    // Some only have whole numbers, while Wikipedia got the exact ones from somewhere else
+    const isRounded = Object.values(report.parties).every(Number.isInteger);
+    const isLessPrecise = id => isRounded && !Number.isInteger(onWikipedia[id] ?? 0) && isSame(id, onWikipedia[id], report.parties[id], true);
     return {
         election: election.id,
         period: getPeriod(election, report.end),
         pollster: handler.id,
         dates: { start: null, end: report.end, precision: "day" },
         methods: report.methods,
-        rolling: handler.rolling,
+        rolling: report.rolling === undefined ? handler.rolling : report.rolling,
         results: [{
             region: election.region,
             sample: report.sample,
             marginOfError: report.marginOfError,
-            parties: Object.fromEntries(Object.entries(report.parties).map(([id, value]) => [id, isClear(id) ? value : null])),
+            parties: Object.fromEntries(Object.entries(report.parties).map(([id, value]) => [id, isClear(id) && !isLessPrecise(id) ? value : null])),
             others: null
         }, ...regions],
         ...(questions.length > 0 ? { questions } : {}),
@@ -166,68 +174,97 @@ function getAlerts(source, name, reports, config) {
 /**
  * Compares the reports of a pollster with the polls that we got from Wikipedia. Unless the source is only compared, the
  * numbers of a report are used for as long as Wikipedia links to that same file for a poll on the same day. <br>
- * Without a getReports, a handler only follows the links on Wikipedia. <br>
+ * Without a url, it only follows the links on Wikipedia. <br>
+ * There are no alerts for past elections, since those have a lot of dead links and nobody is waiting for them. <br>
  * Only downloads new reports, and the ones where Wikipedia has changed. This never throws, since the update doesn't
  * depend on it.
  *
+ * @param limit how many reports can still be downloaded for past elections, and when to stop
  * @return the files to save, and the polls from the reports that can be used. The numbers of the other ones aren't in the
  * files either. Problems stay in there until they're fixed, so an alert that couldn't be sent isn't
  * lost
  */
-export async function compareWithReports(source, config, polls, { apiDir }, alerts) {
+export async function compareWithReports(source, config, polls, { apiDir }, alerts, limit = { left: maxOlderDownloads }) {
     const handler = handlers[source.pollster];
     const election = config.elections.find(election => election.id === source.election);
     const id = `${source.election}/${source.pollster}`;
+    const today = toIsoDate(Date.now());
+    const isPast = Boolean(election.date) && election.date < today;
     const saved = loadCompared(source, apiDir);
-    const compared = new Map(saved.map(report => [report.url, report]));
+    const compared = Map.groupBy(saved, report => report.url); // Usually only one for each url
     const candidates = polls.filter(poll => poll.pollster === source.pollster && getMainResult(poll, election));
     const isLinked = (poll, url) => poll.sources.some(({ citation }) =>
         citation?.url && normalizeUrl(citation.url) === url);
     const findPoll = (url, end) => {
         const citing = candidates.filter(poll => isLinked(poll, url));
         return citing.find(poll => poll.dates.end === end) ??
-            (handler.getReports && candidates.find(poll => poll.dates.end === end)) ??
+            (source.url && candidates.find(poll => poll.dates.end === end)) ??
             (citing.length === 1 ? citing[0] : undefined); // Otherwise it could be for any of them
     };
     // Pollsters only let us use the reports that Wikipedia links to. This is checked on every update, since links can change
     const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end && isLinked(poll, url));
     // The polls that the last updates got from the reports. Without them, the reports are downloaded again
     const savedPolls = source.compareOnly ? null : loadSavedPolls(toSource(handler), source, config, apiDir);
-    const reportPolls = new Map((savedPolls?.isCurrent ? savedPolls.data.polls : [])
-        .map(({ id, ...poll }) => [poll.sources[0].url, poll])
-        .filter(([url, poll]) => canUse(url, poll.dates.end)));
+    const getKey = (url, end) => `${end} ${url}`;
+    const reportPolls = new Map((savedPolls?.isUsable ? savedPolls.data.polls : [])
+        .map(({ id, ...poll }) => [getKey(poll.sources[0].url, poll.dates.end), poll])
+        .filter(([, poll]) => canUse(poll.sources[0].url, poll.dates.end)));
     const hasPoll = end => [...reportPolls.values()].some(poll => poll.dates.end === end);
     const getHash = poll => poll ? hashResult(poll, getMainResult(poll, election)) : null;
 
     const fail = error => {
-        alerts.push({ type: "source", id, text: `${id}: ${error.message}` });
+        if (isPast) {
+            console.warn(`${id}: ${error.message}`);
+        } else {
+            alerts.push({ type: "source", id, text: `${id}: ${error.message}` });
+        }
     };
+    const getErrors = poll => getPollErrors(assignIds([poll])[0], config);
     try {
         const cited = candidates.flatMap(poll => poll.sources.map(({ citation }) =>
             citation?.url ? normalizeUrl(citation.url) : null))
             .filter(url => url && handler.isReport(url));
-        const linked = new Set([...await handler.getReports?.(source) ?? [], ...cited]); // The posts only go back a year
+        const linked = new Set([...(source.url && await handler.getReports(source)) || [], ...cited]); // The posts only go back a year
         // Otherwise there would still be an alert for a link that was fixed
-        [...compared.values()].filter(({ url, status }) => !linked.has(url) && (status === "unreadable" || !handler.getReports))
+        [...compared.values()].flat().filter(({ url, status }) => !linked.has(url) && (status === "unreadable" || !source.url))
             .forEach(report => compared.delete(report.url));
         const urls = [...new Set([...linked, ...compared.keys()])];
-        const isDone = url => {
-            const report = compared.get(url);
+        const isDone = url => compared.get(url)?.every(report => {
+            if (report.status === "failed") {
+                return report.tried === today;
+            }
             // Nothing on Wikipedia changes whether we can read it
-            return report && report.parserVersion === handler.parserVersion &&
+            return report.parserVersion === handler.parserVersion &&
                 (["unreadable", "images"].includes(report.status) || (report.wikipediaHash === getHash(findPoll(url, report.end)) &&
                     (!canUse(url, report.end) || hasPoll(report.end))));
-        };
-        for (const url of urls.filter(url => !isDone(url)).slice(0, maxDownloads)) {
+        });
+        const hasFailed = url => compared.get(url)?.[0].status === "failed";
+        const budget = isPast ? limit : { left: maxDownloads };
+        if (isPast) {
+            limit.until ??= Date.now() + maxOlderTime;
+        }
+        // The ones that failed go last, otherwise they could use up every update
+        for (const url of urls.filter(url => !isDone(url)).sort((a, b) => hasFailed(a) - hasFailed(b))) {
+            if (budget.left <= 0 || Date.now() > budget.until) {
+                break;
+            }
+            budget.left--;
             console.log(`Comparing ${url}`);
             const base = { url, parserVersion: handler.parserVersion, end: null, wikipediaHash: null,
                 differences: [], unclear: [] };
+            const removePolls = () => [...reportPolls].filter(([, poll]) => poll.sources[0].url === url)
+                .forEach(([key]) => reportPolls.delete(key));
             let file;
             try {
                 file = await handler.downloadReport(url);
             } catch (error) {
                 if ([404, 410].includes(error.response?.status)) {
-                    compared.set(url, { ...base, status: "unreadable" }); // A dead link
+                    compared.set(url, [{ ...base, status: "unreadable" }]); // A dead link
+                } else if (isPast) {
+                    console.warn(`Unable to download ${url}: ${error.message}`);
+                    const old = compared.get(url) ?? [];
+                    // Keep what we know about it, and the poll that we got from it
+                    compared.set(url, [{ ...old[0] ?? base, status: "failed", tried: today }, ...old.slice(1)]);
                 } else {
                     fail(error); // Not saved, so the next update tries again
                 }
@@ -235,29 +272,42 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
             }
             try {
                 const report = await handler.parse(file, url);
+                removePolls(); // They could be different now
                 if (!report) {
-                    compared.set(url, { ...base, status: "images" });
+                    compared.set(url, [{ ...base, status: "images" }]);
                     continue;
                 }
                 // Also for the ones that are only compared, so that we know if they stop working
                 const questions = await readQuestions(handler, file, url, report, config);
-                const poll = findPoll(url, report.end);
-                const result = poll ? compareReport(report, poll, getMainResult(poll, election)) : {};
-                if (canUse(url, report.end)) {
-                    reportPolls.set(url, createPoll(handler, report, url, election, questions, config));
-                }
-                const isSame = !result.differences?.length && !result.unclear?.length;
-                compared.set(url, { ...base, end: report.end, wikipediaHash: getHash(poll),
-                    status: !poll ? "pending" : isSame ? "same" : "different", ...result });
+                const earlier = (report.earlier ?? []).filter(({ end }) => candidates.some(poll => poll.dates.end === end && isLinked(poll, url)));
+                // Wikipedia can also only use the report for the earlier one
+                const isUsed = earlier.length === 0 || candidates.some(poll => poll.dates.end === report.end && isLinked(poll, url));
+                compared.set(url, [...isUsed ? [report] : [], ...earlier].map(reading => {
+                    const { end } = reading;
+                    const poll = findPoll(url, end);
+                    const result = poll ? compareReport(reading, poll, getMainResult(poll, election)) : {};
+                    if (canUse(url, end)) {
+                        const created = createPoll(handler, { ...reading, methods: report.methods }, url, election,
+                            reading === report ? questions : [], config, getMainResult(poll, election).parties);
+                        const errors = isPast ? getErrors(created) : []; // The newer ones have an alert for those
+                        if (errors.length > 0) {
+                            throw new Error(errors.join(", "));
+                        }
+                        reportPolls.set(getKey(url, end), created);
+                    }
+                    const isSame = !result.differences?.length && !result.unclear?.length;
+                    return { ...base, end, wikipediaHash: getHash(poll), status: !poll ? "pending" : isSame ? "same" : "different", ...result };
+                }));
             } catch (error) {
                 console.warn(`Unable to read ${url}: ${error.message}`);
-                compared.set(url, { ...base, status: "unreadable" });
+                removePolls();
+                compared.set(url, [{ ...base, status: "unreadable" }]);
             }
         }
     } catch (error) {
         fail(error);
     }
-    const reports = [...compared.values()].sort((a, b) =>
+    const reports = [...compared.values()].flat().sort((a, b) =>
         (b.end ?? "").localeCompare(a.end ?? "") || a.url.localeCompare(b.url));
     let data = { pollster: source.pollster, election: source.election, reports };
     try {
@@ -266,7 +316,9 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
         fail(error);
         data = { ...data, reports: saved };
     }
-    alerts.push(...getAlerts(source, handler.name, data.reports, config));
+    if (!isPast) {
+        alerts.push(...getAlerts(source, handler.name, data.reports, config));
+    }
     const files = [[getComparedPath(source), data]];
 
     // A report can be uploaded twice, so only use the first one for each day
@@ -274,7 +326,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
     const reportsByDay = assignIds(newestFirst.filter((poll, i) => poll.dates.end !== newestFirst[i - 1]?.dates.end))
         .filter(poll => {
             const errors = getPollErrors(poll, config);
-            if (errors.length > 0) {
+            if (errors.length > 0 && !isPast) {
                 alerts.push({ type: "poll", id: poll.id, text: `${poll.id}: ${errors.join(", ")}` });
             }
             return errors.length === 0;
@@ -290,8 +342,8 @@ export function hasHandler(pollster) {
 }
 
 /**
- * Checks if a handler finds the reports on a page from the config, instead of only following the links on Wikipedia
+ * Checks if a handler can find the reports on a page from the config, instead of only following the links on Wikipedia
  */
-export function needsUrl(pollster) {
+export function canUseUrl(pollster) {
     return Boolean(handlers[pollster].getReports);
 }

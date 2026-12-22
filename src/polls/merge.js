@@ -41,12 +41,14 @@ export function matchPolls(polls, others) {
         used.add(poll).add(other);
         matches.push([poll, other, differences]);
     };
+    // Then the numbers are different, but it's still that one
+    const hasSameDay = poll => others.some(other => !used.has(other) && isSameElection(poll, other) && getDaysBetween(poll, other) === 0);
     // Closest dates first, otherwise a poll could take the match of another one
     for (let days = 0; days <= maxDays; days++) {
         for (const poll of polls) {
             const other = used.has(poll) ? undefined : others.find(other => !used.has(other) &&
                 isSameElection(poll, other) && getDaysBetween(poll, other) === days &&
-                (days === 0 || (!poll.rolling && !other.rolling)) && getDifferences(poll, other).length === 0);
+                (days === 0 || (!poll.rolling && !other.rolling && !hasSameDay(poll))) && getDifferences(poll, other).length === 0);
             if (other) {
                 match(poll, other);
             }
@@ -87,7 +89,7 @@ function mergePoll(poll, other) {
         ...poll,
         dates: { ...poll.dates, start: poll.dates.start ?? other.dates.start },
         methods: poll.methods ?? other.methods,
-        rolling: poll.rolling ?? other.rolling,
+        rolling: (poll.rolling?.of ? poll.rolling : other.rolling) ?? poll.rolling, // Some only know that it's rolling
         results: [...results, ...otherResults],
         sources: [...poll.sources, ...other.sources]
     };

@@ -35,4 +35,5 @@ test("mistakes that the schemas can't find", () => {
         elections[0].periods.push({ id: "campaign_period", name: "Campaign period" });
     }, /don't have dates/);
     assertError(({ sources }) => sources.wikipedia[1].election = "ca-federal-46", /used more than once/);
+    assertError(({ sources }) => sources.pollsters.find(({ pollster }) => pollster === "abacus-data").url = "https://example.com/", /doesn't use a url/);
 });

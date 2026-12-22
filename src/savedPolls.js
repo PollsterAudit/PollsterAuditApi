@@ -24,7 +24,8 @@ export function createSavedPolls(handler, source, config, polls) {
 /**
  * Loads the polls that the last update got from this source.
  *
- * @return the saved data, and if it's still what the source would return. Or null if there isn't any
+ * @return the saved data, and if it's still what the source would return. isUsable if only the parser is different. Or null
+ * if there isn't any
  */
 export function loadSavedPolls(handler, source, config, apiDir) {
     const saved = getJsonFile(`${apiDir}${getSavedPath(handler, source)}.json`);
@@ -45,7 +46,8 @@ export function loadSavedPolls(handler, source, config, apiDir) {
     const { configHash, parserVersion } = createSavedPolls(handler, source, config, []);
     return {
         data: saved,
-        isCurrent: saved.configHash === configHash && saved.parserVersion === parserVersion
+        isCurrent: saved.configHash === configHash && saved.parserVersion === parserVersion,
+        isUsable: saved.configHash === configHash
     };
 }
 

@@ -32,7 +32,7 @@ function setup(t, usedSource = source) {
     const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-compare-")) + "/";
     t.after(() => fs.rmSync(apiDir, { recursive: true }));
     ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
-    return async (polls, reports) => {
+    return async (polls, reports, limit = undefined) => {
         const downloads = [];
         t.mock.method(axios, "get", async requested => {
             if (requested === source.url) {
@@ -48,7 +48,7 @@ function setup(t, usedSource = source) {
             return { data: createPdf(reports[requested]) };
         });
         const alerts = [];
-        const { files, polls: reportPolls } = await compareWithReports(usedSource, config, polls, { apiDir }, alerts);
+        const { files, polls: reportPolls } = await compareWithReports(usedSource, config, polls, { apiDir }, alerts, limit);
         for (const [name, data] of files) {
             const schema = name === getComparedPath(usedSource) ? "data/compared" : "data/saved-polls";
             assert.deepEqual(getSchemaErrors(schema, data), []);
@@ -286,4 +286,69 @@ test("handlers without a list of reports only follow the links on wikipedia", as
     const images = await compare([createPoll("2026-12-11", link)], page);
     assert.deepEqual([images.reports[0].status, images.alerts], ["images", []]);
     assert.deepEqual((await compare([createPoll("2026-12-11", link)], page)).downloads, []);
+});
+
+const olderSource = { pollster: "nanos", election: "ca-federal-39", compareOnly: false };
+const olderFolder = "https://web.archive.org/web/2006/http://www.sesresearch.com/election/";
+
+// Made up, but in the same format as the reports from 2006. Also has the poll from two days before
+function createOlderReport(date, conservatives = [31, 32]) {
+    const days = [`Jan ${date - 2}`, `Jan ${date}`];
+    return ["REGIONAL BALLOTS (N=1,204 Canadians, 960 decided voters)", `Daily Election Update January ${date + 1}, 2006`,
+        `Canada Atlantic Canada ${days.join(" ")} ${days.join(" ")} % % % %`, `Liberal 37 36 50 50 Conservative ${conservatives.join(" ")} 30 30`,
+        "NDP 17 17 10 10 BQ 11 11 - - Green 4 4 5 5 Accuracy + 3.2%", "A random telephone survey with a three-day rolling sample comprised of 1,200 interviews.",
+        "The margin of accuracy is ±2.9%, 19 times out of 20."].join("\n");
+}
+
+function createOlderPoll(end, citation, result = {}) {
+    const parties = { "ca-lpc": 36, "ca-cpc": 32, "ca-ndp": 17, "ca-bq": 11, "ca-gpc": 4 };
+    return { ...createPoll({ sample: null, marginOfError: 3.2, parties, ...result }, end, { url: citation, archive: null }), election: "ca-federal-39" };
+}
+
+test("a report from a past election can be used for two polls", async t => {
+    const compare = setup(t, olderSource);
+    const link = olderFolder + "a.pdf";
+    const reports = { [link]: [createOlderReport(10)] };
+    const polls = [createOlderPoll("2006-01-10", link), createOlderPoll("2006-01-08", link), createOlderPoll("2006-01-06", null)];
+    const first = await compare(polls, reports);
+    const getUsed = polls => polls.map(({ dates, results: [{ sample, marginOfError, parties }] }) => [dates.end, sample, marginOfError, parties["ca-cpc"]]);
+    assert.deepEqual(getUsed(first.polls), [["2006-01-10", 1204, 2.9, 32], ["2006-01-08", null, null, 31]]);
+    assert.deepEqual(first.reports.map(({ end, status, differences }) => [end, status, differences]),
+        [["2006-01-10", "different", ["sample", "marginOfError"]], ["2006-01-08", "different", ["ca-lpc", "ca-cpc"]]]);
+    assert.deepEqual((await compare(polls, reports)).downloads, []);
+    // The other poll is only used when Wikipedia has it with this link
+    const other = await setup(t, olderSource)([polls[0], createOlderPoll("2006-01-08", olderFolder + "b.pdf")], { ...reports, [olderFolder + "b.pdf"]: ["Something else"] });
+    assert.deepEqual(getUsed(other.polls), [["2006-01-10", 1204, 2.9, 32]]);
+    // Both can be missing from Wikipedia later
+    assert.deepEqual(getUsed((await compare([polls[1]], reports)).polls), [["2006-01-08", null, null, 31]]);
+});
+
+test("more precise numbers on wikipedia are kept", async t => {
+    const link = olderFolder + "a.pdf";
+    const poll = createOlderPoll("2006-01-10", link, { parties: { "ca-lpc": 36.4, "ca-cpc": 33.4, "ca-ndp": 17, "ca-bq": 11, "ca-gpc": 4 } });
+    const { polls } = await setup(t, olderSource)([poll], { [link]: [createOlderReport(10)] });
+    // 36.4 is rounded to 36, but 33.4 isn't rounded to 32
+    assert.deepEqual([polls[0].results[0].parties["ca-lpc"], polls[0].results[0].parties["ca-cpc"]], [null, 32]);
+    assert.deepEqual(mergePolls([poll], polls).polls[0].results[0].parties, { ...poll.results[0].parties, "ca-cpc": 32 });
+});
+
+test("past elections never have alerts, and share a limit", async t => {
+    const compare = setup(t, olderSource);
+    const [a, b, c, d] = ["a", "b", "c", "d"].map(name => `${olderFolder}${name}.pdf`);
+    const polls = [createOlderPoll("2006-01-12", a), createOlderPoll("2006-01-10", b), createOlderPoll("2006-01-08", c), createOlderPoll("2006-01-05", d)];
+    // null is a temporary problem, and undefined is a dead link
+    const reports = { [a]: null, [b]: undefined, [c]: ["Another layout"], [d]: [createOlderReport(5)] };
+    const limit = { left: 3 };
+    const first = await compare(polls, reports, limit);
+    assert.deepEqual([first.downloads, first.alerts, limit.left], [[a, b, c], [], 0]);
+    assert.deepEqual(first.reports.map(report => report.status).sort(), ["failed", "unreadable", "unreadable"]);
+    assert.deepEqual((await compare(polls, reports, limit)).downloads, []); // Another election already used all of them
+    // The one that failed waits for another day, and then it's the last one
+    assert.deepEqual((await compare(polls, reports)).downloads, [d]);
+    t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 86400000 });
+    const reportE = `${olderFolder}e.pdf`;
+    const next = await compare([...polls, createOlderPoll("2006-01-14", reportE)], { ...reports, [a]: [createOlderReport(12)], [reportE]: [createOlderReport(14)] });
+    assert.deepEqual([next.downloads, next.polls.length], [[reportE, a], 3]);
+    // Stops when it takes too long
+    assert.deepEqual((await setup(t, olderSource)(polls, reports, { left: 5, until: Date.now() - 1 })).downloads, []);
 });

@@ -2534,6 +2534,46 @@
         "compareOnly": false
       },
       {
+        "pollster": "nanos",
+        "election": "ca-federal-45",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-44",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-43",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-42",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-41",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-40",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-39",
+        "compareOnly": false
+      },
+      {
+        "pollster": "nanos",
+        "election": "ca-federal-38",
+        "compareOnly": false
+      },
+      {
         "pollster": "abacus-data",
         "election": "ca-federal-46",
         "compareOnly": true

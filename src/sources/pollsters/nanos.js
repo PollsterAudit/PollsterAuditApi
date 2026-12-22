@@ -1,10 +1,13 @@
 import axios from "axios";
 import { extractText, getDocumentProxy } from "unpdf";
+import { parseOlderReport } from "./nanosOlder.js";
 import { checkQuestions, getParty } from "./questions.js";
 import { getLines, getPages } from "./tables.js";
 import { parseCleanFloat, parseDate, parseMethods, toIsoDate, userAgent } from "../../utils.mjs";
 
-const reportUrl = /^https:\/\/nanos\.co\/wp-content\/uploads\/(\d{4})\/(\d{2})\/[^/]+\.pdf$/;
+const uploadDate = /\/(\d{4})\/(\d{2})\/[^/]+$/;
+// They had other names and websites before, and Wikipedia often links to the copy on the Internet Archive
+const reportUrl = /^(?:https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\/)?https?:\/\/(?:www\.)?(?:nanos\.co\/wp-content\/uploads|nanosresearch\.com|sesresearch\.com)\/[^?#]+\.pdf$/i;
 
 // How the summary writes each party
 const parties = {
@@ -13,8 +16,9 @@ const parties = {
     "ca-ndp": /NDP at (\d+\.\d)/g,
     "ca-bq": /(?:Bloc|BQ) at (\d+\.\d)/g,
     "ca-gpc": /Greens?(?: Party)? at (\d+\.\d)/g,
-    "ca-ppc": /People.?s Party(?: of Canada \(PPC\))? at (\d+\.\d)/g
+    "ca-ppc": /People.?s Party(?: of Canada)?(?: \(PPC\))? at (\d+\.\d)/g
 };
+const sampleSize = /ending (\w+ \d+)(?:, (\d{4}))? ?, n ?= ?(\d[\d,]*), accurate (\d+\.\d) percentage points/i;
 // The order that the chart has them in
 const chartOrder = Object.keys(parties);
 
@@ -25,7 +29,10 @@ function getEndDate(date, year, url) {
     if (year) {
         return parseDate(`${date}, ${year}`);
     }
-    const [, uploadYear, uploadMonth] = url.match(reportUrl);
+    const [, uploadYear, uploadMonth] = url.match(uploadDate) ?? [];
+    if (!uploadYear) {
+        return null;
+    }
     const time = parseDate(`${date}, ${uploadYear}`);
     // Reports from the end of December are uploaded in January
     return time >= Date.UTC(uploadYear, uploadMonth) ? parseDate(`${date}, ${uploadYear - 1}`) : time;
@@ -43,6 +50,18 @@ function getChart(pages) {
     return values.length === chartOrder.length ? Object.fromEntries(chartOrder.map((id, i) => [id, values[i]])) : null;
 }
 
+// Since March 2024. Reports from a campaign also have the sample size like this, but not the summary
+function isWeekly(pages) {
+    const text = pages.join(" ").replace(/\s+/g, " ");
+    return sampleSize.test(text) && /federal ballot tracking has/.test(text);
+}
+
+// Every page has the date and the sample size. In 2024, some of the first pages still had the ones from an older report
+function getMostCommon(matches) {
+    const groups = [...Map.groupBy(matches, ([, ...details]) => details.join(" ")).values()];
+    return groups.sort((a, b) => b.length - a.length)[0]?.[0] ?? null;
+}
+
 /**
  * Reads the national results from the text of a weekly report
  *
@@ -51,7 +70,7 @@ function getChart(pages) {
 export function parseReport(pages, url) {
     pages = pages.map(page => page.replace(/\s+/g, " "));
     const text = pages.join(" ");
-    const details = text.match(/ending (\w+ \d+)(?:, (\d{4}))? ?, n ?= ?(\d[\d,]*), accurate (\d+\.\d) percentage points/i);
+    const details = getMostCommon([...text.matchAll(new RegExp(sampleSize, "gi"))]);
     const summary = text.match(/federal ballot tracking has .*?\.(?= [A-Z])/)?.[0];
     if (!details || !summary) {
         throw new Error("Couldn't find the " + (details ? "results" : "date and sample size"));
@@ -68,6 +87,7 @@ export function parseReport(pages, url) {
         }
         results[id] = Number(matches[0][1]);
     }
+    const samples = [...text.matchAll(/random (?:telephone )?survey of (\d[\d,]*) Canadians is accurate/g)].map(([, sample]) => sample);
     const total = Object.values(results).reduce((a, b) => a + b);
     if (total < 90 || total > 100.5) {
         throw new Error("The results don't add up");
@@ -76,7 +96,8 @@ export function parseReport(pages, url) {
         end: toIsoDate(end),
         // The first reports after the 2025 election were a "hybrid telephone and online random survey"
         methods: parseMethods(text.match(/RDD dual frame (.{0,60}?) survey/)?.[1]),
-        sample: parseCleanFloat(details[3]),
+        // Some have two different numbers, and we don't know which one is right
+        sample: samples.every(sample => sample === details[3]) ? parseCleanFloat(details[3]) : null,
         marginOfError: Number(details[4]),
         parties: results,
         chart: getChart(pages)
@@ -183,7 +204,7 @@ export function parseQuestions(pages, positions, sample) {
 }
 
 /**
- * Nanos Research publishes a report every week, with 4 weeks of interviews. <br>
+ * Nanos Research publishes a report every week, with 4 weeks of interviews. It was called SES Research until 2007. <br>
  * They're copyrighted, but Nanos said on 2026-12-22 that we can use their data as long as it's from the same link as on
  * Wikipedia. compare.js checks that. The numbers from any other report can only be compared, so never save those. <br>
  * There are also reports for subscribers, so never look for files that aren't linked.
@@ -223,10 +244,13 @@ export const nanos = {
 
     async parse(file, url) {
         const { text } = await extractText(await getDocumentProxy(file.slice(), { verbosity: 0 }));
-        return parseReport(text, url);
+        return isWeekly(text) ? parseReport(text, url) : { ...parseOlderReport(text.join(" ").replace(/\s+/g, " ")), hasQuestions: false };
     },
 
     async parseQuestions([file], report) {
+        if (report.hasQuestions === false) {
+            return { questions: [], problems: [] }; // The older ones have other charts
+        }
         const { text } = await extractText(await getDocumentProxy(file.slice(), { verbosity: 0 }));
         return checkQuestions(parseQuestions(text, await getPages(file), report.sample), report.parties);
     }

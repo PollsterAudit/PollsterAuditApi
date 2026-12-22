@@ -5,7 +5,6 @@
   "type": "object",
   "required": [
     "source",
-    "url",
     "election",
     "configHash",
     "parserVersion",
@@ -28,7 +27,7 @@
       ]
     },
     "url": {
-      "description": "The url from sources.json",
+      "description": "The url from sources.json. Pollsters without one only have the reports that Wikipedia links to",
       "allOf": [
         {
           "$ref": "../common.schema.json#/definitions/url"

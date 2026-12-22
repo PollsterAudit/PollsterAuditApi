@@ -17,7 +17,7 @@
       "$ref": "../common.schema.json#/definitions/electionId"
     },
     "reports": {
-      "description": "From newest to oldest",
+      "description": "From newest to oldest. A report is in there twice if Wikipedia uses it for two polls",
       "type": "array",
       "items": {
         "type": "object",
@@ -68,15 +68,24 @@
               }
             ]
           },
+          "tried": {
+            "description": "The last day that we tried to download it. Only for the ones that failed, since those are only tried once a day",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
           "status": {
-            "description": "pending means that Wikipedia doesn't have this poll yet, and images that the report has no text",
+            "description": "pending means that Wikipedia doesn't have this poll yet, images that the report has no text, and failed that the website didn't work. Only past elections have failed",
             "type": "string",
             "enum": [
               "same",
               "different",
               "pending",
               "unreadable",
-              "images"
+              "images",
+              "failed"
             ]
           },
           "differences": {
