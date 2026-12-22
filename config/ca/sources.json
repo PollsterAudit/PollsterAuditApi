@@ -1,0 +1,826 @@
+{
+  "$schema": "../../schema/config/sources.schema.json",
+  "sources": {
+    "wikipedia": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_46th_Canadian_federal_election",
+        "election": "ca-federal-46",
+        "tables": [
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election",
+        "election": "ca-federal-45",
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-ppc",
+              "ca-gpc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-ppc",
+              "ca-gpc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2021_Canadian_federal_election",
+        "election": "ca-federal-44",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election",
+        "election": "ca-federal-43",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ppc",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ppc",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2015_Canadian_federal_election",
+        "election": "ca-federal-42",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-lpc",
+              "ca-bq",
+              "ca-gpc",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-lpc",
+              "ca-bq",
+              "ca-gpc",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2011_Canadian_federal_election",
+        "election": "ca-federal-41",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "Others",
+              "PollingMethod",
+              "MarginOfError"
+            ]
+          },
+          {
+            "section": "Pre-campaign period",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "MarginOfError"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2008_Canadian_federal_election",
+        "election": "ca-federal-40",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-cpc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election",
+        "election": "ca-federal-39",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Poll results",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election",
+        "election": "ca-federal-38",
+        "locked": true,
+        "tables": [
+          {
+            "section": "National polls",
+            "period": "campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "section": "During the 37th Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "section": "Before the creation of the Conservative Party",
+            "period": "pre-conservative",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election",
+        "election": "ca-federal-37",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "section": "During the 36th Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1997_Canadian_federal_election",
+        "election": "ca-federal-36",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "ca-bq",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "section": "During the 35th Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "ca-bq",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1993_Canadian_federal_election",
+        "election": "ca-federal-35",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "section": "During the 34th Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1988_Canadian_federal_election",
+        "election": "ca-federal-34",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "section": "During the 33rd Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1984_Canadian_federal_election",
+        "election": "ca-federal-33",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Campaign period",
+            "period": "campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "section": "During the 32nd Parliament of Canada",
+            "period": "pre-campaign_period",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/1980_Canadian_federal_election",
+        "election": "ca-federal-32",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Opinion polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "ca-sc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1979_Canadian_federal_election",
+        "election": "ca-federal-31",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 30th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-sc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1974_Canadian_federal_election",
+        "election": "ca-federal-30",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 29th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1972_Canadian_federal_election",
+        "election": "ca-federal-29",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 28th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1968_Canadian_federal_election",
+        "election": "ca-federal-28",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 27th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1965_Canadian_federal_election",
+        "election": "ca-federal-27",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 26th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1963_Canadian_federal_election",
+        "election": "ca-federal-26",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 25th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1962_Canadian_federal_election",
+        "election": "ca-federal-25",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 24th Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/1958_Canadian_federal_election",
+        "election": "ca-federal-24",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 23rd Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ccf",
+              "ca-sc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1957_Canadian_federal_election",
+        "election": "ca-federal-23",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 22rd Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ccf",
+              "ca-sc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1953_Canadian_federal_election",
+        "election": "ca-federal-22",
+        "locked": true,
+        "tables": [
+          {
+            "section": "During the 22nd Parliament of Canada",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "ca-sc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/1949_Canadian_federal_election",
+        "election": "ca-federal-21",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Opinion polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "ca-sc",
+              "ca-bp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/1945_Canadian_federal_election",
+        "election": "ca-federal-20",
+        "locked": true,
+        "tables": [
+          {
+            "section": "Opinion polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "ca-sc",
+              "ca-bp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

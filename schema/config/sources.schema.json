@@ -134,7 +134,7 @@
           ]
         },
         "headings": {
-          "description": "The columns that we use, in the order that /v1/ publishes them. Either one of the names below, or the id of a party",
+          "description": "The columns that we use, in the order that /v1/ publishes them. Where they are in the table doesn't matter. Either one of the names below, or the id of a party",
           "type": "array",
           "items": {
             "anyOf": [
@@ -177,15 +177,6 @@
               }
             }
           ]
-        },
-        "ignoreColumns": {
-          "description": "The columns of the table to skip. The first column is 0",
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "uniqueItems": true
         }
       }
     }

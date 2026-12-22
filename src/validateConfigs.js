@@ -1,5 +1,6 @@
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
+import { getCountryIds, loadConfig } from "./config.js";
 import { loadJson } from "./utils.mjs";
 
 const ajv = new Ajv({allErrors: true});
@@ -19,3 +20,4 @@ function validateConfigs(configId) {
 validateConfigs("parties");
 validateConfigs("pollsters");
 validateConfigs("sources");
+getCountryIds().forEach(loadConfig);

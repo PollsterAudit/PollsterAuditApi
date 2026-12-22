@@ -1,25 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import Ajv from "ajv";
-import addFormats from "ajv-formats";
-
-const directory = new URL("../schema/", import.meta.url);
-const names = fs.readdirSync(directory, { recursive: true })
-    .filter(file => file.endsWith(".schema.json"))
-    .map(file => file.replaceAll("\\", "/").replace(".schema.json", ""));
-
-// Strict mode finds typos within the schemas. The schemas refer to each other using relative paths
-const ajv = new Ajv({ strict: true, allowUnionTypes: true, allErrors: true });
-addFormats(ajv);
-for (const name of names) {
-    ajv.addSchema(JSON.parse(fs.readFileSync(new URL(name + ".schema.json", directory))), `file:///${name}.schema.json`);
-}
-
-function getErrors(name, data) {
-    const validate = ajv.getSchema(`file:///${name}.schema.json`);
-    return validate(data) ? [] : validate.errors;
-}
+import { getSchemaErrors as getErrors, schemaNames } from "../src/schemas.js";
 
 function assertValid(name, data) {
     assert.deepEqual(getErrors(name, data), []);
@@ -72,10 +53,8 @@ const unknownPoll = {
 };
 
 test("every schema compiles", () => {
-    assert.ok(names.length > 0);
-    for (const name of names) {
-        assert.ok(ajv.getSchema(`file:///${name}.schema.json`), name);
-    }
+    assert.ok(schemaNames.length > 0);
+    schemaNames.forEach(name => getErrors(name, {}));
 });
 
 test("polls", () => {
@@ -170,7 +149,7 @@ test("config", () => {
         sources: {
             wikipedia: [{
                 url: page, election: "ca-federal-46", locked: true, tables: [{
-                    section: "Polls", period: "pre-campaign_period", ignoreColumns: [8],
+                    section: "Polls", period: "pre-campaign_period",
                     headings: ["PollingFirm", "Date", "Citation", "ca-lpc", "Others", "MarginOfError"]
                 }]
             }],

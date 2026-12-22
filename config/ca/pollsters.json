@@ -1,0 +1,621 @@
+{
+  "$schema": "../../schema/config/pollsters.schema.json",
+  "pollsters": [
+    {
+      "id": "abacus-data",
+      "name": "Abacus Data",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://abacusdata.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Abacus_Data"
+    },
+    {
+      "id": "angus-reid",
+      "name": "Angus Reid",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Reid",
+        "Angus Reid Public Opinion",
+        "Angus Reid Strategies"
+      ],
+      "website": "https://angusreid.org/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Angus_Reid_(entrepreneur)#The_Angus_Reid_Institute"
+    },
+    {
+      "id": "asking-canadians",
+      "name": "Asking Canadians",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.askingcanadians.ca/"
+    },
+    {
+      "id": "canadian-facts",
+      "name": "Canadian Facts",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "cardinal-research",
+      "name": "Cardinal Research",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://cardinalresearch.ca/"
+    },
+    {
+      "id": "carleton",
+      "name": "Carleton",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Carleton University",
+        "carleton-southam",
+        "cbc-carleton"
+      ],
+      "website": "https://carleton.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Carleton_University"
+    },
+    {
+      "id": "campaign-research",
+      "name": "Campaign Research",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.campaignresearch.com/"
+    },
+    {
+      "id": "cbc",
+      "name": "CBC",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.cbc.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Canadian_Broadcasting_Corporation",
+      "possibleBias": [
+        {
+          "party": "ca-lpc",
+          "relation": "positive",
+          "citation": "https://nationalpost.com/news/canada/a-new-era-for-cbc-hopefully-things-could-finally-start-looking-up-for-the-beleaguered-public-broadcaster-in-2016",
+          "description": "In 2015, the Liberal Party was returned to power. As part of its election platform, it promised to restore the $115 million of funding to the CBC that was cut by the Harper Government, over three years, and add $35 million, for a total extra funding of $150 million. Could be seen as a negative for CPC"
+        },
+        {
+          "party": "ca-lpc",
+          "relation": "positive",
+          "citation": "https://en.wikipedia.org/wiki/Canadian_Broadcasting_Corporation#Allegations%20of%20bias",
+          "description": "Several outlets and politicians over many years have accused CBC News of bias. Surveys have found the Canadian public perceives a centre-left/Liberal Party bias in CBC News coverage."
+        }
+      ]
+    },
+    {
+      "id": "compass",
+      "name": "Compass",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "COMPAS"
+      ],
+      "website": "https://compas.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Compas_(polling_company)"
+    },
+    {
+      "id": "complan",
+      "name": "Complan",
+      "active": false,
+      "country": null,
+      "associations": [],
+      "alternatives": [
+        "complan research associates"
+      ]
+    },
+    {
+      "id": "comquest",
+      "name": "Comquest",
+      "active": false,
+      "country": null,
+      "associations": []
+    },
+    {
+      "id": "counsel",
+      "name": "Counsel",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Strategic",
+        "Strategic Counsel"
+      ],
+      "website": "https://www.thestrategiccounsel.com/"
+    },
+    {
+      "id": "cric",
+      "name": "CRIC",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Insight Canada Research"
+      ],
+      "website": "https://www.canadianresearchinsightscouncil.ca/"
+    },
+    {
+      "id": "crop",
+      "name": "CROP",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "the globe-crop",
+        "globe-crop",
+        "CROP-Environics"
+      ],
+      "website": "https://www.crop.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/CROP_(polling_firm)"
+    },
+    {
+      "id": "crt-telephone-interviewing-systems",
+      "name": "crt telephone interviewing systems",
+      "active": false,
+      "country": null,
+      "associations": []
+    },
+    {
+      "id": "ctv",
+      "name": "CTV",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.ctv.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/CTV_Television_Network"
+    },
+    {
+      "id": "decima",
+      "name": "Decima",
+      "active": false,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Harris-Decima",
+        "Decima Research"
+      ],
+      "website": "https://web.archive.org/web/20050901171703/http://www.decima.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Decima_Research"
+    },
+    {
+      "id": "delphi-polling",
+      "name": "Delphi Polling",
+      "active": false,
+      "country": null,
+      "associations": [],
+      "website": "https://web.archive.org/web/20210107235205/https://www.delphipolling.com/"
+    },
+    {
+      "id": "deltapoll",
+      "name": "Deltapoll",
+      "active": true,
+      "country": "gb",
+      "associations": [],
+      "website": "https://deltapoll.co.uk/"
+    },
+    {
+      "id": "earnscliffe",
+      "name": "Earnscliffe",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Earnscliffe Strategy Group"
+      ],
+      "website": "https://earnscliffe.ca"
+    },
+    {
+      "id": "ekos",
+      "name": "Ekos",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "EKOS Research Associates"
+      ],
+      "website": "https://www.ekospolitics.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Ekos_Research_Associates",
+      "possibleBias": [
+        {
+          "party": "ca-cpc",
+          "relation": "negative",
+          "citation": "https://web.archive.org/web/20130108050332/http://www.theglobeandmail.com/commentary/michael-ignatieff-is-tacking-left---finally/article4316071/",
+          "description": "In April 2010, Graves was criticised for making disparaging remarks against the Conservative Party, such as \"If the cranky old men in Alberta don't like it, too bad. Go south and vote for Palin.\""
+        },
+        {
+          "party": "ca-cpc",
+          "relation": "negative",
+          "citation": "https://nationalpost.com/opinion/geoff-russ-ekos-boss-frank-graves-ill-advised-threat-to-keep-pierre-poilievre-from-winning",
+          "description": "In April 2022, in a now-deleted post on Twitter, Graves called Conservative leader Pierre Poilievre an \"authoritarian populist\" and said he would \"make sure you are never going to lead my country. I don't make idle threats\""
+        }
+      ]
+    },
+    {
+      "id": "empirical-intelligence",
+      "name": "Empirical Intelligence",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://empiricalintel.com/"
+    },
+    {
+      "id": "environics",
+      "name": "Environics",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Environics Research"
+      ],
+      "website": "https://environics.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Environics"
+    },
+    {
+      "id": "focaldata",
+      "name": "Focaldata",
+      "active": true,
+      "country": "gb",
+      "associations": [],
+      "website": "https://www.focaldata.com/"
+    },
+    {
+      "id": "forum-research",
+      "name": "Forum Research",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://www.forumresearch.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Forum_Research"
+    },
+    {
+      "id": "gallup",
+      "name": "Gallup",
+      "active": true,
+      "country": "us",
+      "associations": [],
+      "website": "https://www.gallup.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Gallup,_Inc."
+    },
+    {
+      "id": "gpc-p-a",
+      "name": "GPC P.A.",
+      "active": false,
+      "country": null,
+      "associations": []
+    },
+    {
+      "id": "innovative-research",
+      "name": "Innovative Research",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Innovative Research Group"
+      ],
+      "website": "https://innovativeresearch.ca/"
+    },
+    {
+      "id": "ipsos",
+      "name": "Ipsos",
+      "active": true,
+      "country": "fr",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Ipsos-Reid",
+        "Ipsos Reid",
+        "Zogby"
+      ],
+      "website": "https://www.ipsos.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Ipsos"
+    },
+    {
+      "id": "jl-partners",
+      "name": "JL Partners",
+      "active": true,
+      "country": "gb",
+      "associations": [],
+      "website": "https://jlpartners.com/"
+    },
+    {
+      "id": "kolosowski-strategies",
+      "name": "Kolosowski Strategies",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.kolosowski.ca/"
+    },
+    {
+      "id": "leger",
+      "name": "Leger",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Leger Marketing",
+        "Earnscliffe/Leger",
+        "Insights West"
+      ],
+      "website": "https://leger360.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/L%C3%A9ger_(company)"
+    },
+    {
+      "id": "liaison-strategies",
+      "name": "Liaison Strategies",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://liaisonstrategies.ca/"
+    },
+    {
+      "id": "mainstreet-research",
+      "name": "Mainstreet Research",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://www.mainstreetresearch.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Mainstreet_Research",
+      "possibleBias": [
+        {
+          "citation": "https://en.wikipedia.org/wiki/Mainstreet_Research#Controversies",
+          "description": "Multiple controversies about polling accuracy"
+        }
+      ]
+    },
+    {
+      "id": "maru",
+      "name": "Maru",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "dart/maru"
+      ],
+      "website": "https://www.marugroup.net/"
+    },
+    {
+      "id": "mqo-research",
+      "name": "MQO Research",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://www.mqoresearch.com/"
+    },
+    {
+      "id": "nanos",
+      "name": "Nanos",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Nanos Research Corporation",
+        "Nanos Research",
+        "SES Research",
+        "SES"
+      ],
+      "website": "https://nanos.co/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Nanos_Research"
+    },
+    {
+      "id": "navigator-ltd",
+      "name": "Navigator Ltd",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Discover by Navigator"
+      ],
+      "website": "https://navltd.com/integrated-services/discover/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Navigator_Ltd",
+      "possibleBias": [
+        {
+          "party": "ca-cpc",
+          "relation": "positive",
+          "citation": "https://en.wikipedia.org/wiki/Navigator_Ltd#Early%20history",
+          "description": "Has had strong ties to the conservative parties over the years"
+        }
+      ]
+    },
+    {
+      "id": "oliver-quayle",
+      "name": "Oliver Quayle",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "oraclepoll-research",
+      "name": "Oraclepoll Research",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.oraclepoll.com/"
+    },
+    {
+      "id": "pallas-data",
+      "name": "Pallas Data",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://pallas-data.ca/"
+    },
+    {
+      "id": "peter-regenstreif",
+      "name": "Peter Regenstreif",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "pluriel-research",
+      "name": "Pluriel Research",
+      "active": true,
+      "country": null,
+      "associations": [],
+      "website": "https://plurielresearch.com/"
+    },
+    {
+      "id": "pollara",
+      "name": "Pollara",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Pollara Strategic Insights"
+      ],
+      "website": "https://pallas-data.ca/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Pollara",
+      "possibleBias": [
+        {
+          "party": "ca-lpc",
+          "relation": "positive",
+          "citation": "https://en.wikipedia.org/wiki/Pollara",
+          "description": "Pollara was the pollster to the Liberal Party of Canada in its majority government winning election campaigns in 1993, 1997 and 2000"
+        }
+      ]
+    },
+    {
+      "id": "praxicus",
+      "name": "Praxicus",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Praxicus Public Strategies"
+      ]
+    },
+    {
+      "id": "relay-strategies",
+      "name": "Relay Strategies",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.relaystrategies.ca/"
+    },
+    {
+      "id": "research-co",
+      "name": "Research Co.",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://researchco.ca/",
+      "alternatives": [
+        "research co"
+      ]
+    },
+    {
+      "id": "segma",
+      "name": "Segma",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Unimarketing"
+      ],
+      "website": "https://www.segmarecherche.ca/"
+    },
+    {
+      "id": "sorecom",
+      "name": "Sorecom",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "spark-advocacy",
+      "name": "Spark Advocacy",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://sparkadvocacy.ca/",
+      "alternatives": [
+        "spark insights"
+      ]
+    },
+    {
+      "id": "stratcom",
+      "name": "Stratcom",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.stratcom.ca/",
+      "possibleBias": [
+        {
+          "party": "ca-ndp",
+          "relation": "positive",
+          "citation": "https://web.archive.org/web/20250419132557/https://www.stratcom.ca/about-us/#sc-clientlist",
+          "description": "Gets paid by NDP to do opinion polling."
+        }
+      ]
+    },
+    {
+      "id": "thompson-lightstone",
+      "name": "Thompson-Lightstone",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "tns",
+      "name": "TNS",
+      "active": false,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "TNS Canada"
+      ]
+    },
+    {
+      "id": "yougov",
+      "name": "YouGov",
+      "active": true,
+      "country": "gb",
+      "associations": [],
+      "website": "https://yougov.co.uk/",
+      "wikipedia": "https://en.wikipedia.org/wiki/YouGov"
+    }
+  ]
+}
