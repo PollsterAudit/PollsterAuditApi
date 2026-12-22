@@ -16,7 +16,7 @@ import { normalizePollingFirmName, writeJsonToFile } from "./utils.mjs";
 /**
  * Gets the polls from a source. Uses the ones from the last update if the source is locked, or if it stopped working
  *
- * @return the polls, in the format that they're saved in
+ * @return the polls, in the format that they're saved in. Or null if an optional source failed without any saved polls
  */
 async function getPolls(handler, source, config, { apiDir }, alerts) {
     const id = `${source.election}/${handler.getId(source)}`;
@@ -34,11 +34,11 @@ async function getPolls(handler, source, config, { apiDir }, alerts) {
         }
         return createSavedPolls(handler, source, config, keepRetrievedDates(valid, saved?.data.polls ?? []));
     } catch (error) {
-        if (!saved) {
+        if (!saved && !handler.isOptional()) {
             throw new Error(`Failed to get the polls for ${id}, and there are no saved polls: ${error.message}`);
         }
         alerts.push({ type: "source", id, text: `${id}: ${error.message}` });
-        return saved.data; // Still has the old config hash, so that locked sources try again
+        return saved?.data ?? null; // Still has the old config hash, so that locked sources try again
     }
 }
 
@@ -71,8 +71,10 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
                 const polls = [];
                 for (const source of sources.filter(source => source.election === election.id)) {
                     const data = await getPolls(handler, source, config, paths, alerts);
-                    saved.push([getSavedPath(handler, source), data]);
-                    polls.push(...data.polls);
+                    if (data) {
+                        saved.push([getSavedPath(handler, source), data]);
+                        polls.push(...data.polls);
+                    }
                 }
                 return polls;
             };

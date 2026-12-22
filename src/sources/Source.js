@@ -21,6 +21,13 @@ export class Source {
     }
 
     /**
+     * Checks if an update can continue without the polls from this source, when it fails and there are no saved polls
+     */
+    isOptional() {
+        return false;
+    }
+
+    /**
      * Gets every part of the config that changes what this source returns. <br>
      * Saved polls are only reused if this is still the same.
      */

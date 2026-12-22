@@ -234,7 +234,7 @@ few changes to the parser, which are now options for every table:
 Check that the dates are the last day of polling. The pages for 2011 and 2016 in Ireland aren't used because of that.
 The exit poll in 2011 has the day after the election, so those are probably the days that they were published.
 
-If a page fails before it was ever saved, the whole update stops. So try a new country with `npm start` before merging it.
+If a page with national polls fails before it was ever saved, the whole update stops. So try a new country with `npm start` before merging it.
 
 ## What's next
 

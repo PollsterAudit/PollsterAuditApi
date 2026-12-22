@@ -10,6 +10,10 @@ export class WikipediaRegionsSource extends WikipediaSource {
         return "wikipedia-regions";
     }
 
+    isOptional() {
+        return true;
+    }
+
     /**
      * Gets the polls from a page. A poll that's in multiple tables is only returned once, with a result for each region
      */

@@ -154,6 +154,14 @@ test("a problem with a regional table doesn't hold back the national polls", asy
     assertSameFiles(second.outputDir + "v2/ca/federal-46/regions", first.outputDir + "v2/ca/federal-46/regions");
     const read = ({ outputDir }) => fs.readFileSync(outputDir + "v1/2026/pre-campaign_period.json", "utf8");
     assert.notEqual(read(second), read(first));
+
+    // Also without any saved polls. The next update tries again
+    const third = await run("third", "missing", { edit });
+    assert.match(third.embeds.map(embed => embed.description).join(), /wikipedia-regions: Header not found: Alberta/);
+    assert.equal(read(third), read(second));
+    assert.ok(!fs.existsSync(third.outputDir + "v2/ca/federal-46/regions"));
+    const fourth = await run("fourth", "third");
+    assertSameFiles(fourth.outputDir + "v2/ca/federal-46/regions", first.outputDir + "v2/ca/federal-46/regions");
 });
 
 test("nothing is written if a source fails without any saved polls", async t => {
