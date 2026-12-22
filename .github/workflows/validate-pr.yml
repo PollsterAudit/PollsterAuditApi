@@ -1,15 +1,24 @@
-name: Validate config schema
+name: Validate pull request
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
     paths:
-      - 'config.js'
+      - 'config/**'
+      - 'schema/**'
+      - 'src/**'
+      - 'test/**'
+      - 'website/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/validate-pr.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  publish:
-    name: Validate Config
+  validate:
+    name: Validate config & run tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -21,4 +30,6 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Validate config
-        run: node src/validateConfigs.js
+        run: npm run validate
+      - name: Run tests
+        run: npm test

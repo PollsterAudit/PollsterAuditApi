@@ -64,7 +64,7 @@ const index = async () => {
         setupWebpages(context);
 
         // Find untagged pollsters
-        identifyUntaggedPollsters(context, pollsters, hasApiDir);
+        await identifyUntaggedPollsters(context, pollsters, hasApiDir);
     } catch (error) {
         console.error('An error has occurred:', error);
         throw error;

@@ -4,12 +4,16 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "validate": "node src/validateConfigs.js"
+    "validate": "node src/validateConfigs.js",
+    "test": "node --test"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "keywords": [],
   "author": "FX Morin",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "An API to get pollster data to audit pollsters",
   "dependencies": {
     "ajv": "^8.17.1",

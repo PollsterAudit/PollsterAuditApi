@@ -12,7 +12,7 @@ function validateConfigs(configId) {
     const valid = validate(config)
     if (!valid) {
         console.log(validate.errors)
-        throw new Error(`${config.charAt(0).toUpperCase() + config.slice(1)} config validation failed.`);
+        throw new Error(`${configId.charAt(0).toUpperCase() + configId.slice(1)} config validation failed.`);
     }
 }
 

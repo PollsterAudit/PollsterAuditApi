@@ -3,7 +3,7 @@
 <div align="center">
 
 [![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/PollsterAudit/PollsterAuditApi/run.yml)](https://github.com/PollsterAudit/PollsterAuditApi/actions)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](https://github.com/PollsterAudit/PollsterAuditApi/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](https://github.com/PollsterAudit/PollsterAuditApi/blob/master/LICENSE)
 [![Discord](https://img.shields.io/discord/1359947804981858324?logo=discord)](https://discord.gg/6grVnjE3DC)
 [![Open Collective backers and sponsors](https://img.shields.io/opencollective/all/pollster-audit)](https://opencollective.com/pollster-audit)
 
@@ -68,7 +68,13 @@ To run the API locally:
    npm start
    ```
 
-This will generate the `./output` folder locally, which mirrors what gets published at [api.pollsteraudit.ca](https://api.pollsteraudit.ca).
+   This will generate the `./output` folder locally, which mirrors what gets published at [api.pollsteraudit.ca](https://api.pollsteraudit.ca).
+
+4. **Validate the config & run the tests**
+   ```bash
+   npm run validate
+   npm test
+   ```
 
 ---
 

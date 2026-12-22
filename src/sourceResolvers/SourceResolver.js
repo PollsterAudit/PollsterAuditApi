@@ -47,7 +47,7 @@ export class SourceResolver {
      * @return {@code true} if it managed to get the source from the last deploy, otherwise {@code false}
      */
     attemptToGetFromLastDeploy(source, key) {
-        if (key in this.context.apiIndex) {
+        if (this.context.apiIndex != null && this.context.apiCitations != null && key in this.context.apiIndex) {
             const fromDir = this.context.apiDir + "v" + this.context.apiVersion + "/" + key;
             const toDir = this.context.mainDirectory + key;
             return this.copyDirectoryFromLastDeploy(key, fromDir, toDir);
@@ -92,20 +92,9 @@ export class SourceResolver {
      * Sets up the citations structure
      */
     setupCitations(key, citation) {
-        let innerCitations = this.context.citations;
-        if (!(key in innerCitations)) {
-            innerCitations[key] = {};
-        }
-        innerCitations = innerCitations[key];
-        if (!(this.sourceId in innerCitations)) {
-            innerCitations[this.sourceId] = {};
-        }
-        innerCitations = innerCitations[this.sourceId];
-        if (!(citation in innerCitations)) {
-            innerCitations[citation] = {};
-        }
-        innerCitations[citation] = [];
-        return innerCitations[citation];
+        const keyCitations = this.context.citations[key] ??= {};
+        const sourceCitations = keyCitations[this.sourceId] ??= {};
+        return sourceCitations[citation] ??= [];
     }
 
     /**
@@ -127,7 +116,7 @@ export class SourceResolver {
      * Processes all the chunks.
      */
     async processChunkIntoSections(source, key, chunk, sectionCallback) {
-        throw new Error("Method 'forEachChunk()' is missing its implementation for class: " + this.constructor.name);
+        throw new Error("Method 'processChunkIntoSections()' is missing its implementation for class: " + this.constructor.name);
     }
 
     /**
@@ -166,6 +155,7 @@ export class SourceResolver {
             const response = await axios({
                 method: "GET",
                 url: url,
+                timeout: 60000, // Otherwise a stalled connection would hang until the workflow gets cancelled
                 headers: {
                     "User-Agent": "PollsterAuditBot/1.0",
                 }

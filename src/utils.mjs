@@ -6,40 +6,15 @@ function loadJson(path) {
 }
 
 function writeJsonToFile(directory, name, data, log = false) {
-    const fileName = name + '.json';
-    if (log) {
-        console.log(`Writing ${fileName}`);
-    }
-    if (!fs.existsSync(directory)) {
-        fs.mkdirSync(directory, { recursive: true });
-    }
-    fs.writeFile(directory + fileName, JSON.stringify(data), err => {
-        if (err) {
-            throw err;
-        }
-    });
+    writeToFile(directory, name + '.json', JSON.stringify(data), log);
 }
 
 function writeToFile(directory, fileName, contents, log = false) {
     if (log) {
         console.log(`Writing ${fileName}`);
     }
-    if (!fs.existsSync(directory)) {
-        fs.mkdirSync(directory, { recursive: true });
-    }
-    fs.writeFile(directory + fileName, contents, err => {
-        if (err) {
-            throw err;
-        }
-    });
-}
-
-function copyFile(from, to) {
-    fs.copyFile(from, to, (err) => {
-        if (err) {
-            throw err;
-        }
-    });
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(directory + fileName, contents);
 }
 
 function getJsonFile(path, def = null) {
@@ -61,13 +36,29 @@ function createCitation(url, date, sourceExt = null) {
 //endregion
 
 //region Cleaning
-// parseFloat() with some extra cleaning
+// Removes footnotes - E.x. 1,049[2] -> 1,049 | April 2, 1993[note 1] -> April 2, 1993
+function removeFootnotes(item) {
+    return item.replace(/\[[^\]]*]/g, '').trim();
+}
+
+// Gets the number at the start of a cell, or null if there isn't one
+// E.x. ± 3.1 -> 3.1 | ±2.0 pp (c=95%) -> 2 | 1,200 (1/3) -> 1200 | N/A -> null
 function parseCleanFloat(item) {
     if (item == null) {
         return null;
     }
-    const regex = /^±?(\d+\.?\d*),?(\d*\.?\d*),?(\d*\.?\d*)(?: .*|,)?$/gm;
-    return parseFloat(item.replace(regex, `$1$2$3`));
+    const match = removeFootnotes(item).match(/^±?\s*(\d[\d,]*\.?\d*)/);
+    return match ? parseFloat(match[1].replaceAll(',', '')) : null;
+}
+
+// Gets the timestamp of a date, or null if it's not a valid date
+// Always uses UTC, otherwise the data would depend on the timezone of whoever is running this
+function parseDate(item) {
+    if (item == null) {
+        return null;
+    }
+    const time = Date.parse(removeFootnotes(item) + " UTC");
+    return isNaN(time) ? null : time;
 }
 
 function cleanPollingFirmName(item) {
@@ -75,8 +66,7 @@ function cleanPollingFirmName(item) {
         return null;
     }
     // Removes citations & Brackets - E.x. Ekos[3] -> Ekos | YouGov (MRP) -> YouGov
-    const regex = /(.*?)(?:\[[a-zA-Z0-9]{0,2}\])?(?: ?\(.*?\))?/gm;
-    return item.replace(regex, `$1`);
+    return removeFootnotes(item).replace(/\s*\([^)]*\)/g, '').trim();
 }
 
 function normalizePollingFirmName(name) {
@@ -84,5 +74,5 @@ function normalizePollingFirmName(name) {
 }
 //endregion
 
-export { loadJson, writeJsonToFile, writeToFile, copyFile, getJsonFile, createCitation,
-    parseCleanFloat, cleanPollingFirmName, normalizePollingFirmName };
+export { loadJson, writeJsonToFile, writeToFile, getJsonFile, createCitation,
+    parseCleanFloat, parseDate, cleanPollingFirmName, normalizePollingFirmName };

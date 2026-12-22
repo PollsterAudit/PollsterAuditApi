@@ -5,9 +5,21 @@ import {
     createCitation,
     normalizePollingFirmName,
     parseCleanFloat,
+    parseDate,
     writeToFile
 } from "../utils.mjs";
 import {Tabletojson as tabletojson} from "tabletojson";
+
+// What the columns are called within the wikipedia tables. Every other heading is a party, which use their abbreviation
+const columnNames = {
+    "PollingFirm": ["pollingfirm"],
+    "Date": ["lastdateofpolling", "lastdayofsurvey"],
+    "Citation": ["link", "source"],
+    "Others": ["other", "others"],
+    "MarginOfError": ["marginoferror", "me"],
+    "SampleSize": ["samplesize", "sample"],
+    "PollingMethod": ["pollingmethod", "type"]
+};
 
 /**
  * The Wikipedia Resolver.
@@ -49,13 +61,16 @@ export class WikipediaResolver extends SourceResolver {
     async processChunkIntoSections(source, key, chunk, sectionCallback) {
         const sectionTables = chunk != null && "sectionTables" in chunk ?
             chunk["sectionTables"] : source["sectionTables"];
-        const options = chunk != null && "options" in chunk ?
+        const sourceOptions = chunk != null && "options" in chunk ?
             chunk["options"] : source["options"];
         const manualTimes = chunk != null &&  "manualTimes" in chunk ?
             chunk["manualTimes"] : source["manualTimes"];
 
-        options["forceIndexAsNumber"] = true;
-        options["stripHtmlFromCells"] = false; // False so that we can extract url's from sources/citations
+        const options = {
+            ...sourceOptions,
+            forceIndexAsNumber: true,
+            stripHtmlFromCells: false // False so that we can extract url's from sources/citations
+        };
 
         // If section table is an object, it means we should rename the sections
         if (!Array.isArray(sectionTables)) {
@@ -84,7 +99,7 @@ export class WikipediaResolver extends SourceResolver {
         let processedTable;
         try {
             const $ = cheerio.load(page.data);
-            const table = await this.getTableFromWikipediaPage($, section.id, section.options);
+            const table = this.getTableFromWikipediaPage($, section.id, section.options);
             processedTable = await this.processTable(
                 $,
                 table,
@@ -96,7 +111,7 @@ export class WikipediaResolver extends SourceResolver {
             console.log("Error fetching/processing tables! - " + year + " - " + section.id);
             throw error;
         }
-        if (processedTable.length === 0) {
+        if (processedTable.length === 0) { // Also prevents publishing an empty table if the page is broken
             throw new Error(`Error fetching tables for year ${year} with sectionId ${section.id}! - no tables!`);
         }
         try {
@@ -109,10 +124,10 @@ export class WikipediaResolver extends SourceResolver {
                     let timesFrom = Number.MIN_SAFE_INTEGER;
                     let timesTo = Number.MAX_SAFE_INTEGER;
                     if (times["from"]) {
-                        timesFrom = new Date(times["from"]).getTime();
+                        timesFrom = parseDate(times["from"]);
                     }
                     if (times["to"]) {
-                        timesTo = new Date(times["to"]).getTime();
+                        timesTo = parseDate(times["to"]);
                     }
                     let from = Number.MAX_SAFE_INTEGER;
                     let to = Number.MIN_SAFE_INTEGER;
@@ -128,6 +143,10 @@ export class WikipediaResolver extends SourceResolver {
                                 to = time;
                             }
                         }
+                    }
+                    if (manualTable.length === 0) { // The range would be invalid
+                        console.warn(`No polls found for ${year} - ${manualName}`);
+                        continue;
                     }
                     processedTables[manualName] = manualTable;
                     processedTableRanges[manualName] = [from, to];
@@ -152,7 +171,7 @@ export class WikipediaResolver extends SourceResolver {
                 const dataTable = processedTables[tableName];
                 const data = "{\"headings\": " + JSON.stringify(headings) +
                     ",\"data\":" + JSON.stringify(dataTable, null, null) + " }";
-                const id = tableName.toLowerCase().replace(" ", "_");
+                const id = tableName.toLowerCase().replaceAll(" ", "_");
                 const fileName = id + '.json';
                 const directory = this.context.mainDirectory + year + "/";
                 writeToFile(directory, fileName, data);
@@ -193,7 +212,40 @@ export class WikipediaResolver extends SourceResolver {
         }
     }
 
-    async getTableFromWikipediaPage($, headerName, options) {
+    /**
+     * Gets which column of the table each heading is in
+     */
+    getColumnIndexes(headings, ignoreColumns = []) {
+        const indexes = [];
+        for (let column = 0; indexes.length < headings.length; column++) {
+            if (!ignoreColumns.includes(column)) {
+                indexes.push(column);
+            }
+        }
+        return indexes;
+    }
+
+    /**
+     * Makes sure that the columns of the table are the ones that we expect. <br>
+     * Wikipedia editors can move columns at any time. Without this, we would publish the results under the wrong party.
+     */
+    validateTableHeadings($, table, headings, ignoreColumns) {
+        const names = $(table).find('tr').first().children('th, td').toArray().map(el => {
+            const cell = $(el).clone();
+            cell.find('style').remove();
+            // Remove footnotes, brackets, & formatting - E.x. Margin<br>of error[2] -> marginoferror
+            return cell.text().replace(/\[[^\]]*\]|\([^)]*\)|[^\p{L}]/gu, '').toLowerCase();
+        });
+        this.getColumnIndexes(headings, ignoreColumns).forEach((column, i) => {
+            const expected = columnNames[headings[i]] ?? [headings[i].toLowerCase()];
+            if (!expected.includes(names[column])) {
+                throw new Error(`Expected column ${column} to be '${headings[i]}', but found '${names[column]}'. ` +
+                    `The table has probably changed, and the headings within the config need to be updated.`);
+            }
+        });
+    }
+
+    getTableFromWikipediaPage($, headerName, options) {
         // Find the header element that contains the name
         const checkHeaderName = headerName.trim().toUpperCase();
         const header = $('h1, h2, h3, h4, h5, h6')
@@ -211,16 +263,27 @@ export class WikipediaResolver extends SourceResolver {
                 } else if (el.tagName && el.tagName.toLowerCase() === 'table') {
                     const el2 = $(el);
                     // Prevents the sidebar from being selected, visible in 1980
-                    if (!el2.attr("class").includes("sidebar")) {
+                    if (!el2.hasClass("sidebar")) {
+                        this.validateTableHeadings($, el, options["headings"], options["ignoreColumns"]);
                         return tabletojson.convert($.html(el2), options)[0];
                     }
                 }
             }
-            console.log('Failed to find a table after the header');
-        } else {
-            console.log('Header not found.');
+            throw new Error(`Failed to find a table after the header: ${headerName}`);
         }
-        return null;
+        throw new Error(`Header not found: ${headerName}`);
+    }
+
+    /**
+     * Checks if this link is an actual source.
+     * Citations can also link to wikipedia articles, usually the one for the newspaper that published an offline source
+     */
+    isExternalLink(href) {
+        if (!/^(https?:)?\/\//i.test(href) || !URL.canParse(href, "https://en.wikipedia.org")) {
+            return false;
+        }
+        const hostname = new URL(href, "https://en.wikipedia.org").hostname;
+        return hostname !== "wikipedia.org" && !hostname.endsWith(".wikipedia.org");
     }
 
     getWikipediaDateAndSourceExt($ref) {
@@ -248,8 +311,9 @@ export class WikipediaResolver extends SourceResolver {
         if (accessdate) {
             const rawText = accessdate.text().trim();
             const cleaned = rawText.replace(/^\.?\s*Retrieved\s*/i, '').trim();
-            if (cleaned && cleaned !== "") {
-                return [new Date(cleaned).toISOString().substring(0, 10), sourceExt];
+            const time = parseDate(cleaned);
+            if (time !== null) {
+                return [new Date(time).toISOString().substring(0, 10), sourceExt];
             }
         }
 
@@ -261,8 +325,10 @@ export class WikipediaResolver extends SourceResolver {
         const citationMap = {};
         const directCitationMap = {};
 
+        const columns = this.getColumnIndexes(headings, ignoreColumns);
+
         // Find references early
-        const citationKey = "" + headings.indexOf("Citation");
+        const citationKey = "" + columns[headings.indexOf("Citation")];
         for (let i = 0; i < table.length; i++) {
             const row = table[i];
             if (row) {
@@ -273,7 +339,8 @@ export class WikipediaResolver extends SourceResolver {
                         const citationText = $citation.text().trim();
                         if (citationText !== null && citationText !== '') {
                             // Find and replace citation reference with url
-                            const href = $citation('a').first().attr('href');
+                            const href = $citation('a[href]').toArray().map(el => $citation(el).attr('href'))
+                                .find(href => href.startsWith('#') || this.isExternalLink(href));
                             if (href) {
                                 const citationId = href.replace(/^#/, '');
                                 if (href === citationId) { // Not using wikipedia citations, using direct link
@@ -299,15 +366,13 @@ export class WikipediaResolver extends SourceResolver {
                     const id = $child.attr('id');
                     if (id && citationMap[id]) { // Due to early check, we can skip most of these
                         // Find the href inside .reference-text > cite > a
-                        const hrefElem = $child.find('.reference-text cite a[href]');
-                        if (hrefElem) {
-                            const url = hrefElem.attr('href');
-                            if (url) {
-                                const dateAndSourceExt = this.getWikipediaDateAndSourceExt($child);
-                                const urlData = [url, dateAndSourceExt[0], dateAndSourceExt[1]];
-                                for (const i of citationMap[id]) {
-                                    idToUrlMap[i] = urlData;
-                                }
+                        const url = $child.find('.reference-text cite a[href]').toArray()
+                            .map(el => $(el).attr('href')).find(href => this.isExternalLink(href));
+                        if (url) {
+                            const dateAndSourceExt = this.getWikipediaDateAndSourceExt($child);
+                            const urlData = [url, dateAndSourceExt[0], dateAndSourceExt[1]];
+                            for (const i of citationMap[id]) {
+                                idToUrlMap[i] = urlData;
                             }
                         }
                     }
@@ -316,13 +381,11 @@ export class WikipediaResolver extends SourceResolver {
         }
 
         const newTable = [];
-        let skipped = 0;
         main : for (let i = 0; i < table.length; i++) {
             const row = table[i];
             // TODO: -1 to account for tables that didn't fully populate all the data. Look at Margin of Error in 2011
             //  https://en.wikipedia.org/wiki/Opinion_polling_for_the_2011_Canadian_federal_election#Pre-campaign%20period
             if (Object.keys(row).length < headings.length - 1) {
-                skipped++;
                 continue; // Invalid table data (usually an info row)
             }
 
@@ -335,29 +398,22 @@ export class WikipediaResolver extends SourceResolver {
                 row[key] = $row('div').prop('innerText');
             }
 
-            const pollingFirm = row["" + headings.indexOf("PollingFirm")];
+            const pollingFirmColumn = columns[headings.indexOf("PollingFirm")];
+            const pollingFirm = row["" + pollingFirmColumn];
             if (pollingFirm == null) {
                 // TODO: Log, and send a webhook so we can investigate
-                skipped++;
-                console.warn(
-                    "Polling Firm is null - " + headings.indexOf("PollingFirm") + " - " + JSON.stringify(row)
-                );
+                console.warn("Polling Firm is null - " + pollingFirmColumn + " - " + JSON.stringify(row));
                 continue;
             }
 
             // TODO: temp fix for wikipedia including the election as the final row v
             if (pollingFirm === "" || pollingFirm.toLowerCase().includes("election")) {
-                skipped++;
                 continue; // Invalid table data (usually an info row)
             }
 
             let item = [];
-            let innerSkipped = 0;
             for (let j = 0; j < headings.length; j++) {
-                while(ignoreColumns.includes(j + innerSkipped)) {
-                    innerSkipped++;
-                }
-                const x = j + innerSkipped;
+                const x = columns[j];
                 const heading = headings[j];
                 if (heading === "PollingFirm") {
                     const cleanFirmName = cleanPollingFirmName(pollingFirm);
@@ -369,10 +425,13 @@ export class WikipediaResolver extends SourceResolver {
                 } else if (heading === "Date") {
                     const date = row["" + x];
                     if (date === "") {
-                        skipped++;
                         continue main; // Invalid table data (usually voting results (E.x. 1988))
                     }
-                    item[j] = new Date(date).getTime();
+                    item[j] = parseDate(date);
+                    if (item[j] === null) {
+                        console.warn(`Skipping poll with an invalid date: ${pollingFirm} - ${date}`);
+                        continue main;
+                    }
                 } else if (heading === "Citation") {
                     if (i in idToUrlMap) {
                         // Replace citation url
@@ -391,7 +450,7 @@ export class WikipediaResolver extends SourceResolver {
                     item[j] = parseCleanFloat(row["" + x]);
                 }
             }
-            newTable[i - skipped] = item;
+            newTable.push(item);
         }
         return newTable;
     }

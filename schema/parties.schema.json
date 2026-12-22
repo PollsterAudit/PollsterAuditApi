@@ -57,12 +57,12 @@
           "color": {
             "description": "The official color of the party",
             "type": "string",
-            "pattern": "#([0-9A-F]{3}){1,2}"
+            "pattern": "^#([0-9A-Fa-f]{3}){1,2}$"
           },
           "graphColor": {
             "description": "A color used to represent the party on a graph. These colors are usually easier on the eyes",
             "type": "string",
-            "pattern": "#([0-9A-F]{3}){1,2}"
+            "pattern": "^#([0-9A-Fa-f]{3}){1,2}$"
           },
           "website": {
             "description": "A link to the parties website",

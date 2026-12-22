@@ -3,7 +3,7 @@ import axios from "axios";
 
 const newPollsterDiscordWebhook = process.env.NEW_POLLSTER_DISCORD_WEBHOOK;
 
-export function identifyUntaggedPollsters(context, pollsters, hasApiDir) {
+export async function identifyUntaggedPollsters(context, pollsters, hasApiDir) {
     const knownUntaggedPollsters = hasApiDir ?
         getJsonFile(context.apiDir + "v" + context.apiVersion + "/_data/untagged-pollsters.json", []) : []
     const knownPollsters = ["voting results", "market opinion research"];
@@ -16,7 +16,7 @@ export function identifyUntaggedPollsters(context, pollsters, hasApiDir) {
             }
         }
     }
-    const newUntaggedList = [];
+    let newUntaggedList = [];
     const newUntaggedPollsters = [];
     // Check which pollsters are untagged
     for (let pollster of context.pollsterIndex) {
@@ -55,13 +55,20 @@ export function identifyUntaggedPollsters(context, pollsters, hasApiDir) {
             console.log("New Pollster" + (newUntaggedPollsters.length > 1 ? "s" : "") + ":");
             console.log(description);
         } else {
-            axios.post(newPollsterDiscordWebhook, params, {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            }).catch(function (error) {
-                throw error;
-            });
+            try {
+                await axios.post(newPollsterDiscordWebhook, params, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 30000
+                });
+            } catch (error) {
+                // Discord being down shouldn't prevent the api from updating.
+                // Only log the message, since the full error contains the webhook url
+                console.error("Unable to post untagged pollsters to discord webhook: " + error.message);
+                // Don't save these as known, so that the next run tries to send them again
+                newUntaggedList = newUntaggedList.filter(pollster => !newUntaggedPollsters.includes(pollster));
+            }
         }
     }
     if (newUntaggedList.length > 0) {
