@@ -2,6 +2,8 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import { extractText, getDocumentProxy } from "unpdf";
 import { parseCleanFloat, parseDate, toIsoDate, userAgent } from "../../utils.mjs";
+import { checkQuestions, createQuestions, findQuestion, splitTable } from "./questions.js";
+import { getPages, readHtmlTables, readTables as readPdfTables } from "./tables.js";
 
 // How reports write the name of each party
 const partyNames = {
@@ -23,6 +25,8 @@ const partyNames = {
 };
 const maxTotal = 102; // They're rounded
 const maxResults = 12; // In a sentence
+const maxLinked = 3; // Ipsos has a separate file for each set of groups
+const maxDays = 45; // Between a poll, and the pdf with its tables
 const mainParties = { ca: ["ca-lpc", "ca-cpc"], ie: ["ie-ff", "ie-fg"] };
 
 // Sentences about a region, a group, or an older poll
@@ -41,6 +45,10 @@ const dateRanges = new RegExp([
     `${day}(?: ${months})?${to}(?<day2>${day}) (?<month3>${months}),? (?<year2>${year})` // 20th – 26th November 2026
 ].join("|"));
 
+function isPdf(file) {
+    return Buffer.from(file.subarray(0, 5)).toString("latin1") === "%PDF-";
+}
+
 /**
  * Gets the text of a report, with everything separated by single spaces
  *
@@ -48,8 +56,9 @@ const dateRanges = new RegExp([
  */
 async function getText(file, selector) {
     let text;
-    if (Buffer.from(file.subarray(0, 5)).toString("latin1") === "%PDF-") {
-        text = (await extractText(await getDocumentProxy(file, { verbosity: 0 }))).text.join(" ");
+    if (isPdf(file)) {
+        // This takes the data, so the questions need their own copy
+        text = (await extractText(await getDocumentProxy(file.slice(), { verbosity: 0 }))).text.join(" ");
     } else {
         const $ = cheerio.load(new TextDecoder().decode(file));
         $("script, style, noscript").remove();
@@ -65,19 +74,43 @@ async function getText(file, selector) {
  *
  * @param urls matches the urls that this can read
  * @param article the selector of the article, if some are webpages
+ * @param linked checks if a pdf that the page links to has the tables of the same poll
+ * @param tables how to read the questions from the tables. Leave this out if the reports don't have any
  * @param read gets a report from its text. Anything that it's not sure about should be null, or left out for a party.
  * Those aren't compared, which is better than saying that Wikipedia is wrong
  */
-export function createParser({ id, name, parserVersion, urls, article = "body", read }) {
+export function createParser({ id, name, parserVersion, urls, article = "body", linked, tables, read }) {
     return {
         id, name, parserVersion, rolling: null,
         isReport: url => urls.test(url),
-        async downloadReport(url) {
-            const { data } = await axios.get(url, {
-                timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
-            });
-            return new Uint8Array(data);
+        downloadReport: download,
+
+        /**
+         * Gets the urls of the pdfs with tables that a page links to. Only the ones from this poll
+         */
+        getLinked(file, url, report) {
+            if (!linked || isPdf(file)) {
+                return [];
+            }
+            const $ = cheerio.load(new TextDecoder().decode(file));
+            const links = $("a[href]").toArray().map(link => URL.parse($(link).attr("href").trim(), url)?.href);
+            return [...new Set(links)].filter(link => link?.startsWith("https://") && linked(link, report)).slice(0, maxLinked);
         },
+
+        /**
+         * Reads every question from the tables of a report, with the results of each group
+         *
+         * @param files the report, followed by the pdfs that it links to
+         * @return the questions, and what was wrong with the ones that were left out
+         */
+        async parseQuestions(files, report) {
+            const found = [];
+            for (const file of tables ? files : []) {
+                found.push(...isPdf(file) ? await readPdfQuestions(file, tables) : readHtmlQuestions(file, article, tables));
+            }
+            return checkQuestions(found, report.parties);
+        },
+
         async parse(file) {
             const text = await getText(file, article);
             if (text.length < 300) {
@@ -98,6 +131,112 @@ export function createParser({ id, name, parserVersion, urls, article = "body", 
             return report;
         }
     };
+}
+
+export async function download(url) {
+    const { data } = await axios.get(url, {
+        timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
+    });
+    return new Uint8Array(data);
+}
+
+/**
+ * Gets the questions from the tables of a webpage
+ */
+function readHtmlQuestions(file, article, options) {
+    const answers = {}; // Of each question
+    let last = null;
+    return readHtmlTables(new TextDecoder().decode(file), article).flatMap(({ texts, ...table }) => {
+        const above = findQuestion(texts.join(" "), true);
+        const text = last = above ?? last;
+        return splitTable(table).flatMap(table => {
+            const names = JSON.stringify(table.rows.map(({ label }) => label));
+            // Otherwise the question of this table is in an image, and we only found the one of another table
+            const isSame = text !== null && (answers[text] ??= names) === names;
+            return createQuestions(table, { ...options, text: isSame ? text : null, isNearby: true });
+        });
+    });
+}
+
+/**
+ * Reads a chart that has a name followed by the result, for each of its lines - E.x. Bloc | Québécois | 6%
+ *
+ * @param items the text of a page, in the same order as in the file
+ * @return a table with the total, or null if there's a result without a name
+ */
+function readChart(items) {
+    const texts = items.map(({ text }) => text.trim()).filter(text => text);
+    const lines = texts.slice(texts.findLastIndex(text => text.endsWith("?")) + 1);
+    const isAxis = text => /^\d+$/.test(text ?? "") || new RegExp(`^(?:(?:${months}|20\\d\\d) ?)+$`).test(text ?? "");
+    const rows = [];
+    let label = [];
+    for (const [i, text] of lines.entries()) {
+        if (isAxis(text)) {
+            label = [];
+        } else if (!/^\d{1,3}%$/.test(text)) {
+            label.push(text);
+        } else if (label.length > 0) {
+            rows.push({ label: label.join(" "), values: [parseInt(text)] });
+            label = [];
+        } else if (!isAxis(lines[i - 1]) && !isAxis(lines[i + 1])) {
+            return null;
+        }
+    }
+    return rows.length > 1 ? { names: ["Total"], rows } : null;
+}
+
+/**
+ * Gets the questions from the tables of a pdf
+ *
+ * @param questionFirst if the question is always above its table, instead of anywhere on the page
+ * @param hasCharts if pages without a table can have a chart of a question
+ * @param chartFirst if the page before a table has a chart with the totals. Some tables are empty
+ * @param isHyphenated if words can continue on the next line
+ * @param getTitle gets what a page is about from its text, if it doesn't have the whole question
+ */
+async function readPdfQuestions(file, { hasCounts, questionFirst = false, chartFirst = false, hasCharts = false, isHyphenated = false, getTitle, ...options }) {
+    const questions = [];
+    let charts = [];
+    let base = null;
+    let last = null;
+    for (const items of await getPages(file)) {
+        const page = readPdfTables(items, { hasCounts, base });
+        // The next page has the names of the answers, in the same order
+        const chart = items.filter(({ text }) => /^\d{1,3} ?%$/.test(text)).map(({ text }) => parseInt(text));
+        base = page.base.length > 0 ? page.base : null;
+        // Otherwise it could be the question of another table
+        const pageQuestion = page.tables.length === 1 || findQuestion(page.text) === findQuestion(page.text, true) ? findQuestion(page.text) : null;
+        for (const table of page.tables) {
+            if (chartFirst && charts.length === table.rows.length && table.rows.every(({ values }) => values.every(value => value === null))) {
+                table.rows.forEach(({ values }, i) => values[0] = charts[i]);
+            }
+            const above = findQuestion(table.texts.join(" "), true);
+            // A table can continue on the next page
+            const text = above ?? (questionFirst ? last : pageQuestion);
+            last = text;
+            const title = getTitle?.(table.texts.join(" ")) ?? (page.tables.length === 1 ? getTitle?.(page.text) : null) ?? null;
+            const question = isHyphenated ? text?.replace(/(?<=\p{Ll})- (?=\p{Ll})/gu, "") : text;
+            questions.push(...createQuestions(table, { ...options, text: question ?? null, title }));
+        }
+        if (page.tables.length === 0) {
+            last = findQuestion(page.text, true) ?? last; // The table is on the next page
+            charts = chart;
+            const table = hasCharts ? readChart(items) : null;
+            if (table) {
+                questions.push(...createQuestions(table, { ...options, text: findQuestion(page.text) }));
+            }
+        }
+    }
+    return questions;
+}
+
+/**
+ * Checks if a file is from right after a poll, using the date in its name. Pages can also link to the tables of older polls
+ */
+export function isSoonAfter(url, end) {
+    const date = url.match(/(20\d\d)[.-]?(\d\d)[.-]?(\d\d)[^/]*$/)?.slice(1).join("-");
+    const days = (Date.parse(date) - Date.parse(end)) / 86400000;
+    return days >= 0 && days <= maxDays;
 }
 
 /**

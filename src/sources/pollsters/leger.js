@@ -4,6 +4,8 @@ export const leger = createParser({
     id: "leger",
     name: "Leger",
     parserVersion: 1,
+    linked: url => /^https:\/\/(?:[a-z]+\.)?leger360\.com\/.+\.pdf$/i.test(url),
+    tables: {},
     urls: /^https:\/\/(?:(?:www\.)?leger360\.com\/[^?]|documents\.leger360\.com\/.+\.pdf$)/,
     read(text) {
         // Total, decided voters, and then each region

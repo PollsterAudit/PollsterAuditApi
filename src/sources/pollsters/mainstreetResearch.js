@@ -17,6 +17,8 @@ export const mainstreetResearch = createParser({
     id: "mainstreet-research",
     name: "Mainstreet Research",
     parserVersion: 1,
+    linked: url => /_Public\.pdf$/.test(url), // The other one is for subscribers
+    tables: { questionFirst: true, chartFirst: true, isHyphenated: true },
     urls: /^https:\/\/(?:www\.)?mainstreetresearch\.ca\/[^?]|website-files\.com\/.+\.pdf$/,
     article: "article, .w-richtext",
     read(text) {

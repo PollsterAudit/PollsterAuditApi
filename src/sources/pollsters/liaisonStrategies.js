@@ -4,6 +4,7 @@ export const liaisonStrategies = createParser({
     id: "liaison-strategies",
     name: "Liaison Strategies",
     parserVersion: 1,
+    tables: { hasCharts: true },
     // The other websites are where they upload their files
     urls: /^https:\/\/(?:(?:(?:press\.)?liaisonstrategies|www\.liaison)\.ca\/[^?]|(?:storage\.ghost\.io|(?:cdn\.prod|uploads-ssl)\.website-files\.com)\/.+\.pdf(?:\?|$))/,
     article: "article, .w-richtext",

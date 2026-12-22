@@ -4,6 +4,7 @@ export const pollara = createParser({
     id: "pollara",
     name: "Pollara",
     parserVersion: 1,
+    tables: { questionFirst: true },
     urls: /^https:\/\/(?:www\.)?pollara\.com\/.+\.pdf$/,
     // Only has tables, without a date
     read: text => ({

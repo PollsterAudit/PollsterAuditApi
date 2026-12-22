@@ -1,12 +1,14 @@
 import * as cheerio from "cheerio";
 import { getDocumentProxy } from "unpdf";
 
-const cell = /^(?:<? ?\d{1,3}(?:,?\d{3})*(?:\.\d+)? ?%?|[-–*])$/;
+const cell = /^(?:<? ?\d{1,3}(?:,?\d{3})*(?:\.\d+)? ?%?|[-–—*])$/;
 const minColumns = 3;
 const maxHeaderLines = 6;
 // These are above the names of multiple columns
 const groupTitles = /^(?:gender|age|age groups?|regions?|province|education|(?:annual )?(?:household )?income|race|social class|(?:federal )?vote intention|generation|children in household|age x gender|disinformation index|column %|language|party support|20\d\d (?:federal )?(?:election|vote).*|satisfaction with.*|(?:satisfaction with )?carney['’]s government)$/i;
 const change = /^(?:[-+−–] ?\d+(?:\.\d+)?%?|=|-|[▲▼].*)$/; // Since the last poll
+const changeTitle = /^(?:Gap|Change|Chg\.?)$/;
+const mark = /^(?:-{2,}|\+{1,4})$/; // Which groups are different from the others - E.x. ++++
 const ignored = /^(?:T|H|HE|SP|BO|EX)$/; // Hidden text in the tables of Angus Reid
 
 /**
@@ -44,7 +46,9 @@ export function getLines(items, maxDifference = 3) {
     return lines.map(({ y, items }) => {
         items.sort((a, b) => a.x - b.x);
         const end = items.findLastIndex(({ text }) => cell.test(text)) + 1;
-        const start = items.slice(0, end).findLastIndex(({ text }) => !cell.test(text)) + 1;
+        const first = items.slice(0, end).findLastIndex(({ text }) => !cell.test(text)) + 1;
+        // The label can also be a number - E.x. from 1 to 5
+        const start = first === 0 && end > 4 && items[1].x - items[0].x > (items[end - 1].x - items[1].x) / (end - 2) * 2.5 ? 1 : first;
         const isRow = end - start >= minColumns && items.slice(end).every(({ text }) => change.test(text));
         return {
             y, items,
@@ -129,12 +133,14 @@ function readHeader(lines, columns) {
     let titles = [];
     let last = null;
     for (const { y, items } of lines.slice(-maxHeaderLines).reverse()) {
-        const found = items.filter(isColumn);
+        const inColumns = items.filter(isColumn);
+        // Some have a letter for each column, to show which groups are different
+        const found = inColumns.length > 3 && inColumns.every(({ text }) => /^[A-Z]$/.test(text)) ? [] : inColumns;
         // The text above the table is a lot wider than a column
         if (found.some(({ width, text }) => width > gap * 3 && text.length > 25) || (last !== null && y - last > (names ? 16 : 45))) {
             break;
         }
-        titles = [...titles, ...found.filter(({ text }) => !groupTitles.test(text) && !/^[A-Z]$/.test(text))];
+        titles = [...titles, ...found.filter(({ text }) => !groupTitles.test(text) && !/^[-+]+$/.test(text))];
         last = y;
         const matched = match(titles);
         if (names && !matched) {
@@ -147,6 +153,81 @@ function readHeader(lines, columns) {
 
 const isBase = label => /weighted|wtd\)|^total:|^base\b|interviews|^n ?=|^all respondents$|sample size|\bfrequency\b/i.test(label);
 
+// Removes the columns with how much it changed since the last poll
+function removeChanges(items) {
+    const titles = items.filter(({ text }) => changeTitle.test(text));
+    return items.filter(item => !titles.some(title => item === title ||
+        (item.y < title.y && title.y - item.y < 450 && Math.abs(getCenter(item) - getCenter(title)) < 12 && change.test(item.text))));
+}
+
+// Some have three lines for each answer: the amount of people, their percentage, and which groups are different
+function removeCounts(lines) {
+    const isPercent = ({ cells }) => cells.some(({ text }) => text.includes("%"));
+    const letters = /^(?:[A-Z]{1,15}\*{0,2}|\*{1,2})$/;
+    lines = lines.filter(({ cells, items, y }, i) => cells.length > 0 || !items.every(({ text }) => letters.test(text)) ||
+        !lines.slice(0, i).some(line => isPercent(line) && line.y - y < 20));
+    return lines.filter((line, i) => {
+        const next = lines.slice(i + 1).find(({ cells }) => cells.length > 0);
+        if (line.cells.length === 0 || isPercent(line) || isBase(line.label) || !next || !isPercent(next)) {
+            return true;
+        }
+        next.label = `${line.label} ${next.label}`.trim();
+        return false;
+    });
+}
+
+// Adds the text above and below a row to its label, if it's closer to that row than another row would be
+function joinLabels(lines, rowHeight) {
+    const rows = lines.filter(({ cells }) => cells.length > 0);
+    for (const line of lines.filter(({ cells }) => cells.length === 0)) {
+        // The numbers can be between two lines of the label
+        const getDistance = row => row && isLeftOf(line, row) ? Math.abs(row.cells[0].y - line.y) : Infinity;
+        const above = rows.findLast(row => row.y > line.y);
+        const below = rows.find(row => row.y < line.y);
+        const isAbove = getDistance(above) <= getDistance(below);
+        const row = isAbove ? above : below;
+        if (getDistance(row) < rowHeight * 0.75 && !isBase(row.label)) {
+            (isAbove ? row.after ??= [] : row.before ??= []).push(line);
+            line.isUsed = true;
+        }
+    }
+    for (const row of rows.filter(({ before, after }) => before || after)) {
+        const label = row.label ? [{ text: row.label }] : [];
+        row.label = joinText([...row.before ?? [], ...label, ...row.after ?? []]);
+    }
+    lines.splice(0, lines.length, ...lines.filter(({ isUsed }) => !isUsed));
+}
+
+// The names of columns are short, and there's a lot of them
+const isHeader = ({ items }) => items.length >= 4 && items.reduce((total, { text }) => total + text.length, 0) / items.length < 9;
+
+// Some leave out the cells that are 0. Those are added to the row, using the columns of the longest row around it
+function fillRows(lines) {
+    let rows = [];
+    const fill = () => {
+        const longest = rows.reduce((a, b) => b.cells.length > a.cells.length ? b : a, { cells: [] }).cells;
+        const columns = longest.map(getCenter);
+        const gap = Math.min(...columns.slice(1).map((x, i) => x - columns[i]));
+        for (const row of rows.filter(({ cells }) => cells.length < columns.length && cells.length >= columns.length * 0.4)) {
+            const cells = columns.map(x => row.cells.find(cell => Math.abs(getCenter(cell) - x) < gap / 2));
+            if (cells.filter(cell => cell).length === row.cells.length) {
+                row.cells = cells.map((cell, i) => cell ?? { text: "", x: columns[i], width: 0 });
+            }
+        }
+        rows = [];
+    };
+    for (const line of lines) {
+        if (line.cells.length > 0) {
+            rows.push(line);
+        } else if (isHeader(line)) {
+            fill();
+        }
+    }
+    fill();
+}
+
+const isLeftOf = ({ items }, row) => items.at(-1).x + items.at(-1).width < getCenter(row.cells[0]);
+
 /**
  * Finds the tables on a page of a pdf, using where the numbers are
  *
@@ -154,21 +235,17 @@ const isBase = label => /weighted|wtd\)|^total:|^base\b|interviews|^n ?=|^all re
  * @return a list of tables with their columns, rows, bases (the sample sizes), heading, and the text around them
  */
 export function readTables(items, { hasCounts = false, base = null } = {}) {
-    let lines = getLines(items);
+    items = removeChanges(items);
+    let lines = getLines(items).filter(({ items }) => !items.some(({ text }) => mark.test(text)));
     if (hasCounts) {
-        // Each answer has the amount of people, their percentage, and which groups are different
-        lines = lines.filter(({ label, cells, items }) => cells.length > 0 || !items.every(({ text }) => /^(?:[A-Z]{1,8}\*{0,2}|\*{1,2})$/.test(text)) || label);
-        lines = lines.flatMap((line, i) => {
-            const isPercent = line => line?.cells.some(({ text }) => text.includes("%"));
-            if (isPercent(line) && line.label === "" && lines[i - 1]?.label) {
-                return [{ ...line, label: lines[i - 1].label }];
-            }
-            return line.cells.length > 0 && !isPercent(line) && isPercent(lines[i + 1]) && lines[i + 1].label === "" ? [] : [line];
-        });
+        lines = removeCounts(lines);
     }
     const rowLines = lines.filter(({ cells }) => cells.length > 0);
     const gaps = rowLines.slice(1).map((line, i) => rowLines[i].y - line.y).sort((a, b) => a - b);
     const rowHeight = gaps[Math.floor(gaps.length / 2)] ?? 10;
+
+    joinLabels(lines, rowHeight);
+    fillRows(lines);
 
     const tables = [];
     let table = null;
@@ -185,11 +262,8 @@ export function readTables(items, { hasCounts = false, base = null } = {}) {
         const { label, cells } = line;
         if (cells.length === 0) {
             const isLabel = table && getCenter(line.items[0]) < table.columns[0] && line.items.at(-1).x + line.items.at(-1).width < table.columns[0];
-            const closest = isLabel ? table.rows.at(-1) : null;
-            if (closest && closest.y - line.y < rowHeight * 0.75 && /^[a-z(&/]|^Canada$/.test(line.text)) {
-                closest.label = `${closest.label} ${line.text}`.trim(); // Continues on the next line
-            } else {
-                above.push({ ...line, isLabel });
+            above.push({ ...line, isLabel });
+            if (!isHeader(line)) {
                 texts.push(line.text);
             }
             continue;
@@ -197,18 +271,13 @@ export function readTables(items, { hasCounts = false, base = null } = {}) {
         const columns = cells.map(getCenter);
         const isSame = table && isAligned(cells, table.columns);
         const headerLines = above.filter(line => !line.isLabel);
-        // The start of a label that continues on this line
-        const previous = above.at(-1);
-        const isWrapped = previous?.isLabel !== false && previous && previous.y - line.y < rowHeight * 0.75 &&
-            previous.items.at(-1).x + previous.items.at(-1).width < columns[0];
-        const name = [isWrapped ? previous.text : "", label].join(" ").trim();
-        if (isWrapped) {
-            above.pop();
-        }
         const names = readHeader(headerLines, columns);
-        const hasHeader = names !== null;
-        const labels = above.filter(line => line.isLabel).map(line => line.text);
-        if (isBase(name) && cells.every(({ text }) => !text.includes("%"))) {
+        const hasHeader = names !== null || headerLines.some(isHeader); // Never use the names of another table for this one
+        // The first table can have a heading too, below the names of its columns
+        const lastHeader = above.findLastIndex(isHeader);
+        const labels = above.filter((line, i) => line.isLabel || (hasHeader && lastHeader !== -1 && i > lastHeader && isLeftOf(line, { cells })))
+            .map(line => line.text);
+        if (isBase(label) && cells.every(({ text }) => !text.includes("%"))) {
             if (hasHeader && (!table || table.rows.length > 0 || !isSame)) {
                 start(columns, names, labels.at(-1) ?? null);
                 above = [];
@@ -216,7 +285,7 @@ export function readTables(items, { hasCounts = false, base = null } = {}) {
                 above = above.filter(line => !line.isLabel);
                 table = { ...table, isEnded: true };
             }
-            (table && table.rows.length === 0 ? table.bases : bases).push({ label: name, values: cells.map(({ text }) => parseCell(text)) });
+            (table && table.rows.length === 0 ? table.bases : bases).push({ label, values: cells.map(({ text }) => parseCell(text)) });
             continue;
         }
         if (!table || table.isEnded || !isSame || hasHeader) {
@@ -233,33 +302,40 @@ export function readTables(items, { hasCounts = false, base = null } = {}) {
             table.heading ??= labels.at(-1);
         }
         above = [];
-        table.rows.push({ label: name, y: line.y, values: cells.map(({ text }) => parseCell(text)) });
+        table.rows.push({ label, values: cells.map(({ text }) => parseCell(text)) });
     }
     return {
         tables: tables.filter(({ names, rows }) => names && rows.length > 0).map(({ columns, rows, ...table }) =>
             ({ ...table, rows: rows.map(({ label, values }) => ({ label, values })) })),
         base: bases, // For the next page
-        text: lines.filter(({ cells }) => cells.length === 0).map(({ text }) => text).join(" ")
+        text: lines.filter(line => line.cells.length === 0 && !isHeader(line)).map(({ text }) => text).join(" ")
     };
 }
 
+const tableMark = "\uE000"; // Isn't used in any text
+
 /**
- * Finds the tables of a webpage
+ * Finds the tables of a webpage, with the text between each one and the table before it
  */
 export function readHtmlTables(html, selector = "body") {
     const $ = cheerio.load(html);
+    $("script, style, noscript").remove();
+    const article = $(selector).first();
     const clean = text => text.replace(/\s+/g, " ").trim();
-    return $(selector).first().find("table").toArray().map(table => {
+    const elements = article.find("table").toArray().filter(table => $(table).parents("table").length === 0);
+    const tables = elements.map(table => {
         const rows = $(table).find("tr").toArray().map(row => $(row).find("th, td").toArray().map(cell => clean($(cell).text())));
         const [names, ...others] = rows;
         const isTable = names?.length > 1 && others.length > 1 && others.every(row => row.length === names.length);
-        // The question is the closest text with a question mark above it
-        const before = clean($(table).parents().slice(0, 4).find("*").addBack().prevAll().slice(0, 40).text());
         return isTable ? {
-            names: names.slice(1), heading: clean($(table).find("caption").text()) || null, bases: [], texts: [before],
+            names: names.slice(1), heading: clean($(table).find("caption").text()) || null, bases: [],
             rows: others.map(([label, ...cells]) => ({ label, values: cells.map(parseHtmlCell) }))
         } : null;
-    }).filter(table => table !== null);
+    });
+    article.find("*").append(" ").prepend(" "); // Otherwise there's nothing between two paragraphs
+    elements.forEach(table => $(table).replaceWith(tableMark));
+    const texts = article.text().split(tableMark).map(clean);
+    return tables.map((table, i) => table && { ...table, texts: [texts[i]] }).filter(table => table !== null);
 }
 
 function parseHtmlCell(text) {

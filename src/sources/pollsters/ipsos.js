@@ -4,6 +4,13 @@ export const ipsos = createParser({
     id: "ipsos",
     name: "Ipsos",
     parserVersion: 1,
+    linked: url => /^https:\/\/www\.ipsos\.com\/.+banner.+\.pdf$/i.test(url),
+    tables: {
+        hasCounts: true,
+        // Long words are split up
+        rename: name => name.replace(/^(?:vote choice|vote) /i, "").replace(/Conservati ?v ?e/, "Conservative").replace(/Pref ?er? ?r? not/, "Prefer not"),
+        getTitle: text => text.match(/statements\? ?- (.+?\.)(?= |$)/)?.[1] ?? null
+    },
     urls: /^https:\/\/www\.ipsos\.com\/[^?]/,
     article: "main",
     read(text) {

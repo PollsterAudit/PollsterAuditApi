@@ -4,6 +4,7 @@ export const innovativeResearch = createParser({
     id: "innovative-research",
     name: "Innovative Research",
     parserVersion: 1,
+    tables: {},
     urls: /^https:\/\/innovativeresearch\.ca\/.+\.pdf$/,
     // The other results are only in charts, where the numbers aren't next to the parties
     // There are separate samples for some of the provinces.

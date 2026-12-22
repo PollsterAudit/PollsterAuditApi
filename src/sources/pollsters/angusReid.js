@@ -1,10 +1,15 @@
-import { createParser, findAfter, findMarginOfError, getAfterLast, readEnd, readSample, readSentences,
+import { createParser, findAfter, findMarginOfError, getAfterLast, isSoonAfter, readEnd, readSample, readSentences,
     readTable } from "./reading.js";
 
 export const angusReid = createParser({
     id: "angus-reid",
     name: "Angus Reid",
     parserVersion: 1,
+    linked: (url, { end }) => /^https:\/\/angusreid\.org\/.+tables\.pdf$/i.test(url) && isSoonAfter(url, end),
+    tables: {
+        getTitle: text => text.match(/Q\w+\. ?\[([^\]]{4,150})\]/)?.[1] ?? null,
+        rename: name => /^(?:High|Medium|Low|Very low)$/.test(name) ? `Financial pressure: ${name}` : name
+    },
     urls: /^https:\/\/angusreid\.org\/[^?]/,
     article: ".elementor-widget-theme-post-content",
     read(text) {

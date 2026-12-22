@@ -4,6 +4,8 @@ export const researchCo = createParser({
     id: "research-co",
     name: "Research Co.",
     parserVersion: 1,
+    linked: url => /^https:\/\/(?:www\.)?researchco\.ca\/.+\/Tables_Politics_CAN.+\.pdf$/i.test(url),
+    tables: { voteGroups: "past-vote" },
     urls: /^https:\/\/(?:www\.)?researchco\.ca\/[^?]/,
     article: "article",
     read(text) {

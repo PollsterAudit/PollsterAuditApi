@@ -4,6 +4,7 @@ export const redC = createParser({
     id: "red-c",
     name: "Red C",
     parserVersion: 1,
+    tables: {},
     urls: /^https:\/\/(?:www\.)?redcresearch\.(?:com|ie)\/.+\.pdf$/, // The others are articles from newspapers
     read: text => ({
         end: findAfter(text, /interviewed a random sample of /g, readEnd),

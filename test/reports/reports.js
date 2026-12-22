@@ -52,6 +52,27 @@ export function createQuestionPages({ issues = [20, 18, 16.5, 9, 7, 6, 5, 4, 3, 
 }
 
 /**
+ * Creates the text of a table in a pdf, with a column for each group. Rows are a label followed by a number for each column,
+ * and null is an empty cell
+ */
+export function createTable({ y = 600, names, rows }) {
+    const getX = column => 400 + column * 90;
+    return [names, ...rows.map(([, ...values]) => values)].flatMap((cells, i) => [
+        ...(i > 0 ? [[20, y - i * 14, rows[i - 1][0]]] : []),
+        ...cells.flatMap((cell, column) => cell === null ? [] : [[getX(column), y - i * 14, String(cell)]])
+    ]);
+}
+
+/**
+ * Creates a webpage with an article. Tables are lists of rows, and anything else is a paragraph
+ */
+export function createPage(parts) {
+    const createRow = cells => `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+    return Buffer.from(`<html><body><article>${parts.map(part => typeof part === "string" ? `<p>${part}</p>` :
+        `<div><table>${part.map(createRow).join("")}</table></div>`).join("")}</article></body></html>`);
+}
+
+/**
  * Creates a pdf with the text of each page, or a list of [x, y, text]
  */
 export function createPdf(pages) {

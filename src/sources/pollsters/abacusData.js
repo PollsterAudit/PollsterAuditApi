@@ -6,6 +6,7 @@ export const abacusData = createParser({
     id: "abacus-data",
     name: "Abacus Data",
     parserVersion: 1,
+    tables: {},
     urls: /^https:\/\/abacusdata\.ca\/[^?]/,
     article: "article",
     read: text => ({
