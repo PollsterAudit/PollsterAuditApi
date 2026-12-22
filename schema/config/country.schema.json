@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Country Schema",
+  "description": "The config schema for config/{country}/country.json",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "languages",
+    "associations",
+    "regions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "id": {
+      "description": "Has to match the name of the directory",
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/definitions/countryId"
+        }
+      ]
+    },
+    "name": {
+      "description": "The country's name",
+      "type": "string",
+      "minLength": 1
+    },
+    "languages": {
+      "description": "The country's languages, as ISO 639-1 codes. Party abbreviations use the same order",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]{2}$"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "associations": {
+      "description": "The industry associations that pollsters can be a member of",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "website"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "../common.schema.json#/definitions/associationId"
+          },
+          "name": {
+            "description": "The association's name",
+            "type": "string",
+            "minLength": 1
+          },
+          "website": {
+            "$ref": "../common.schema.json#/definitions/url"
+          }
+        }
+      }
+    },
+    "regions": {
+      "description": "The regions that polls can have results for. The country itself is always available, so don't add it",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "../common.schema.json#/definitions/regionId"
+          },
+          "name": {
+            "description": "The region's name",
+            "type": "string",
+            "minLength": 1
+          },
+          "includes": {
+            "description": "Set if this is a group of other regions, such as Atlantic Canada. We never split a group's results into the regions inside of it",
+            "type": "array",
+            "items": {
+              "$ref": "../common.schema.json#/definitions/regionId"
+            },
+            "uniqueItems": true,
+            "minItems": 2
+          }
+        }
+      }
+    }
+  }
+}

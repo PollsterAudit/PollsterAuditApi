@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Poll Schema",
+  "description": "A single poll. Every source returns these, and everything after that uses them. Not published as is, see v2/polls",
+  "type": "object",
+  "required": [
+    "id",
+    "election",
+    "period",
+    "pollster",
+    "dates",
+    "methods",
+    "rolling",
+    "results",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "../common.schema.json#/definitions/pollId"
+    },
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "period": {
+      "description": "One of the periods of the election",
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/definitions/periodId"
+        }
+      ]
+    },
+    "pollster": {
+      "description": "null if the pollster isn't in the config. Its name is in raw, and we send an alert to Discord",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common.schema.json#/definitions/pollsterId"
+        }
+      ]
+    },
+    "dates": {
+      "$ref": "../common.schema.json#/definitions/dates"
+    },
+    "methods": {
+      "$ref": "../common.schema.json#/definitions/methods"
+    },
+    "rolling": {
+      "$ref": "../common.schema.json#/definitions/rolling"
+    },
+    "results": {
+      "description": "One for each region, including the whole country. Each region can only be there once",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/result"
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "description": "Every place that has this poll",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "wikipedia",
+              "pollster"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "type": {
+              "const": "wikipedia"
+            }
+          }
+        },
+        "then": {
+          "$ref": "#/definitions/wikipediaSource"
+        },
+        "else": {
+          "$ref": "#/definitions/pollsterSource"
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "if": {
+    "properties": {
+      "pollster": {
+        "type": "null"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[^/]+/unknown-"
+      },
+      "sources": {
+        "type": "array",
+        "contains": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "wikipedia"
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[^/]+/(?!unknown-)"
+      }
+    }
+  },
+  "definitions": {
+    "result": {
+      "type": "object",
+      "required": [
+        "region",
+        "sample",
+        "marginOfError",
+        "parties",
+        "others"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "description": "Where these people live. Results for a region are a part of the poll, and have a much larger margin of error",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/regionId"
+            }
+          ]
+        },
+        "sample": {
+          "$ref": "../common.schema.json#/definitions/sample"
+        },
+        "marginOfError": {
+          "$ref": "../common.schema.json#/definitions/marginOfError"
+        },
+        "parties": {
+          "$ref": "../common.schema.json#/definitions/partyResults"
+        },
+        "others": {
+          "description": "Every other party combined, or null if there's no value",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/percentage"
+            }
+          ]
+        }
+      }
+    },
+    "wikipediaSource": {
+      "type": "object",
+      "required": [
+        "type",
+        "url",
+        "retrieved",
+        "position",
+        "citation",
+        "raw"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "wikipedia"
+        },
+        "url": {
+          "description": "The Wikipedia page",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "retrieved": {
+          "description": "The day that we first saw this version of the poll. Keep the old date if nothing changed, otherwise every poll would change daily",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        },
+        "position": {
+          "description": "Which row of the table this is, starting at 0. /v1/ keeps the order of the table",
+          "type": "integer",
+          "minimum": 0
+        },
+        "citation": {
+          "description": "The source that Wikipedia links to, or null if it's offline",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "url",
+                "date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "description": "Where the poll was published",
+                  "allOf": [
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                    }
+                  ]
+                },
+                "date": {
+                  "description": "When it was published, or when a Wikipedia editor last opened it. null if it's unknown",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedDate"
+                    }
+                  ]
+                },
+                "sourceExt": {
+                  "description": "Extra details from the citation. Don't include if there are none",
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "minProperties": 1
+                }
+              }
+            }
+          ]
+        },
+        "raw": {
+          "description": "What the table has written in it. /v1/ publishes these",
+          "type": "object",
+          "required": [
+            "pollster",
+            "method"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pollster": {
+              "description": "The name of the pollster, without footnotes",
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "description": "The polling method. Can be empty, and is null if the table doesn't have that column",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pollsterSource": {
+      "type": "object",
+      "required": [
+        "type",
+        "url",
+        "retrieved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "pollster"
+        },
+        "url": {
+          "description": "The page or file that has this poll",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/scrapedUrl"
+            }
+          ]
+        },
+        "retrieved": {
+          "description": "The day that we first saw this version of the poll. Keep the old date if nothing changed, otherwise every poll would change daily",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

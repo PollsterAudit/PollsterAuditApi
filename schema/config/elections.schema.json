@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Elections Schema",
+  "description": "The config schema for config/{country}/elections.json",
+  "type": "object",
+  "required": [
+    "elections"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "elections": {
+      "description": "The elections that we have polls for",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "region",
+          "date",
+          "periods"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "../common.schema.json#/definitions/electionId"
+          },
+          "name": {
+            "description": "The election's name - E.x. 2025 Canadian federal election",
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "description": "Who gets to vote. ca for a federal election, ca-qc for the Quebec general election",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/regionId"
+              }
+            ]
+          },
+          "date": {
+            "description": "Election day, or null if it isn't known yet",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
+          "v1Year": {
+            "description": "The year used for this election within /v1/. Only for federal elections in Canada. The next election keeps using a placeholder until it has a date",
+            "type": "integer",
+            "minimum": 1867,
+            "maximum": 9999
+          },
+          "periods": {
+            "description": "The parts that the polls are split into, in the order that /v1/ lists them",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "../common.schema.json#/definitions/periodId"
+                },
+                "name": {
+                  "description": "The name shown on the website - E.x. Pre-campaign period",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "description": "The first day of this period. Don't include if it has no start",
+                  "allOf": [
+                    {
+                      "$ref": "../common.schema.json#/definitions/date"
+                    }
+                  ]
+                },
+                "to": {
+                  "description": "The last day of this period. Don't include if it has no end",
+                  "allOf": [
+                    {
+                      "$ref": "../common.schema.json#/definitions/date"
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

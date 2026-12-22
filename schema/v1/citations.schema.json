@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V1 Citations Schema",
+  "description": "The schema for /v1/citations.json. /v1/ is frozen, so don't change this",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^[0-9]{4}$": {
+      "type": "object",
+      "required": [
+        "wikipedia"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wikipedia": {
+          "description": "The citations found on each page, using the link to the page as the key",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "../common.schema.json#/definitions/url"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "url",
+                "date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "description": "Where the poll was published",
+                  "allOf": [
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                    }
+                  ]
+                },
+                "date": {
+                  "description": "When it was published, or when a Wikipedia editor last opened it. null if it's unknown",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedDate"
+                    }
+                  ]
+                },
+                "sourceExt": {
+                  "description": "Extra details from the citation",
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "minProperties": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "An election year"
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V2 Polls Schema",
+  "description": "The schema for /v2/{country}/{election}/polls.json and /v2/{country}/{election}/regions/{region}.json. A file only has results for a single region, so that regional results can't be mixed up with national ones",
+  "type": "object",
+  "required": [
+    "election",
+    "region",
+    "polls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "region": {
+      "description": "The region that all of these results are for",
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/definitions/regionId"
+        }
+      ]
+    },
+    "polls": {
+      "description": "The polls, from newest to oldest",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "period",
+          "pollster",
+          "pollsterName",
+          "dates",
+          "methods",
+          "rolling",
+          "sample",
+          "marginOfError",
+          "parties",
+          "others",
+          "sources"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The same poll has the same id in every region",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/pollId"
+              }
+            ]
+          },
+          "period": {
+            "$ref": "../common.schema.json#/definitions/periodId"
+          },
+          "pollster": {
+            "description": "The id of the pollster, or null if we don't know it yet",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/pollsterId"
+              }
+            ]
+          },
+          "pollsterName": {
+            "description": "The pollster's name. If we don't know the pollster, it's the name that the source uses",
+            "type": "string",
+            "minLength": 1
+          },
+          "dates": {
+            "$ref": "../common.schema.json#/definitions/dates"
+          },
+          "methods": {
+            "$ref": "../common.schema.json#/definitions/methods"
+          },
+          "rolling": {
+            "$ref": "../common.schema.json#/definitions/rolling"
+          },
+          "sample": {
+            "$ref": "../common.schema.json#/definitions/sample"
+          },
+          "marginOfError": {
+            "$ref": "../common.schema.json#/definitions/marginOfError"
+          },
+          "parties": {
+            "$ref": "../common.schema.json#/definitions/partyResults"
+          },
+          "others": {
+            "description": "Every other party combined, or null if there's no value",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/percentage"
+              }
+            ]
+          },
+          "sources": {
+            "description": "Every place that has this poll",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "url",
+                "citation"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "description": "What kind of source this is",
+                  "type": "string",
+                  "enum": [
+                    "wikipedia",
+                    "pollster"
+                  ]
+                },
+                "url": {
+                  "description": "The page or file that has this poll",
+                  "allOf": [
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                    }
+                  ]
+                },
+                "citation": {
+                  "description": "The source that Wikipedia links to. null if it's offline, or if this source is the pollster",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "url",
+                        "date"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "description": "Where the poll was published",
+                          "allOf": [
+                            {
+                              "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                            }
+                          ]
+                        },
+                        "date": {
+                          "description": "When it was published, or when a Wikipedia editor last opened it. null if it's unknown",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "$ref": "../common.schema.json#/definitions/scrapedDate"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

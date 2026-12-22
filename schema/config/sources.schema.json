@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sources Schema",
+  "description": "The config schema for config/{country}/sources.json",
+  "type": "object",
+  "required": [
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Where we get our polls from",
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "wikipedia": {
+          "description": "Pages from Wikipedia",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "election",
+              "tables"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "The page to get the polls from",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "election": {
+                "description": "The election that these polls are for",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/electionId"
+                  }
+                ]
+              },
+              "locked": {
+                "description": "If the saved polls should be used instead of downloading the page again. The page is still downloaded if this config or the parser changed",
+                "type": "boolean"
+              },
+              "tables": {
+                "description": "The tables to use from this page",
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/table"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "pollsters": {
+          "description": "Pages from the pollsters themselves. How to read one is up to its parser, since they all use different formats",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pollster",
+              "url",
+              "election"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pollster": {
+                "description": "Also selects the parser",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/pollsterId"
+                  }
+                ]
+              },
+              "url": {
+                "description": "The page to get the polls from",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "election": {
+                "description": "The election that these polls are for",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/electionId"
+                  }
+                ]
+              },
+              "locked": {
+                "description": "If the saved polls should be used instead of downloading the page again. The page is still downloaded if this config or the parser changed",
+                "type": "boolean"
+              },
+              "compareOnly": {
+                "description": "If the polls should only be compared with the other sources, without publishing them. Use this for new parsers",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "table": {
+      "type": "object",
+      "required": [
+        "section",
+        "headings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "description": "The title of the section that this table is in",
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "description": "The period that these polls belong to. If it isn't set, the dates of the periods within elections.json decide",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/periodId"
+            }
+          ]
+        },
+        "headings": {
+          "description": "The columns that we use, in the order that /v1/ publishes them. Either one of the names below, or the id of a party",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 4,
+          "allOf": [
+            {
+              "type": "array",
+              "contains": {
+                "const": "PollingFirm"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Date"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Citation"
+              }
+            }
+          ]
+        },
+        "ignoreColumns": {
+          "description": "The columns of the table to skip. The first column is 0",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V2 Index Schema",
+  "description": "The schema for /v2/index.json",
+  "type": "object",
+  "required": [
+    "countries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "countries": {
+      "description": "Every country that we have polls for",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "languages",
+          "associations",
+          "regions",
+          "parties",
+          "pollsters",
+          "elections"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "../config/country.schema.json#/properties/id"
+          },
+          "name": {
+            "$ref": "../config/country.schema.json#/properties/name"
+          },
+          "languages": {
+            "$ref": "../config/country.schema.json#/properties/languages"
+          },
+          "associations": {
+            "$ref": "../config/country.schema.json#/properties/associations"
+          },
+          "regions": {
+            "$ref": "../config/country.schema.json#/properties/regions"
+          },
+          "parties": {
+            "description": "Where to find the parties",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/url"
+              }
+            ]
+          },
+          "pollsters": {
+            "description": "Where to find the pollsters",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/url"
+              }
+            ]
+          },
+          "elections": {
+            "description": "The elections, from newest to oldest",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "region",
+                "date",
+                "periods",
+                "polls",
+                "regions"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "../config/elections.schema.json#/properties/elections/items/properties/id"
+                },
+                "name": {
+                  "$ref": "../config/elections.schema.json#/properties/elections/items/properties/name"
+                },
+                "region": {
+                  "$ref": "../config/elections.schema.json#/properties/elections/items/properties/region"
+                },
+                "date": {
+                  "$ref": "../config/elections.schema.json#/properties/elections/items/properties/date"
+                },
+                "periods": {
+                  "description": "The parts that the polls are split into",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "$ref": "../common.schema.json#/definitions/periodId"
+                      },
+                      "name": {
+                        "description": "The period's name",
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "minItems": 1
+                },
+                "polls": {
+                  "description": "The results for everyone who gets to vote",
+                  "allOf": [
+                    {
+                      "$ref": "#/definitions/pollFile"
+                    }
+                  ]
+                },
+                "regions": {
+                  "description": "The results for each region. Empty if there are none",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/pollFile"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "definitions": {
+    "pollFile": {
+      "type": "object",
+      "required": [
+        "region",
+        "url",
+        "count",
+        "range"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "$ref": "../common.schema.json#/definitions/regionId"
+        },
+        "url": {
+          "description": "Where to find the polls",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "count": {
+          "description": "How many polls the file has",
+          "type": "integer",
+          "minimum": 1
+        },
+        "range": {
+          "description": "The dates of the first and last poll",
+          "type": "array",
+          "items": {
+            "$ref": "../common.schema.json#/definitions/date"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  }
+}

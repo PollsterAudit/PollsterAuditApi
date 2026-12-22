@@ -1,0 +1,233 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Common definitions",
+  "description": "Definitions that are shared between the other schemas",
+  "definitions": {
+    "countryId": {
+      "description": "ISO 3166-1 alpha-2 code of a country, in lowercase - E.x. ca",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "regionId": {
+      "description": "A country, or a region within it - E.x. ca | ca-qc | ca-atlantic",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[a-z0-9]+)*$"
+    },
+    "partyId": {
+      "description": "Starts with the country - E.x. ca-lpc",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[a-z0-9]+)+$"
+    },
+    "electionId": {
+      "description": "The country, which election it is, then its number - E.x. ca-federal-46 | ca-qc-44",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[a-z0-9]+)*-[0-9]+$"
+    },
+    "pollsterId": {
+      "description": "E.x. nanos. Can't start with unknown-, since poll ids use that for pollsters which aren't in the config",
+      "type": "string",
+      "pattern": "^(?!unknown-)[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "periodId": {
+      "description": "Also the file name in /v1/ - E.x. pre-campaign_period",
+      "type": "string",
+      "pattern": "^[a-z0-9]+([_-][a-z0-9]+)*$"
+    },
+    "associationId": {
+      "description": "E.x. cric",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "pollId": {
+      "description": "election/pollster/end date/number. The number starts at 1, and is needed since a pollster can have multiple polls that end on the same day. Pollsters that aren't in the config use unknown- and their name - E.x. ca-federal-46/nanos/2026-12-18/1 | ca-federal-46/unknown-new-pollster/2026-12-18/1",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[a-z0-9]+)*-[0-9]+/[a-z0-9]+(-[a-z0-9]+)*/[0-9]{4}-[0-9]{2}-[0-9]{2}/[1-9][0-9]*$"
+    },
+    "date": {
+      "description": "YYYY-MM-DD",
+      "type": "string",
+      "format": "date"
+    },
+    "scrapedDate": {
+      "description": "A date that came from a citation. Usually YYYY-MM-DD, sometimes without the day. It's copied from Wikipedia, so it can be anything",
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "description": "A link that we wrote ourselves",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "scrapedUrl": {
+      "description": "A link that came from a page. Doesn't use the uri format, since real links can have characters such as é in them",
+      "type": "string",
+      "pattern": "^(https?:)?//[^\\s/]+"
+    },
+    "color": {
+      "description": "A hex color",
+      "type": "string",
+      "pattern": "^#([0-9A-Fa-f]{3}){1,2}$"
+    },
+    "percentage": {
+      "description": "0 means that the pollster reported 0. Use null if there's no value",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "sample": {
+      "description": "How many people answered, or null if it's unknown",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "marginOfError": {
+      "description": "In percentage points, or null if it's unknown. There's no maximum on purpose. Wikipedia has a poll from 2006 with 1500, and a typo like that shouldn't block an update",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "partyResults": {
+      "description": "The percentage for each party. Leave out parties that the poll doesn't have",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/partyId"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/percentage"
+      },
+      "minProperties": 1
+    },
+    "dates": {
+      "description": "When the poll was done",
+      "type": "object",
+      "required": [
+        "start",
+        "end",
+        "precision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "description": "The first day, or null if it's unknown. Wikipedia only has the last day",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/date"
+            }
+          ]
+        },
+        "end": {
+          "description": "The last day",
+          "allOf": [
+            {
+              "$ref": "#/definitions/date"
+            }
+          ]
+        },
+        "precision": {
+          "description": "How exact the dates are. With month, the dates use the first day of that month, since that's what /v1/ publishes",
+          "type": "string",
+          "enum": [
+            "day",
+            "month"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "precision": {
+            "const": "month"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "-01$"
+          },
+          "end": {
+            "type": "string",
+            "pattern": "-01$"
+          }
+        }
+      }
+    },
+    "methods": {
+      "description": "How people were contacted, or null if it's unknown. Some polls use more than one",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "enum": [
+          "telephone",
+          "ivr",
+          "online",
+          "text",
+          "in-person",
+          "mail"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "rolling": {
+      "description": "Set if this is a rolling poll, otherwise null. E.x. 1/4 means that a quarter of the people are new, and that the rest were already in the previous poll. Usually whole numbers, but Wikipedia also has some like 0.3/1",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "description": "A rolling poll where we don't know how much is new",
+          "type": "object",
+          "required": [
+            "new",
+            "of"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "new": {
+              "type": "null"
+            },
+            "of": {
+              "type": "null"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "new",
+            "of"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "new": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "of": {
+              "type": "number",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

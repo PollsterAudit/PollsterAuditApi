@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Parties Schema",
+  "description": "The config schema for config/{country}/parties.json",
+  "type": "object",
+  "required": [
+    "parties"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "parties": {
+      "description": "The parties that show up within the data",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/party"
+      },
+      "minItems": 1
+    }
+  },
+  "definitions": {
+    "party": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "abbreviations",
+        "founded",
+        "color"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Never change this, everything else uses it to refer to the party",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/partyId"
+            }
+          ]
+        },
+        "name": {
+          "description": "The party's name",
+          "type": "string",
+          "minLength": 1
+        },
+        "abbreviations": {
+          "description": "One for each language, in the order of languages within country.json. Leave out the later ones if they're the same as the first one, or unknown. The first one is also the heading used in /v1/",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "founded": {
+          "description": "The date the party was founded",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        },
+        "dissolved": {
+          "description": "The date the party was dissolved. Don't include if the party is still active",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        },
+        "ideology": {
+          "description": "The ideologies of this party",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "position": {
+          "description": "The political position of this party - E.x. centre to centre-left",
+          "type": "string"
+        },
+        "color": {
+          "description": "The official color of the party",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/color"
+            }
+          ]
+        },
+        "graphColor": {
+          "description": "The color used for the party on a graph. These are usually easier on the eyes",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/color"
+            }
+          ]
+        },
+        "website": {
+          "description": "The party's website",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "wikipedia": {
+          "description": "The party's wikipedia page",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
