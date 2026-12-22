@@ -4,6 +4,7 @@ import { getCountryIds, loadConfig } from "./config.js";
 import { mergePolls } from "./polls/merge.js";
 import { validatePolls } from "./polls/validate.js";
 import { publishV1 } from "./publish/v1.js";
+import { publishV2 } from "./publish/v2.js";
 import { publishWebpages } from "./publish/webpages.js";
 import { createSavedPolls, getSavedPath, keepRetrievedDates, loadSavedPolls } from "./savedPolls.js";
 import { validateSchema } from "./schemas.js";
@@ -87,6 +88,7 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
     compared.forEach(([path, data]) => writeJsonToFile(outputDir, path, data));
     const canada = countries.find(({ config }) => config.country.id === "ca");
     const index = publishV1(canada.config, canada.pollsByElection, paths);
+    publishV2(countries, paths);
     publishWebpages(index, paths);
 
     const sentAlerts = await sendAlerts(alerts, apiDir + "_saved/alerts.json");

@@ -45,6 +45,9 @@ jobs:
       - name: Check if index.json exists
         if: ${{ hashFiles('output/v1/index.json') == '' }}
         run: exit 1
+      - name: Check if v2 exists
+        if: ${{ hashFiles('output/v2/index.json') == '' }}
+        run: exit 1
       - name: Check if parties.json exists
         if: ${{ hashFiles('output/v1/parties.json') == '' }}
         run: exit 1
