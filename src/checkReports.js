@@ -5,6 +5,7 @@ import { download } from "./sources/pollsters/reading.js";
 import { getJsonFile } from "./utils.mjs";
 
 export const maxChecks = 20; // Links per update, for every election together
+const maxTime = 3 * 60000; // Per update. Otherwise a few slow websites delay everything
 const maxAttempts = 3;
 const maxDays = 14; // Between the date on Wikipedia, and another one in the report
 const maxOwnDays = 3; // Wikipedia is often a day or two off
@@ -57,16 +58,20 @@ export function compareReadings(readings, text, end, result, regions = 1) {
     const getUsable = (sets, least) => sets.map(parties => Object.fromEntries(Object.entries(parties).filter(([id]) => known.includes(id))))
         .filter(parties => largest.every(id => id in parties) && Object.keys(parties).length >= Math.min(least, known.length));
     const all = readings.flatMap(({ parties, others = [] }) => [parties, ...others]);
-    const isFound = getUsable(all, 3)
-        .concat(getUsable(readings.flatMap(({ groups = [] }) => groups), 4)).some(parties => getWrong(parties).length === 0);
-    // Some articles only mention the first two
     const isClose = parties => getWrong(parties).length > 0 && getWrong(parties).length <= 2 && largest.every(id => !getWrong(parties).includes(id));
-    const isShort = getUsable(all, 2).some(parties => getWrong(parties).length === 0) && !getUsable(all, 4).some(isClose) &&
+    // Another table can't overrule those if it doesn't have the parties that are different
+    const wrong = getUsable(readings.map(({ parties }) => parties), 4).filter(isClose).flatMap(getWrong);
+    const isFound = getUsable(all, 3).concat(getUsable(readings.flatMap(({ groups = [] }) => groups), 4))
+        .some(parties => getWrong(parties).length === 0 && wrong.every(id => id in parties));
+    // Otherwise a chart without names hides two parties that are swapped on Wikipedia
+    const isContradicted = getUsable(all, 4).some(isClose);
+    // Some articles only mention the first two
+    const isShort = getUsable(all, 2).some(parties => getWrong(parties).length === 0) && !isContradicted &&
         mentionsDay(text, end) && result.sample !== null && mentionsNumber(text, result.sample);
     // Others have the parties all over the text. A few large numbers could be from anywhere, so every party has to be in there
     const isMentioned = known.length >= minMentions && mentionsDay(text, end) && readings.some(({ mentions }) => mentions && known.every(id =>
         [...mentions[id] ?? []].some(value => isSameResult(result.parties[id], value))));
-    const isCharted = known.length >= minCharted && mentionsDay(text, end) &&
+    const isCharted = known.length >= minCharted && !isContradicted && mentionsDay(text, end) &&
         mentionsTogether(text, known.map(id => result.parties[id]), isSameResult);
     // Wikipedia only has decided voters, but some reports still have the other ones in there
     const isScaled = known.length >= minMentions && mentionsDay(text, end) && getUsable(all, known.length).some(parties => {
@@ -108,17 +113,28 @@ export function compareReadings(readings, text, end, result, regions = 1) {
  *
  * @return the text and its file, or the status if it can't be read
  */
-async function getReport(url, isAbout, getFile) {
+async function getReport(url, isAbout, getFile, busyHosts) {
+    const { hostname } = new URL(url);
+    if (busyHosts.has(hostname)) {
+        return { status: "failed", isBusy: true };
+    }
     let file;
     try {
         file = await getFile(url);
     } catch (error) {
         const status = error.response?.status;
-        if ([404, 410].includes(status) || deadErrors.includes(error.code)) {
-            return { status: "missing" };
+        if ([404, 410].includes(status)) {
+            return { status: "missing", isDead: true };
         }
-        // Too many requests and server errors can work later
-        return { status: status >= 400 && status < 500 && ![408, 425, 429].includes(status) ? "blocked" : "failed" };
+        if (status === 429) {
+            busyHosts.add(hostname); // Until the next update
+            return { status: "failed", isBusy: true };
+        }
+        if (deadErrors.includes(error.code)) {
+            return { status: "failed", isDead: true }; // It can also be our own connection
+        }
+        // Server errors can work later
+        return { status: status >= 400 && status < 500 && ![408, 425].includes(status) ? "blocked" : "failed" };
     }
     let text;
     try {
@@ -136,17 +152,17 @@ async function getReport(url, isAbout, getFile) {
 /**
  * Gets a report, or the copy of it from the Internet Archive if the link is dead
  */
-async function findReport(url, { pollster, end }, isAbout, getFile) {
+async function findReport(url, { pollster, end }, isAbout, getFile, busyHosts) {
     if (blockedHosts.test(new URL(url).hostname)) {
         return { status: "blocked" };
     }
-    const report = await getReport(url, isAbout, getFile);
+    const report = await getReport(url, isAbout, getFile, busyHosts);
     // Nanos only lets us use the links that are on Wikipedia
-    if (report.status !== "missing" || pollster === "nanos" || url.includes("//web.archive.org/")) {
+    if ((report.status !== "missing" && !report.isDead) || pollster === "nanos" || url.includes("//web.archive.org/")) {
         return report;
     }
-    const copy = await getReport(`https://web.archive.org/web/${end.replaceAll("-", "")}id_/${url}`, isAbout, getFile);
-    return copy.text ? copy : { ...report, status: copy.status }; // The page can still have a link to the report
+    const copy = await getReport(`https://web.archive.org/web/${end.replaceAll("-", "")}id_/${url}`, isAbout, getFile, busyHosts);
+    return copy.text ? copy : { ...report, status: copy.status, isBusy: copy.isBusy }; // The page can still have a link to the report
 }
 
 /**
@@ -158,6 +174,8 @@ async function findReport(url, { pollster, end }, isAbout, getFile) {
  * @param polls the polls from Wikipedia, before the regional ones are added to the national ones
  * @param isCompared checks if a link is already compared by the parser of that pollster
  * @param limit.left how many links can still be downloaded in this update
+ * @param limit.until when to stop, in milliseconds
+ * @param limit.busyHosts the websites that got too many requests from us in this update
  * @return the file to save, or null if nothing was checked yet
  */
 export async function checkReports(election, config, polls, { apiDir }, limit, { isCompared = () => false, getFile = download } = {}) {
@@ -174,21 +192,25 @@ export async function checkReports(election, config, polls, { apiDir }, limit, {
                 const key = getKey(report);
                 const old = saved.get(key);
                 const isDone = old?.readerVersion === readerVersion && (old.status !== "failed" || old.attempts >= maxAttempts);
-                checks.set(key, { report: old ?? report, result, isDone });
+                const isTried = old?.readerVersion === readerVersion;
+                checks.set(key, { report: old ?? report, result, isDone, isTried });
             }
         }
     }
+    limit.busyHosts ??= new Set();
+    limit.until ??= Date.now() + maxTime;
+    // The ones that failed go last, otherwise the same few links could use up every update
     const waiting = Map.groupBy([...checks.values()].filter(({ isDone }) => !isDone)
-        .sort((a, b) => b.report.end.localeCompare(a.report.end)), ({ report }) => report.url);
+        .sort((a, b) => a.isTried - b.isTried || b.report.end.localeCompare(a.report.end)), ({ report }) => report.url);
     for (const [url, group] of waiting) {
-        if (limit.left <= 0) {
+        if (limit.left <= 0 || Date.now() > limit.until) {
             break;
         }
         const { pollster } = group[0].report;
         const parties = [...new Set(group.flatMap(({ result }) => Object.keys(result.parties)))];
         const isBlocked = blockedHosts.test(new URL(url).hostname);
         limit.left -= isBlocked ? 0 : 1;
-        const found = await findReport(url, group[0].report, text => mentionsParties(text, parties), getFile);
+        const found = await findReport(url, group[0].report, text => mentionsParties(text, parties), getFile, limit.busyHosts);
         const handler = handlers[pollster];
         let own = null;
         if (found.text && handler?.isReport(url)) {
@@ -204,13 +226,13 @@ export async function checkReports(election, config, polls, { apiDir }, limit, {
         if (found.file && pollster !== "nanos" && (!found.text || group.some(check => compare(check).status === "unsure"))) {
             for (const link of getLinkedPdfs(found.file, found.url).slice(0, maxLinked)) {
                 limit.left--;
-                const linked = await getReport(link, text => mentionsParties(text, parties), getFile);
+                const linked = await getReport(link, text => mentionsParties(text, parties), getFile, limit.busyHosts);
                 texts.push(...linked.text ? [linked.text] : []);
             }
         }
         for (const check of group) {
             const { report } = check;
-            const base = { ...report, readerVersion, differences: [], attempts: report.readerVersion === readerVersion ? report.attempts + 1 : 1 };
+            const base = { ...report, readerVersion, differences: [], attempts: (report.readerVersion === readerVersion ? report.attempts : 0) + (found.isBusy ? 0 : 1) };
             if (texts.length === 0) {
                 check.report = { ...base, status: found.status };
                 continue;

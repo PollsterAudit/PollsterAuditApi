@@ -209,28 +209,37 @@ compare every link on Wikipedia, for every pollster, election, and region.
 - **It can still be wrong.** Check the report before changing Wikipedia. Reports that also list older polls can match the wrong one.
 - **It doesn't collect the other questions.** Those only come from the parsers above.
 
-When I tried this on 2,810 of the 4,328 links, one for each region that a poll has:
+I tried this on every link that I had downloaded. There are 4,328 of them, counting one for each region that a poll has:
 
 | Result | Links |
 | --- | --- |
-| Same as Wikipedia | 1,575 |
-| Different. I read these, and added the real mistakes to [wikipedia-mistakes.md](wikipedia-mistakes.md) | 50 |
-| Unsure. 248 are national and 165 are regional. Often the numbers are in an image, or in a chart without names | 413 |
-| Only images, or the page is gone | 124 |
+| Same as Wikipedia, for every party that the report names | 1,587 |
+| Different. I read these, and added the real mistakes to [wikipedia-mistakes.md](wikipedia-mistakes.md) | 52 |
+| Unsure. 259 are national and 165 are regional. Often the numbers are in an image, or in a chart without names | 424 |
+| Only images, or the page is gone | 90 |
 | The website doesn't allow bots, or needs an account | 648 |
+| Not downloaded yet, or it didn't work. Mostly copies from the Internet Archive, since that's slow | 1,527 |
 
-I only downloaded some of the copies from the Internet Archive, since it's slow. The updates will get to the rest. To see how often it
-says `same` by accident, I also gave every report the numbers of another poll. That matched about 4% of the time, and close to half
-of those reports really do list the other poll.
+I also checked how often it says `same` when it shouldn't:
 
-It read at least one report from 41 of the 79 pollsters, which have 3,918 of the 4,601 polls. The others don't have anything that it can read:
+- **With the numbers of another poll**, 89 out of 1,966 (5%). Close to half of those reports really do list the other poll.
+- **With the two smallest parties swapped**, 250 out of 2,060 (12%). Those are articles that only name the largest parties, and
+  charts that have their names somewhere else, so there's nothing in the text that shows the mistake.
+
+On the real websites, 20 links took between 38 seconds and 2 minutes. It stops after 3 minutes, so a slow website can't hold up an
+update for long. If a website gets too many requests, it's left alone until the next update.
+
+41 of the 79 pollsters have at least one report that it matched with a poll. Those have 3,918 of the 4,601 polls. The other 38 don't
+have a match so far:
 
 | Why | Pollsters | Polls |
 | --- | --- | --- |
 | Wikipedia links to scans of newspapers at BAnQ, which has a bot check, or to nothing | Gallup, CROP, SOM, Sorécom, Comquest, IQOP, Sondagem, Université de Montréal, Lepage | 625 |
 | Wikipedia has no link for any of their polls | Carleton, CTV, Complan, CRIC, Thompson Lightstone, crt telephone interviewing systems, Canadian Facts, CBC, GPC, JL Partners, Market Opinion Research, Multi-Réso, Oliver Quayle, Peter Regenstreif, Survation | 32 |
-| The page is gone, only has images, or needs an account | Segma, Kolosowski, Corbett, Lethbridge College, Pluriel, Praxicus, Delphi, Empirical Intelligence, Janet Brown, Navigator, Panelbase, Synopsis, Yorkville | 25 |
-| The article doesn't have the last day of the poll | Amárach | 1 |
+| There's a page, but it can't find the poll in there | Segma, Lethbridge College, Amárach | 10 |
+| The results are only in an image | Kolosowski, Praxicus, Synopsis, Yorkville | 7 |
+| The link is dead or didn't work | Pluriel, Delphi, Empirical Intelligence, Janet Brown | 5 |
+| Needs an account | Corbett, Navigator, Panelbase | 4 |
 
 ### The other questions
 

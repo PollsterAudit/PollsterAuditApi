@@ -30,17 +30,20 @@ function setup(t) {
     const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-check-")) + "/";
     t.after(() => fs.rmSync(apiDir, { recursive: true, force: true }));
     ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
-    return Object.assign(async (polls, pages, left = 20) => {
+    return Object.assign(async (polls, pages, left = 20, until = undefined) => {
         const downloads = [];
         const getFile = async url => {
             downloads.push(url);
             const file = pages[url] ?? 404;
+            if (typeof file === "string") {
+                throw Object.assign(new Error("Request failed"), { code: file });
+            }
             if (typeof file === "number") {
                 throw Object.assign(new Error("Request failed"), { response: { status: file } });
             }
             return new Uint8Array(file);
         };
-        const file = await checkReports(election, config, polls, { apiDir }, { left }, { getFile });
+        const file = await checkReports(election, config, polls, { apiDir }, { left, until }, { getFile });
         if (file) {
             assert.deepEqual(getSchemaErrors("data/checked", file[1]), []);
             fs.mkdirSync(path.dirname(apiDir + file[0]), { recursive: true });
@@ -145,4 +148,40 @@ test("reports can include undecided voters, or only the two largest parties", as
     const short = "The poll of 1,204 Canadians was conducted from May 3 to 6, 2015. Nationally, the Liberals are at 34% and the Conservatives at 31%.";
     assert.deepEqual(await getStatus(short), ["same"]);
     assert.deepEqual(await getStatus(short.replace("34%", "38%")), ["unsure"]);
+});
+
+test("a chart without names doesn't hide two parties that are swapped", async t => {
+    const chart = " Decided vote 34% 31% 21% 7% 6% 1%";
+    const getStatus = async (parties, text) => (await setup(t)([createPoll({ parties })], { [url]: page(text) })).statuses;
+    const swapped = { ...parties, "ca-bq": 7, "ca-gpc": 6 };
+    assert.deepEqual(await getStatus(parties, article + chart), ["same"]);
+    assert.notDeepEqual(await getStatus({ ...swapped, "ca-bq": 9, "ca-gpc": 6 }, article + chart.replace("7%", "9%")), ["same"]);
+    assert.deepEqual(await getStatus(parties, "Conducted from May 3 to 6, 2015 for the Liberals and Conservatives." + chart), ["same"]);
+});
+
+test("temporary problems are tried again", async t => {
+    const archived = `https://web.archive.org/web/20150506id_/${url}`;
+    for (const [problem, attempts] of [["ECONNREFUSED", 1], [429, 0], [503, 1]]) {
+        const check = setup(t);
+        const { reports } = await check([createPoll()], { [url]: 404, [archived]: problem });
+        assert.deepEqual([reports[0].status, reports[0].attempts], ["failed", attempts], problem);
+        assert.deepEqual((await check([createPoll()], { [url]: 404, [archived]: page(article) })).statuses, ["same"]);
+    }
+    // Dead websites, and when we're offline
+    assert.deepEqual((await setup(t)([createPoll()], { [url]: "ENOTFOUND", [archived]: page(article) })).statuses, ["same"]);
+    assert.deepEqual((await setup(t)([createPoll()], { [url]: "ENOTFOUND" })).statuses, ["missing"]);
+    assert.deepEqual((await setup(t)([createPoll()], { [url]: "ENOTFOUND", [archived]: "ENOTFOUND" })).statuses, ["failed"]);
+});
+
+test("a website that gets too many requests is left alone until the next update", async t => {
+    const check = setup(t);
+    const polls = [1, 2, 3].map(i => createPoll({ link: `${url}?${i}`, end: `2015-05-0${i}` }));
+    assert.deepEqual((await check(polls, { [`${url}?3`]: 429 })).downloads, [`${url}?3`]);
+    // Links that weren't tried yet go first
+    const other = createPoll({ link: "https://example.org/", end: "2014-05-06" });
+    assert.equal((await check([...polls, other], {})).downloads[0], "https://example.org/");
+});
+
+test("an update stops when it takes too long", async t => {
+    assert.deepEqual(await setup(t)([createPoll()], {}, 20, Date.now() - 1), { downloads: [], reports: [], statuses: [] });
 });
