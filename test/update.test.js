@@ -54,6 +54,9 @@ function setup(t) {
                 return { data: getReport(url) };
             }
             const name = pages.get(url);
+            if (!name) { // The links on Wikipedia, which are all dead here
+                throw Object.assign(new Error("Request failed"), { response: { status: 404 } });
+            }
             requests.push(name);
             if (failing.includes(name)) {
                 throw new Error("Request failed");
@@ -92,6 +95,8 @@ test("an update without changes only downloads the pages that aren't locked, and
     const second = await run("second", "first");
     assert.deepEqual(second.requests, ["2026", "2025", "ie-dail-35"]);
     assert.deepEqual(second.embeds, []);
+    // Every update checks a few more links
+    [first, second].forEach(({ outputDir }) => fs.rmSync(outputDir + "_saved/checked", { recursive: true }));
     assertSameFiles(second.outputDir, first.outputDir);
 });
 

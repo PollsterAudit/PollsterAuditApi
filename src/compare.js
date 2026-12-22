@@ -83,7 +83,7 @@ function createPoll(handler, report, url, election, questions, config) {
 }
 
 // Links can have characters in them that aren't allowed - E.x. É
-function normalizeUrl(url) {
+export function normalizeUrl(url) {
     return URL.parse(url)?.href ?? null;
 }
 
@@ -100,7 +100,7 @@ function loadCompared(source, apiDir) {
     }
 }
 
-function hashResult(poll, result) {
+export function hashResult(poll, result) {
     const { sample, marginOfError, parties } = result;
     return createHash("sha256").update(JSON.stringify([poll.dates.end, sample, marginOfError, parties])).digest("hex");
 }

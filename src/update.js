@@ -1,5 +1,6 @@
 import { sendAlerts } from "./alerts.js";
-import { compareWithReports } from "./compare.js";
+import { checkReports, maxChecks } from "./checkReports.js";
+import { compareWithReports, handlers } from "./compare.js";
 import { getCountryIds, loadConfig } from "./config.js";
 import { combinePolls } from "./polls/polls.js";
 import { mergePolls } from "./polls/merge.js";
@@ -64,6 +65,8 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
     const countries = [];
     const saved = [];
     const compared = [];
+    const checked = [];
+    const limit = { left: maxChecks };
     for (const config of getCountryIds().map(id => loadConfig(id))) {
         const pollsByElection = new Map();
         for (const election of config.elections) {
@@ -86,6 +89,12 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
                 compared.push(...files);
                 reportPolls.push(...polls);
             }
+            const isCompared = (pollster, region, url) => region === election.region && handlers[pollster]?.isReport(url) &&
+                config.sources.pollsters?.some(source => source.election === election.id && source.pollster === pollster);
+            const file = await checkReports(election, config, [...wikipediaPolls, ...regionalPolls], paths, limit, { isCompared });
+            if (file) {
+                checked.push(file);
+            }
             const polls = combinePolls(wikipediaPolls, regionalPolls);
             if (polls.length > 0) {
                 alerts.push(...getUnknownPollsters(polls));
@@ -97,6 +106,10 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
 
     for (const [path, data] of saved) {
         validateSchema("data/saved-polls", data, path);
+        writeJsonToFile(outputDir, path, data);
+    }
+    for (const [path, data] of checked) {
+        validateSchema("data/checked", data, path);
         writeJsonToFile(outputDir, path, data);
     }
     compared.forEach(([path, data]) => writeJsonToFile(outputDir, path, data));

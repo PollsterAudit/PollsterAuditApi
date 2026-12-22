@@ -134,10 +134,18 @@ export function createParser({ id, name, parserVersion, urls, article = "body", 
 }
 
 export async function download(url) {
-    const { data } = await axios.get(url, {
-        timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
-    });
-    return new Uint8Array(data);
+    try {
+        const { data } = await axios.get(url, {
+            timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
+        });
+        return new Uint8Array(data);
+    } catch (error) {
+        // The older files of EKOS only redirect to themselves with www
+        if (error.code === "ERR_FR_TOO_MANY_REDIRECTS" && url.includes("://www.")) {
+            return download(url.replace("://www.", "://"));
+        }
+        throw error;
+    }
 }
 
 /**
