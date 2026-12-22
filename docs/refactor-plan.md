@@ -210,10 +210,11 @@ every group: regions, ages, genders, incomes, education, how they voted, and any
 - **The other 13 are only read to check that it works.** The log has how many questions were found, and nothing else is kept.
   If one of them gives permission, turn off its `compareOnly`. Reports still need the same link as on Wikipedia, like the ones
   from Nanos. Check the results first, since some parsers leave out a party that they aren't sure about.
-- **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than one, and
-  every column needs a name. If the report has the size of each group, their average also has to match the total. The rest of
-  the poll isn't affected.
-- **A `null` value means that the report doesn't have it.** It's never changed to 0.
+- **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than
+  one, and every column needs a name. A group can be as low as 85% if the report leaves out a small party for it. If the
+  report has the size of each group, their average also has to match the total. The rest of the poll isn't affected.
+- **A `null` value means that the report doesn't have it.** It's never changed to 0. The sizes of the groups are also `null` for
+  Abacus, Innovative, Liaison, Red C, Research Co., and most tables from Angus Reid.
 
 What we don't collect:
 

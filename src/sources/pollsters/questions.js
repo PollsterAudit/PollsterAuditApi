@@ -188,7 +188,7 @@ export function getProblem({ topic, answers, groups, multiple, unit }) {
         const getTotal = ({ values }) => values.reduce((total, value, i) => answers[i].net ? total : total + (value ?? 0), 0);
         // Some only show the most important issues
         // Others leave out a party for the regions that it isn't in
-        const isPartial = group => topic === "issues" || (group !== all && group.values.includes(null) && getTotal(group) > 50);
+        const isPartial = group => topic === "issues" || (group !== all && group.values.includes(null) && getTotal(group) >= 85);
         const wrong = groups.filter(group => !((isPartial(group) || getTotal(group) >= minTotal) && getTotal(group) <= maxTotal));
         // Small groups can have an answer that isn't shown
         if ((all && wrong.includes(all)) || wrong.length > groups.length * 0.15) {

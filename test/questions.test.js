@@ -54,6 +54,25 @@ test("reads the size of each group, and leaves out older polls", async () => {
     assert.deepEqual(question.answers.map(({ net }) => net), [true, false, false, false]);
 });
 
+test("sizes below the answers are for the table above them", async () => {
+    const createSized = (y, first, sizes) => [[20, y, `What is your opinion of ${first}?`], ...createTable({ y: y - 40, names: ["Total", "Male", "Female"], rows: [
+        ["Favourable", "55%", "53%", "57%"], ["Unfavourable", "45%", "47%", "43%"], ["Unweighted Frequency", ...sizes], ["Weighted Frequency", ...sizes]
+    ] })];
+    const { questions } = await parse("pallas-data", [createPdf([
+        createSized(700, "Mark Carney", [1000, 500, 500]), createSized(700, "Pierre Poilievre", [900, 450, 450])
+    ])]);
+    assert.deepEqual(questions.map(({ groups }) => groups.map(({ sample }) => sample)), [[1000, 500, 500], [900, 450, 450]]);
+});
+
+test("marks for small groups aren't an answer", async () => {
+    const mark = ["", null, "*", "*", "*", null, null, null];
+    const { questions, problems } = await parse("ipsos", [createPdf([
+        [[20, 700, voteQuestion], ...createTable({ names, rows: [...toPercent(votes.slice(0, 2)), mark, ...toPercent(votes.slice(2)), mark] })]
+    ])]);
+    assert.deepEqual(problems, []);
+    assert.deepEqual(questions[0].answers.map(({ party }) => party), ["ca-lpc", "ca-cpc", "ca-ndp", "ca-bq", "ca-gpc"]);
+});
+
 test("everyone and decided voters in the same table are two questions", async () => {
     const { questions } = await parse("leger", [createPdf([[
         [20, 700, "Q1. If federal elections were held today, for which political party would you be most likely to vote?"],
@@ -86,6 +105,16 @@ test("a table that isn't clear is left out, and doesn't affect the others", asyn
     // The vote was already read from the text of the report
     assert.match((await parse("research-co", [createPdf([[[20, 700, voteQuestion], ...createTable({ names, rows: toPercent(votes) })]])],
         { "ca-lpc": 48 })).problems.join(), /another result for ca-lpc/);
+});
+
+test("a region can leave out a small party, but not a large one", () => {
+    const create = values => ({
+        topic: "vote", unit: "percent", multiple: false, answers: ["Liberal", "Conservative", "Bloc"].map(name => ({ name, party: null, net: false })),
+        groups: [["all", "Total", [50, 42, 8]], ["region", "Ontario", values]]
+            .map(([type, name, values]) => ({ type, name, region: null, sample: null, weighted: null, values }))
+    });
+    assert.equal(getProblem(create([48, 44, null])), null);
+    assert.match(getProblem(create([60, null, 4])), /adds up to 64\.0 for Ontario/);
 });
 
 test("a column that was read as another one doesn't match the total", () => {

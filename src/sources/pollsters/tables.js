@@ -231,15 +231,18 @@ const isLeftOf = ({ items }, row) => items.at(-1).x + items.at(-1).width < getCe
 /**
  * Finds the tables on a page of a pdf, using where the numbers are
  *
+ * @param hasBasesBelow if the sample sizes are below the answers. Otherwise, they're for the next table
  * @param base the sample sizes at the end of the previous page. Some tables have them on another page
  * @return a list of tables with their columns, rows, bases (the sample sizes), heading, and the text around them
  */
-export function readTables(items, { hasCounts = false, base = null } = {}) {
+export function readTables(items, { hasCounts = false, hasBasesBelow = false, base = null } = {}) {
     items = removeChanges(items);
     let lines = getLines(items).filter(({ items }) => !items.some(({ text }) => mark.test(text)));
     if (hasCounts) {
         lines = removeCounts(lines);
     }
+    // These mark the small groups, and aren't an answer
+    lines = lines.filter(({ label, cells }) => label || cells.length === 0 || !cells.every(({ text }) => /^\*+$/.test(text)));
     const rowLines = lines.filter(({ cells }) => cells.length > 0);
     const gaps = rowLines.slice(1).map((line, i) => rowLines[i].y - line.y).sort((a, b) => a - b);
     const rowHeight = gaps[Math.floor(gaps.length / 2)] ?? 10;
@@ -285,7 +288,7 @@ export function readTables(items, { hasCounts = false, base = null } = {}) {
                 above = above.filter(line => !line.isLabel);
                 table = { ...table, isEnded: true };
             }
-            (table && table.rows.length === 0 ? table.bases : bases).push({ label, values: cells.map(({ text }) => parseCell(text)) });
+            (table && (table.rows.length === 0 || (hasBasesBelow && isSame)) ? table.bases : bases).push({ label, values: cells.map(({ text }) => parseCell(text)) });
             continue;
         }
         if (!table || table.isEnded || !isSame || hasHeader) {

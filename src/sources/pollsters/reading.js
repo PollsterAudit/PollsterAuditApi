@@ -194,13 +194,14 @@ function readChart(items) {
  * @param isHyphenated if words can continue on the next line
  * @param getTitle gets what a page is about from its text, if it doesn't have the whole question
  */
-async function readPdfQuestions(file, { hasCounts, questionFirst = false, chartFirst = false, hasCharts = false, isHyphenated = false, getTitle, ...options }) {
+async function readPdfQuestions(file, { hasCounts, hasBasesBelow, questionFirst = false, chartFirst = false, hasCharts = false, isHyphenated = false, getTitle,
+    ...options }) {
     const questions = [];
     let charts = [];
     let base = null;
     let last = null;
     for (const items of await getPages(file)) {
-        const page = readPdfTables(items, { hasCounts, base });
+        const page = readPdfTables(items, { hasCounts, hasBasesBelow, base });
         // The next page has the names of the answers, in the same order
         const chart = items.filter(({ text }) => /^\d{1,3} ?%$/.test(text)).map(({ text }) => parseInt(text));
         base = page.base.length > 0 ? page.base : null;
