@@ -43,7 +43,9 @@ function setup(t, usedSource = source) {
             }
             downloads.push(requested);
             if (!reports[requested]) {
-                throw Object.assign(new Error("Request failed"), { response: { status: reports[requested] === null ? 500 : 404 } });
+                // false is a connection that was refused, so there's no response
+                const response = reports[requested] === false ? undefined : { status: reports[requested] === null ? 500 : 404 };
+                throw Object.assign(new Error("Request failed"), { response });
             }
             return { data: createPdf(reports[requested]) };
         });
@@ -338,7 +340,7 @@ test("past elections never have alerts, and share a limit", async t => {
     const polls = [createOlderPoll("2006-01-12", a), createOlderPoll("2006-01-10", b), createOlderPoll("2006-01-08", c), createOlderPoll("2006-01-05", d)];
     // null is a temporary problem, and undefined is a dead link
     const reports = { [a]: null, [b]: undefined, [c]: ["Another layout"], [d]: [createOlderReport(5)] };
-    const limit = { left: 3 };
+    const limit = { left: 3, time: 1000 };
     const first = await compare(polls, reports, limit);
     assert.deepEqual([first.downloads, first.alerts, limit.left], [[a, b, c], [], 0]);
     assert.deepEqual(first.reports.map(report => report.status).sort(), ["failed", "unreadable", "unreadable"]);
@@ -349,6 +351,33 @@ test("past elections never have alerts, and share a limit", async t => {
     const reportE = `${olderFolder}e.pdf`;
     const next = await compare([...polls, createOlderPoll("2006-01-14", reportE)], { ...reports, [a]: [createOlderReport(12)], [reportE]: [createOlderReport(14)] });
     assert.deepEqual([next.downloads, next.polls.length], [[reportE, a], 3]);
-    // Stops when it takes too long
-    assert.deepEqual((await setup(t, olderSource)(polls, reports, { left: 5, until: Date.now() - 1 })).downloads, []);
+    // Stops when there's no time left
+    assert.deepEqual((await setup(t, olderSource)(polls, reports, { left: 5, time: 0 })).downloads, []);
+});
+
+test("only the downloads count for the time limit of past elections", async t => {
+    t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-22") });
+    const limit = { left: 10, time: 1000 };
+    const link = olderFolder + "a.pdf";
+    assert.deepEqual((await setup(t, olderSource)([], {}, limit)).downloads, []);
+    t.mock.timers.tick(5000); // Something else in the update was slow
+    const reports = { get [link]() {
+        t.mock.timers.tick(200);
+        return [createOlderReport(10)];
+    } };
+    assert.deepEqual((await setup(t, olderSource)([createOlderPoll("2006-01-10", link)], reports, limit)).downloads, [link]);
+    assert.ok(limit.time > 0 && limit.time < 1000, String(limit.time));
+});
+
+test("stops when the internet archive refuses a connection", async t => {
+    const [a, b] = ["a", "b"].map(name => `${olderFolder}${name}.pdf`);
+    const polls = [createOlderPoll("2006-01-12", a), createOlderPoll("2006-01-10", b)];
+    const compare = setup(t, olderSource);
+    const reports = { [a]: false, [b]: [createOlderReport(10)] };
+    assert.deepEqual((await compare(polls, reports)).downloads, [a]);
+    assert.deepEqual((await compare(polls, reports)).downloads, [b]); // The next update continues with the others
+    // Other websites that are gone don't stop it
+    const dead = "http://www.sesresearch.com/a.pdf";
+    const other = await setup(t, olderSource)([createOlderPoll("2006-01-12", dead), polls[1]], { ...reports, [dead]: false });
+    assert.deepEqual(other.downloads, [dead, b]);
 });

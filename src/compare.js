@@ -21,7 +21,7 @@ import { createSavedPolls, getSavedPath, loadSavedPolls } from "./savedPolls.js"
 import { getJsonFile, toIsoDate } from "./utils.mjs";
 
 const maxDownloads = 5; // Per update. The first ones catch up with the older reports
-export const maxOlderDownloads = 10; // Per update, for every past election together
+const maxOlderDownloads = 10; // Per update, for every past election together
 const maxOlderTime = 2 * 60000; // Most of those are on the Internet Archive, which can be slow
 
 export const handlers = Object.fromEntries([nanos, abacusData, angusReid, ekos, innovativeResearch, ipsos, leger, liaisonStrategies,
@@ -88,6 +88,18 @@ function createPoll(handler, report, url, election, questions, config, onWikiped
         ...(questions.length > 0 ? { questions } : {}),
         sources: [{ type: "pollster", url, retrieved: toIsoDate(Date.now()) }]
     };
+}
+
+/**
+ * Creates the limit for past elections. Every one of them needs to use the same limit
+ */
+export function createOlderLimit() {
+    return { left: maxOlderDownloads, time: maxOlderTime };
+}
+
+// The Internet Archive refuses every connection for a while after too many downloads
+function isRefused(url, error) {
+    return url.startsWith("https://web.archive.org/") && (!error.response || [429, 503].includes(error.response.status));
 }
 
 // Links can have characters in them that aren't allowed - E.x. É
@@ -179,12 +191,12 @@ function getAlerts(source, name, reports, config) {
  * Only downloads new reports, and the ones where Wikipedia has changed. This never throws, since the update doesn't
  * depend on it.
  *
- * @param limit how many reports can still be downloaded for past elections, and when to stop
+ * @param limit how many reports can still be downloaded for past elections, and how much time is left for it
  * @return the files to save, and the polls from the reports that can be used. The numbers of the other ones aren't in the
  * files either. Problems stay in there until they're fixed, so an alert that couldn't be sent isn't
  * lost
  */
-export async function compareWithReports(source, config, polls, { apiDir }, alerts, limit = { left: maxOlderDownloads }) {
+export async function compareWithReports(source, config, polls, { apiDir }, alerts, limit = createOlderLimit()) {
     const handler = handlers[source.pollster];
     const election = config.elections.find(election => election.id === source.election);
     const id = `${source.election}/${source.pollster}`;
@@ -239,13 +251,11 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     (!canUse(url, report.end) || hasPoll(report.end))));
         });
         const hasFailed = url => compared.get(url)?.[0].status === "failed";
-        const budget = isPast ? limit : { left: maxDownloads };
-        if (isPast) {
-            limit.until ??= Date.now() + maxOlderTime;
-        }
+        const budget = isPast ? limit : { left: maxDownloads, time: Infinity };
+        const started = Date.now();
         // The ones that failed go last, otherwise they could use up every update
         for (const url of urls.filter(url => !isDone(url)).sort((a, b) => hasFailed(a) - hasFailed(b))) {
-            if (budget.left <= 0 || Date.now() > budget.until) {
+            if (budget.left <= 0 || Date.now() - started >= budget.time) {
                 break;
             }
             budget.left--;
@@ -265,6 +275,9 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     const old = compared.get(url) ?? [];
                     // Keep what we know about it, and the poll that we got from it
                     compared.set(url, [{ ...old[0] ?? base, status: "failed", tried: today }, ...old.slice(1)]);
+                    if (isRefused(url, error)) {
+                        limit.left = 0; // The other ones would also fail, and then wait for another day
+                    }
                 } else {
                     fail(error); // Not saved, so the next update tries again
                 }
@@ -304,6 +317,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                 compared.set(url, [{ ...base, status: "unreadable" }]);
             }
         }
+        budget.time -= Date.now() - started; // Without what the update does between two elections
     } catch (error) {
         fail(error);
     }
