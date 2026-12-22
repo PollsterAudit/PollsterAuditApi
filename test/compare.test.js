@@ -6,6 +6,7 @@ import path from "node:path";
 import axios from "axios";
 import { compareWithReports, getComparedPath } from "../src/compare.js";
 import { loadConfig } from "../src/config.js";
+import { mergePolls } from "../src/polls/merge.js";
 import { getSchemaErrors } from "../src/schemas.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
@@ -25,7 +26,7 @@ function createPoll(result = {}, end = "2026-12-11", citation = null) {
 }
 
 // Creates a function that compares the reports, using what it saved the last time
-function setup(t) {
+function setup(t, source = config.sources.pollsters[0]) {
     const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-compare-")) + "/";
     t.after(() => fs.rmSync(apiDir, { recursive: true }));
     ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
@@ -45,12 +46,14 @@ function setup(t) {
             return { data: createPdf(reports[requested]) };
         });
         const alerts = [];
-        const data = await compareWithReports(source, config, polls, { apiDir }, alerts);
-        assert.deepEqual(getSchemaErrors("data/compared", data), []);
-        const file = `${apiDir}${getComparedPath(source)}.json`;
-        fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, JSON.stringify(data));
-        return { downloads, alerts, reports: data.reports };
+        const { files, polls: reportPolls } = await compareWithReports(source, config, polls, { apiDir }, alerts);
+        for (const [name, data] of files) {
+            const schema = name === getComparedPath(source) ? "data/compared" : "data/saved-polls";
+            assert.deepEqual(getSchemaErrors(schema, data), []);
+            fs.mkdirSync(path.dirname(`${apiDir}${name}`), { recursive: true });
+            fs.writeFileSync(`${apiDir}${name}.json`, JSON.stringify(data));
+        }
+        return { downloads, alerts, files, polls: reportPolls, reports: files[0][1].reports };
     };
 }
 
@@ -80,7 +83,8 @@ test("the numbers have to be exactly the same", async t => {
     const second = await compare([poll], reports);
     assert.deepEqual([second.downloads, second.alerts], [[], alerts]);
     // Nothing that's saved can have the numbers of the pollster
-    assert.ok(!/40\.1|1043|1,043/.test(JSON.stringify(second.reports)));
+    assert.ok(!/40\.1|1043|1,043/.test(JSON.stringify(second.files)));
+    assert.deepEqual([second.files.length, second.polls], [1, []]);
     assert.deepEqual((await compare([createPoll()], reports)).alerts, []);
 });
 
@@ -142,5 +146,33 @@ test("a saved file that can't be read is ignored", async t => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, "{");
     t.mock.method(axios, "get", async () => { throw new Error("Request failed"); });
-    assert.deepEqual((await compareWithReports(source, config, [], { apiDir }, [])).reports, []);
+    assert.deepEqual((await compareWithReports(source, config, [], { apiDir }, [])).files[0][1].reports, []);
+});
+
+test("the numbers are only used if compareOnly is turned off", async t => {
+    const compare = setup(t, { ...source, compareOnly: false });
+    const reports = {
+        [url]: createReport({ chart: [40.1, 30.2, 15.3, 7.4, 2, 4.5] }),
+        [folder + "again.pdf"]: createReport(), // The same day
+        [folder + "old.pdf"]: createReport({ date: "December 4, 2026" })
+    };
+    const wikipedia = {
+        ...createPoll({ sample: 1000, parties: { ...parties, "ca-lpc": 41, "ca-gpc": 2, "ca-ppc": 4.5 } }),
+        id: "ca-federal-46/nanos/2026-12-11/1", election: "ca-federal-46", period: "pre-campaign_period",
+        methods: null, rolling: { new: 1, of: 4 }
+    };
+    const { polls, alerts } = await compare([wikipedia], reports);
+    assert.deepEqual(polls.map(poll => poll.id), ["ca-federal-46/nanos/2026-12-11/1", "ca-federal-46/nanos/2026-12-04/1"]);
+    // Mistakes on Wikipedia are still reported. The report from the same day has the same id, so it's only sent once
+    assert.deepEqual([...new Set(alerts.map(alert => alert.id))], ["ca-federal-46/nanos/2026-12-11"]);
+    const merged = mergePolls([wikipedia], polls).polls;
+    assert.deepEqual(merged.map(poll => poll.sources.map(source => source.type)), [["pollster", "wikipedia"], ["pollster"]]);
+    // The report has two different numbers for GPC and PPC, so those still come from Wikipedia
+    assert.deepEqual(merged[0].results[0], {
+        region: "ca", sample: 1043, marginOfError: 3, parties: { ...parties, "ca-gpc": 2, "ca-ppc": 4.5 }, others: null
+    });
+    // Uses the saved ones after that, including when their website is down
+    const second = await compare([wikipedia], reports);
+    assert.deepEqual([second.downloads, second.polls], [[], polls]);
+    assert.deepEqual((await compare([wikipedia], null)).polls, polls);
 });

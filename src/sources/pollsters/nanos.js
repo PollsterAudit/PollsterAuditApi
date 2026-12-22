@@ -87,6 +87,8 @@ export function parseReport(pages, url) {
 export const nanos = {
     id: "nanos",
     name: "Nanos",
+    methods: ["telephone"],
+    rolling: { new: 1, of: 4 },
     parserVersion: 1, // Increase this whenever parseReport changes, so that every report gets compared again
 
     /**

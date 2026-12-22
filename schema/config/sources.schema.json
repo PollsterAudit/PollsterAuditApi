@@ -103,8 +103,8 @@
                 "type": "boolean"
               },
               "compareOnly": {
-                "description": "Only compare the polls with the ones from Wikipedia, and send the differences to Discord. Using them for the api isn't supported yet",
-                "const": true
+                "description": "If the polls are only compared with the ones from Wikipedia, and the differences sent to Discord. Otherwise their numbers replace the ones from Wikipedia, which makes them public. Make sure that we're allowed to do that",
+                "type": "boolean"
               }
             }
           }
