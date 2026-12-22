@@ -158,3 +158,11 @@ test("offline sources keep their details, but a link is better", () => {
         { url: null, date: "1988-11-14", sourceExt: { "rft.jtitle": "Toronto Star", "rft.atitle": "Tied" } });
     assert.equal(getCitation('<a href="#cite_note-1">[1]</a><a href="#cite_note-2">[2]</a>').url, "https://example.com/a");
 });
+
+test("references that are only text are used if they have a year, otherwise they're notes", () => {
+    const getCitation = text => parse(createPage(columns, [row.with(2, '<a href="#cite_note-1">[1]</a>')],
+        `<li id="cite_note-1"><span class="reference-text">${text}</span></li>`))[0].sources[0].citation;
+    assert.deepEqual(getCitation("Le <i>Soleil</i>, 11 November 1988"),
+        { url: null, date: null, sourceExt: { text: "Le Soleil, 11 November 1988" } });
+    assert.equal(getCitation("Renua is not mentioned."), null);
+});

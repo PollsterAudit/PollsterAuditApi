@@ -81,9 +81,10 @@ export function combinePolls(polls, regionalPolls) {
 }
 
 /**
- * Gets the title and publisher of a citation. Wikipedia adds these to its references using the OpenURL format
+ * Gets the title and publisher of a citation. Wikipedia adds these to its references using the OpenURL format. Without it,
+ * the title is the whole text of the reference
  */
 export function getPublication(sourceExt) {
     const get = (...names) => names.map(name => sourceExt?.[name]?.trim()).find(value => value) ?? null;
-    return { title: get("rft.atitle", "rft.btitle"), publisher: get("rft.jtitle", "rft.pub") };
+    return { title: get("rft.atitle", "rft.btitle", "text"), publisher: get("rft.jtitle", "rft.pub") };
 }

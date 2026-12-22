@@ -264,7 +264,9 @@ export class WikipediaSource extends Source {
             .map(el => $(el).attr('href')).find(href => this.isExternalLink(href)) ?? null;
         const { date, sourceExt } = this.getReferenceDetails($ref);
         if (!url && !getPublication(sourceExt).title) {
-            return null;
+            // Some are only text, which always has the year. Notes don't - E.x. Le Soleil, 11 November 1988
+            const text = $ref.find('.reference-text').text().replace(/\s+/g, " ").trim();
+            return /\b(19|20)\d{2}\b/.test(text) ? { url: null, date: null, sourceExt: { text } } : null;
         }
         return { url, date, ...(sourceExt ? { sourceExt } : {}) };
     }
