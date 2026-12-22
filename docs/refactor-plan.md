@@ -160,14 +160,38 @@ a bug in our parser, and both are worth seeing.
 On December 22nd 2026, Nanos said that we can use their data as long as it's from the same link as on Wikipedia. So a report
 is only used while Wikipedia links to that exact file, for a poll that ended on the same day.
 
-- **This is checked on every update.** If the link on Wikipedia changes, the numbers of that report are removed again. The
-  history of the `api` branch still has them.
+- **This is checked on every update for the next election.** If the link on Wikipedia changes, the numbers of that report are
+  removed again. The history of the `api` branch still has them. The pages of older elections are locked, so those only change
+  after the "clean" workflow, or when the config or parser changes.
 - **Reports with another link are only compared**, and their numbers are never saved.
 - **Reports are found using the links on Wikipedia too**, since the posts on nanos.co only go back a year.
-- **The tables on SharePoint and the data portal aren't part of this**, so there are no regional results from Nanos.
+- **The tables on SharePoint and the data portal aren't part of this**, so the next election has no regional results from Nanos.
 
 81 of the 85 polls from Nanos use their report. Two have another link on Wikipedia, and two have a dead link. Compared with
 only using Wikipedia, this changed 12 polls in `/v1/`.
+
+### Older reports from Nanos
+
+Every election since 2004 uses their reports too. `nanosOlder.js` reads the formats that they had between 2002 and 2025. They
+were called SES Research until 2007. In a test with every report that could be downloaded, 452 of the 748 older polls use their
+report, and 163 of those have regional results. 59 links didn't work, but some of those could on another day. The other polls
+link to a newspaper, Twitter, or nothing, or their report isn't clear enough.
+
+Only 4 percentages changed, and 50 polls in `/v1/`. Most of what changed is a sample size or a margin of error that Wikipedia
+doesn't have, or that was only for the people who decided. `/v1/` doesn't have new columns, so some of these are only in `/v2/`.
+
+- **Regional results come from the same table.** Most reports from 2005 to 2013 and the ones from the 2025 campaign have them.
+  They're only used if every row has a number for each column.
+- **The last report of a campaign isn't used**, since it has several results for the same day. Neither is anything else where
+  the date, the parties, or the total isn't clear. Those keep the numbers from Wikipedia.
+- **A report can be for two polls.** The tables before 2014 also have the poll before it. That one is only used if
+  Wikipedia has it on that day, with the same link.
+- **Wikipedia's number stays if it's more precise**, since some reports only have whole numbers.
+- **At most 10 are downloaded per update**, for every older election together, and never for longer than 2 minutes. Most are on
+  the Internet Archive, which refuses connections if you're too fast. If it refuses one, the others wait for the next update.
+  There are 525 links, so it takes at least 53 updates to catch up. A download that fails is tried again the next day.
+- **There are no messages on Discord for these.** The differences end up in `_saved/compared/` on the `api` branch.
+- **The other questions are only read since March 2024**, when the current format started.
 
 ### Comparing reports
 
@@ -246,7 +270,7 @@ have a match so far:
 Reports have a lot more than who people would vote for. Each poll can have `questions`, with every answer and the results of
 every group: regions, ages, genders, incomes, education, how they voted, and anything else that's in the table.
 
-- **Only the ones from Nanos are saved and published**, in `/v2/ca/federal-46/questions.json`. That's the most important issue,
+- **Only the ones from Nanos are saved and published**, in the `questions.json` of the next election and 2025. That's the most important issue,
   the preferred prime minister, and the Party Power Index.
 - **The other 13 are only read to check that it works.** The log has how many questions were found, and nothing else is kept.
   If one of them gives permission, turn off its `compareOnly`. Reports still need the same link as on Wikipedia, like the ones
@@ -339,7 +363,7 @@ If a page with national polls fails before it was ever saved, the whole update s
 
 ## What's next
 
-**More regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full
+**More regional results.** The current weekly reports from Nanos only have a few charts by region. Their posts link to the full
 tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
 doesn't use these for its regional tables, so their permission doesn't include them.
 

@@ -2,7 +2,8 @@
 
 Notes for one large edit, checked on 2026-12-22. Nothing here has been changed on Wikipedia yet. Our own
 numbers for the next election and 2025 get fixed on the first update after an edit. The older pages are locked, so run the
-"clean" workflow (`run-clean.yml`) once after editing those.
+"clean" workflow (`run-clean.yml`) once after editing those. That also forgets every report, so the older polls from Nanos go
+back to the numbers from Wikipedia until they've all been downloaded again, which takes at least two days.
 
 Dates are the last day of polling, which is how the tables list them.
 
@@ -94,8 +95,21 @@ We only use the numbers from Nanos if Wikipedia has the same link, so fixing the
 | [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Ipsos, 2005-04-21 | Sample size, margin of error | 1,000 and 3.1 | 2,000 and 2.2 |
 | [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ipsos, 2004-01-15, British Columbia | Link | A report from Léger | I couldn't find it |
 | [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ipsos, 2002-06-20 | PC | 10 | 16. Wikipedia's numbers only add up to 94% |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Nanos, 49 of the 54 polls from 2024-03-15 to 2025-03-21 | Method | Telephone, and online for 2024-05-31 | Telephone and online. The reports say "hybrid telephone and online" |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Nanos, 2024-06-28 | Margin of error | 2.9 | 3.0 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Nanos, 2023-02-10 | Rolling | 1/2 | 1/4 |
+| [2019](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election) | Nanos, 2017-04-14 | Last day | 2017-04-14 | 2017-04-13 |
+| [2015](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2015_Canadian_federal_election) | Nanos, 2015-10-10 | Link | The report from October 9th 2015 | I couldn't find it |
+| [2015](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2015_Canadian_federal_election) | Nanos, 2015-07-31 | Rolling | 1/2 | 1/4 |
+| [2015](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2015_Canadian_federal_election) | Nanos, 2012-07-12 | BQ, GPC | 4.4, 4.2 | 4.2, 4.4 |
+| [2011](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2011_Canadian_federal_election) | Nanos, 2011-04-07 | NDP | 14.7 | 14.9 |
+| [2008](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2008_Canadian_federal_election) | Nanos, 2008-09-12 | GPC | 9 | 8. Wikipedia's numbers add up to 101% |
+| [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Nanos (SES), 2002-07-02 | Last day | 2002-07-02 | 2002-08-02 |
 | [2000](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election) | Environics, 1999-11-01 | NDP | 10 | 13. The BQ has 13, so they're probably swapped |
 | [2000](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election) | Environics, 1998-10-25 | Sample size | 2,000 | 2,002 |
+
+For Nanos between 2010 and 2013, and in January 2006, Wikipedia mixes two numbers. The sample size is everyone, but the margin of
+error is only for the people who decided. For example, 1,200 people have 2.8, and Wikipedia has 3.2. If we can read the report, the api has both numbers for everyone.
 
 The GPC numbers from Abacus are the ones in the text of its articles. The charts are images, so I didn't compare those.
 
@@ -149,6 +163,7 @@ without a number for others aren't in this list, since the smaller parties are j
 | Ipsos, 2002-07-18, Alberta | A release from 2002-05-31 |
 | Angus Reid, 2008-05-19 | The same article as Strategic Counsel on 2008-06-09 |
 | Behaviour & Attitudes, 2016-12-13, Ireland | The report from November 2016 |
+| Nanos, most of the weekly polls from 2016-10-07 to 2016-12-23 | The report from three months later. Its "3 Months Ago" column does have these numbers, so this could be on purpose |
 
 ### Two polls have the same numbers
 
