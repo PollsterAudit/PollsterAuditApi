@@ -1,5 +1,8 @@
 name: Run api with cleanup
 
+# The normal update already downloads a page again when its config or parser changes.
+# This ignores the saved polls, which is only needed to get newer changes from Wikipedia for the older elections
+
 on:
   workflow_dispatch:
 
@@ -11,7 +14,7 @@ concurrency:
   group: update-api
 
 env:
-  NEW_POLLSTER_DISCORD_WEBHOOK: ${{ secrets.NEW_POLLSTER_DISCORD_WEBHOOK }}
+  ALERTS_DISCORD_WEBHOOK: ${{ secrets.NEW_POLLSTER_DISCORD_WEBHOOK }}
 
 jobs:
   publish:
@@ -29,7 +32,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Validate config
-        run: node src/validateConfigs.js
+        run: node src/validateConfig.js
       - name: Run Index
         run: node src/index.js
       - name: Check if index.json exists

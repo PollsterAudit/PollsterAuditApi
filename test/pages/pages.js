@@ -1,13 +1,13 @@
-import { loadJson } from "../../src/utils.mjs";
+import { loadConfig } from "../../src/config.js";
 
 /**
  * Gets every Wikipedia page within the config, and the sections of it that we use
  */
 export function getPages() {
-    return loadJson("../config/sources.json").sources.wikipedia.map(source => ({
-        year: source.year,
+    const { elections, sources } = loadConfig("ca");
+    return sources.wikipedia.map(source => ({
+        year: elections.find(election => election.id === source.election).v1Year,
         url: source.url,
-        sectionNames: (source.chunks ?? [source]).flatMap(({ sectionTables }) =>
-            Array.isArray(sectionTables) ? sectionTables : Object.keys(sectionTables))
+        sectionNames: source.tables.map(table => table.section)
     }));
 }

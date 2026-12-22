@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanPollingFirmName, normalizePollingFirmName, parseCleanFloat, parseDate } from "../src/utils.mjs";
+import {
+    cleanPollingFirmName, normalizePollingFirmName, parseCleanFloat, parseDate, parseMethods, parseRolling
+} from "../src/utils.mjs";
 
 test("parseCleanFloat gets the number at the start of a cell", () => {
     const cells = {
@@ -49,4 +51,28 @@ test("polling firm names are cleaned", () => {
     assert.equal(cleanPollingFirmName("YouGov (MRP)"), "YouGov");
     assert.equal(cleanPollingFirmName("GPC P.A."), "GPC P.A.");
     assert.equal(normalizePollingFirmName("Léger"), "leger");
+});
+
+test("polling methods are found, however they're written", () => {
+    const cells = {
+        "Telephone (rolling)": ["telephone"],
+        "Phone (IVR)": ["ivr"],
+        "IVR/telephone – rolling (1/3)": ["telephone", "ivr"],
+        "text/online": ["online", "text"],
+        "Online": ["online"],
+        "—N/a": null,
+        "": null
+    };
+    for (const cell in cells) {
+        assert.deepEqual(parseMethods(cell), cells[cell], cell);
+    }
+    assert.equal(parseMethods(null), null);
+});
+
+test("rolling polls say how much of them is new", () => {
+    assert.deepEqual(parseRolling("telephone (rolling)", "1,000 (1/4)"), { new: 1, of: 4 });
+    assert.deepEqual(parseRolling("online", "1,305 (0.3/1)"), { new: 0.3, of: 1 });
+    assert.deepEqual(parseRolling("telephone (rolling)", "1,000"), { new: null, of: null });
+    assert.equal(parseRolling("telephone", "1,000[2]"), null);
+    assert.equal(parseRolling(null, undefined), null);
 });

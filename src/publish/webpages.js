@@ -11,15 +11,15 @@ function htmlPreprocessor(html, variables) {
     });
 }
 
-function createLandingPages(context) {
+function createLandingPages(index, { baseUrl, websiteDir, outputDir }) {
     const currentDate = new Date();
     const dateModified = currentDate.toISOString().split('T')[0];
     // Create Main landing page
-    const template = fs.readFileSync(context.websiteDir + "index.html", "utf8");
+    const template = fs.readFileSync(websiteDir + "index.html", "utf8");
     const parts = [];
     let yearEndpoints = "";
-    for (let year in context.index) {
-        const pageUrl = context.baseUrl + "v" + context.apiVersion + "/" + year + "/";
+    for (let year in index) {
+        const pageUrl = baseUrl + "v1/" + year + "/";
         parts.push({
             "@type":"Dataset",
             "name": `Electoral Opinion Polling in ${year}`,
@@ -59,13 +59,13 @@ function createLandingPages(context) {
         "yearEndpoint": yearEndpoints,
         "currentYear": currentDate.getFullYear()
     }
-    writeToFile(context.outputDir, "index.html", htmlPreprocessor(template, variables));
+    writeToFile(outputDir, "index.html", htmlPreprocessor(template, variables));
     // Create year landing pages
-    const yearTemplate = fs.readFileSync(context.websiteDir + "year-index.html", "utf8");
-    for (let year in context.index) {
+    const yearTemplate = fs.readFileSync(websiteDir + "year-index.html", "utf8");
+    for (let year in index) {
         const distributions = [];
         let endpoints = "";
-        const yearElement = context.index[year];
+        const yearElement = index[year];
         for (let period in yearElement) {
             if (period !== "range") {
                 const periodElement = yearElement[period];
@@ -79,7 +79,7 @@ function createLandingPages(context) {
                     "dateModified": dateModified,
                     "temporalCoverage": from + "/" + to
                 });
-                endpoints += `<li><strong><code>/v${context.apiVersion}/${year}/${period}.json</code>` +
+                endpoints += `<li><strong><code>/v1/${year}/${period}.json</code>` +
                     `</strong><br/><a href="${periodElement["url"]}" target="_blank">View JSON</a><br/>` +
                     `<small>Get opinion polling data between ${from} and ${to}</small></li>`;
             }
@@ -96,20 +96,21 @@ function createLandingPages(context) {
             "endpoints": endpoints,
             "temporalCoverage": from + "/" + to
         }
-        writeToFile(context.mainDirectory + year + "/", "index.html", htmlPreprocessor(yearTemplate, variables));
+        writeToFile(outputDir + "v1/" + year + "/", "index.html", htmlPreprocessor(yearTemplate, variables));
     }
 }
 
-export function setupWebpages(context) {
+export function publishWebpages(index, paths) {
+    const { websiteDir, outputDir } = paths;
     // Add CNAME
-    writeToFile(context.outputDir, "CNAME", "api.pollsteraudit.ca", true);
+    writeToFile(outputDir, "CNAME", "api.pollsteraudit.ca", true);
 
     // Add api landing page - index.html
-    createLandingPages(context);
+    createLandingPages(index, paths);
 
     // Add stylesheet used by api pages
-    fs.copyFileSync(context.websiteDir + "style.css", context.outputDir + "style.css");
+    fs.copyFileSync(websiteDir + "style.css", outputDir + "style.css");
 
     // Add empty robots.txt
-    writeToFile(context.outputDir, "robots.txt", "", true);
+    writeToFile(outputDir, "robots.txt", "", true);
 }

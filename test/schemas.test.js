@@ -100,6 +100,12 @@ test("saved polls", () => {
     assertInvalid("data/saved-polls", saved, saved => delete saved.polls[1].election);
 });
 
+test("sent alerts", () => {
+    assertValid("data/alerts", []);
+    assertValid("data/alerts", ["pollster:new pollster", "source:ca-federal-46/wikipedia"]);
+    assertInvalid("data/alerts", ["pollster:new pollster"], alerts => alerts.push("new pollster"));
+});
+
 const country = {
     id: "ca",
     name: "Canada",
@@ -198,7 +204,6 @@ test("v1", () => {
     assertValid("v1/pollsters", [v1Pollster]);
     assertInvalid("v1/pollsters", [v1Pollster], pollsters => pollsters[0].id = "nanos");
 
-    assertValid("v1/untagged-pollsters", ["new pollster"]);
 });
 
 test("v2", () => {

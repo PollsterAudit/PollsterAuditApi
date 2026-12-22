@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Saved Polls Schema",
-  "description": "The polls of a single source, from before merging. Saved under _data/, and used when the source is locked or fails",
+  "description": "The polls of a single source, from before merging. Saved under _saved/, and used when the source is locked or fails",
   "type": "object",
   "required": [
     "source",

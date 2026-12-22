@@ -1,10 +1,9 @@
 import fs from "node:fs";
+import path from "node:path";
+
+const userAgent = "PollsterAuditBot/1.0";
 
 //region File Handling
-function loadJson(path) {
-    return JSON.parse(fs.readFileSync(new URL(path, import.meta.url)));
-}
-
 function writeJsonToFile(directory, name, data, log = false) {
     writeToFile(directory, name + '.json', JSON.stringify(data), log);
 }
@@ -13,25 +12,12 @@ function writeToFile(directory, fileName, contents, log = false) {
     if (log) {
         console.log(`Writing ${fileName}`);
     }
-    fs.mkdirSync(directory, { recursive: true });
+    fs.mkdirSync(path.dirname(directory + fileName), { recursive: true });
     fs.writeFileSync(directory + fileName, contents);
 }
 
-function getJsonFile(path, def = null) {
-    return fs.existsSync(path) ? JSON.parse(fs.readFileSync(path)) : def;
-}
-//endregion
-
-//region Structure creations
-function createCitation(url, date, sourceExt = null) {
-    const citation = {
-        "url": url,
-        "date": date
-    };
-    if (sourceExt) {
-        citation["sourceExt"] = sourceExt;
-    }
-    return citation;
+function getJsonFile(file, def = null) {
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : def;
 }
 //endregion
 
@@ -61,6 +47,10 @@ function parseDate(item) {
     return isNaN(time) ? null : time;
 }
 
+function toIsoDate(time) {
+    return new Date(time).toISOString().substring(0, 10);
+}
+
 function cleanPollingFirmName(item) {
     if (item == null) {
         return null;
@@ -72,7 +62,32 @@ function cleanPollingFirmName(item) {
 function normalizePollingFirmName(name) {
     return name.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
+
+const methods = {
+    "telephone": /phone/i,
+    "ivr": /ivr/i,
+    "online": /online/i,
+    "text": /text/i
+};
+
+// Gets every method that's mentioned, or null if there are none - E.x. IVR/telephone – rolling (1/3) -> telephone, ivr
+function parseMethods(item) {
+    const text = (item ?? "").replace(/phone \(IVR\)/i, "IVR"); // That's only IVR, not both
+    const found = Object.keys(methods).filter(method => methods[method].test(text));
+    return found.length > 0 ? found : null;
+}
+
+// Gets how much of a rolling poll is new, or null if it's not a rolling poll
+// E.x. 1,000 (1/4) -> 1 of 4 | telephone (rolling) -> rolling, but doesn't say how much is new
+function parseRolling(...items) {
+    const text = items.filter(item => item != null).map(removeFootnotes).join(" ");
+    const match = text.match(/\((\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\)/);
+    if (match && parseFloat(match[1]) > 0) {
+        return { new: parseFloat(match[1]), of: parseFloat(match[2]) };
+    }
+    return match || /rolling/i.test(text) ? { new: null, of: null } : null;
+}
 //endregion
 
-export { loadJson, writeJsonToFile, writeToFile, getJsonFile, createCitation,
-    parseCleanFloat, parseDate, cleanPollingFirmName, normalizePollingFirmName };
+export { userAgent, writeJsonToFile, writeToFile, getJsonFile, parseCleanFloat, parseDate, toIsoDate,
+    cleanPollingFirmName, normalizePollingFirmName, parseMethods, parseRolling };

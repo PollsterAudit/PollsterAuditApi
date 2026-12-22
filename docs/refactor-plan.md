@@ -157,7 +157,7 @@ a bug in our parser, and both are worth seeing.
 
 ### Failures
 
-Save the parsed polls for each source under `_data/` in the `api` branch. When a source fails, use its last saved
+Save the parsed polls for each source under `_saved/` in the `api` branch. When a source fails, use its last saved
 polls and send an alert. The run only stops if there's nothing saved for that source, or if validation fails after
 merging.
 
