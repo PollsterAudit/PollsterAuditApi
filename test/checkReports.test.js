@@ -28,9 +28,9 @@ function createPoll({ link = url, pollster = "decima", end = "2015-05-06", regio
 // Creates a function that checks the polls, using what it saved the last time. Pages that are a number fail with that status
 function setup(t) {
     const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-check-")) + "/";
-    t.after(() => fs.rmSync(apiDir, { recursive: true }));
+    t.after(() => fs.rmSync(apiDir, { recursive: true, force: true }));
     ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
-    return async (polls, pages, left = 20) => {
+    return Object.assign(async (polls, pages, left = 20) => {
         const downloads = [];
         const getFile = async url => {
             downloads.push(url);
@@ -48,7 +48,7 @@ function setup(t) {
         }
         const reports = file?.[1].reports ?? [];
         return { downloads, reports, statuses: reports.map(({ status, differences }) => [status, ...differences].join(" ")) };
-    };
+    }, { apiDir });
 }
 
 test("links are only downloaded again when wikipedia changes", async t => {
@@ -67,6 +67,14 @@ test("another poll isn't a difference", async t => {
     const other = { "ca-lpc": 40, "ca-cpc": 25, "ca-ndp": 15, "ca-bq": 6, "ca-gpc": 7 };
     assert.deepEqual((await check([createPoll({ parties: other })], { [url]: page(article) })).statuses, ["unsure"]);
     assert.deepEqual((await check([createPoll({ end: "2015-05-08" })], { [url]: page(article) })).statuses, ["different date"]);
+});
+
+test("it's not a difference when the report also has the number from wikipedia", async t => {
+    const check = setup(t);
+    const getStatus = async greens => (await check([createPoll()], { [url]: page(article.replace("the Greens at 7%", greens)) })).statuses;
+    assert.deepEqual(await getStatus("the Greens at 9%, or 7% with everyone else"), ["unsure"]);
+    fs.rmSync(check.apiDir, { recursive: true });
+    assert.deepEqual(await getStatus("the Greens at 9%"), ["different ca-gpc"]);
 });
 
 test("dead links use the copy from the internet archive, except for nanos", async t => {

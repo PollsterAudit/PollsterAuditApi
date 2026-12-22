@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLinkedPdfs, mentionsDay, mentionsNumber, readAny } from "../src/sources/pollsters/general.js";
+import { getAnyText, getLinkedPdfs, mentionsDay, mentionsNumber, mentionsResult, mentionsTogether, readAny } from "../src/sources/pollsters/general.js";
 
 // Made up numbers, since the real reports are copyrighted
 const canada = ["ca-lpc", "ca-cpc", "ca-ndp", "ca-bq", "ca-gpc", "ca-ppc"];
@@ -53,7 +53,7 @@ test("reads irish articles, where the changes are between the results", () => {
 });
 
 test("finds days and numbers anywhere in a text", () => {
-    for (const text of ["May 3-6, 2019", "May 6th", "6 May 2019", "le 6 mai", "2019-05-06", "the 6th of May"]) {
+    for (const text of ["May 3-6, 2019", "May 6th", "6 May 2019", "le 6 mai", "2019-05-06", "the 6th of May", "May 2nd, 4th and 6th"]) {
         assert.ok(mentionsDay(text, "2019-05-06"), text);
     }
     for (const text of ["May 16", "May 3-16", "6 March", "May 60", "2019-05-16"]) {
@@ -61,6 +61,7 @@ test("finds days and numbers anywhere in a text", () => {
     }
     assert.ok(["n=1,500", "1500 people", "1 500 personnes"].every(text => mentionsNumber(text, 1500)));
     assert.ok(["11,500", "1500.5", "15000"].every(text => !mentionsNumber(text, 1500)));
+    assert.ok(mentionsNumber("2.0 %", 2) && !mentionsNumber("2.05 %", 2));
     assert.ok(mentionsNumber("± 3,1 %", 3.1) && !mentionsNumber("13.1", 3.1));
 });
 
@@ -70,4 +71,32 @@ test("finds the pdfs of a page on the same website", () => {
     assert.deepEqual(getLinkedPdfs(page, "https://www.example.com/polls/"),
         ["https://www.example.com/files/tables.pdf", "https://www.example.com/polls/chart.pdf"]);
     assert.deepEqual(getLinkedPdfs(Buffer.from("%PDF-1.4"), "https://www.example.com/a.pdf"), []);
+});
+
+test("finds numbers that need more understanding of the sentence", () => {
+    const text = "Labour and the Social Democrats are down one point, to 5% and 3% respectively. Sinn Féin is down 1 to 19%.";
+    const mentions = (id, number) => mentionsResult(text, id, value => value === number, ireland);
+    assert.ok(mentions("ie-lab", 5) && mentions("ie-sd", 3) && mentions("ie-sf", 19));
+    assert.ok(!mentions("ie-lab", 19) && !mentions("ie-sf", 18));
+});
+
+test("finds charts that have the names somewhere else", () => {
+    const isSame = (a, b) => a === b;
+    const values = [34, 40, 12, 3, 7, 2];
+    for (const text of ["Decided vote 40% 34% 12% 7% 3% 2% 1% Liberal", "40%34% 12%7% 3%2%", "40 34 12 7 3 2"]) {
+        assert.ok(mentionsTogether(text, values, isSame), text);
+    }
+    for (const text of ["40% 34% 12% 7% 3% Liberal 2%", "40% 34% 12% 7% 3% 1%", "40% 9% 34% 8% 12% 6% 7% 5% 3% 4% 2%", "140 34 12 7 3 2"]) {
+        assert.ok(!mentionsTogether(text, values, isSame), text);
+    }
+});
+
+test("reads numbers that newspapers write as words", async () => {
+    assert.equal(await getAnyText(Buffer.from("<p>Nine per cent, and two people. A margin of three percentage points</p>")),
+        "9 per cent, and two people. A margin of 3 percentage points");
+});
+
+test("leaves out rounded and weighted sample sizes", () => {
+    assert.equal(read("A poll of almost 1,000 voters.").sample, null);
+    assert.equal(read("It had a weighted sample size of 2,400. The poll surveyed 2,806 Canadians.").sample, 2806);
 });

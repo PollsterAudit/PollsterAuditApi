@@ -126,9 +126,10 @@ const samplePatterns = [
  */
 export function findSample(text) {
     for (const pattern of samplePatterns) {
-        for (const { groups: { n } } of text.matchAll(pattern)) {
+        for (const { 0: match, index, groups: { n } } of text.matchAll(pattern)) {
             const value = Number(n.replace(/\D/g, ""));
-            if (value >= 200 && !(/^(?:19|20)\d\d$/.test(n) && value < 2030)) {
+            const before = text.substring(index - 20, index) + match.substring(0, match.indexOf(n));
+            if (value >= 200 && !/\b(?:almost|nearly|over|more than|around|about|approximately|roughly|some|environ|plus de|près de) $|(?<!un)weighted /i.test(before) && !(/^(?:19|20)\d\d$/.test(n) && value < 2030)) {
                 return value;
             }
         }
@@ -166,7 +167,7 @@ function createPatterns(ids) {
     return new RegExp(`(?<other>\\b(?:${others}))|(?<undecided>\\b(?:${undecided})\\b)|(?<same>\\b(?:[Tt]he|[Tt]heir) party(?:['’]s support)?(?!['’a-z])|(?<=[.] )It(?= (?:is|has|remains|now|was)))|` + ids.map((id, i) =>
         `(?<!(?:%|[Pp]er ?cent) (?:of|des) )(?<p${i}>\\b(?:${getNames(id, ids)}))(?![a-zé])(?!['’]?s? (?:voter|supporter|[Ll]eader|government|partisan|MP|candidate|minister|seat|base))`)
         .join("|") +
-        "|(?<![\\d.,+−$€–-]|\\b(?:up|down|from|than|gained|lost|dropped|fell|rose|jumped|increased|decreased|(?<!followed )by|de|du) )" +
+        "|(?<!margin of error of (?:about |approximately |\\+ ?\\/ ?- ?|± ?|plus or minus )?|[\\d.,+−$€–-]|\\b(?:up|down|from|than|gained|lost|dropped|fell|rose|jumped|increased|decreased|(?<!followed )by|de|du) )" +
         "(?<number>\\d{1,2}(?:[.,]\\d{1,2})?)(?![\\d]|,\\d{3}|\\.\\d)(?<unit>-? ?%|[- ]?per[- ]?cent(?!age)| ?p\\.? ?100| pour cent)?", "g");
 }
 
@@ -189,6 +190,7 @@ const groups = new RegExp(`\\b(?:${regions}|province|[Mm]en|[Ww]omen|[Mm]ales?|[
     "(?:the|a) region|[Aa]mong (?:those|the)(?! surveyed| polled| asked| general| public| population| electorate)|certain to vote|graduates|university|income|urban|rural|boomers?|millennials?|Gen Z|soft|definitely)\\b");
 // Something else than who people would vote for
 const otherQuestion = /\b(?:approv|disapprov|favou?rab|unfavou?rab|(?:second|2nd|other) (?:choice|preference)|would (?:also )?consider|consider voting|best (?:Prime|prime)|preferred|satisf|trust|seats\b|core (?:vote|support)|before undecided|past|voted for|previous|last (?:election|month|week|poll|time|year)|general election result|20\d\d election|results? (?:from|of) 20|identif|Party ID|leader)/i;
+const pastResult = /\b(?:which|who) won [\d.]+|\bin the (?:last )?election\b/i;
 const comparison = /\b(?:past|previous|last (?:election|month|week|poll|time|year))\b/gi; // Those can be in the same sentence as the result
 const mainQuestion = /\b(?:nationally|national(?:e|ement)?|vot(?:e|ing) inten|intentions? de vote|decided|leaning|leaners|committed|horse ?race|popular vote|(?:election|vote) (?:were|was|is|took|to be) (?:to be )?(?:held|happen|place|today|tomorrow)|excluded|excluding|across the country|state of the parties|vote for|party support|[ée]lections? avaient? lieu|r[ée]partition)/i;
 const trend = new RegExp(`(?:(?:${month}|${year}|Wave \\d)[^A-Za-z]{0,12}){4}|Movement|change from`);
@@ -212,7 +214,7 @@ function getSentences(text) {
         const sentences = text.split(/(?<=(?<!\b(?:vs|Mr|Ms|Mrs|Dr|St|No|B\.C|U\.S))[.?!;•¤][”"’)]?) ?(?=[^a-z\d.])/).map(sentence => {
             const start = text.indexOf(sentence, position);
             position = start + sentence.length;
-            const isOther = sentence.length < 600 && (groups.test(sentence) || otherQuestion.test(sentence.replace(comparison, ""))) && !mainQuestion.test(sentence);
+            const isOther = sentence.length < 600 && (groups.test(sentence) || pastResult.test(sentence) || otherQuestion.test(sentence.replace(comparison, ""))) && !mainQuestion.test(sentence);
             return { sentence, start, end: position, isOther };
         });
         lastSentences = { text, sentences };
@@ -525,7 +527,7 @@ const longMonths = ["Jan(?:\\.|uary|vier)?", "Feb(?:\\.|ruary)?|F[ée]v(?:\\.|ri
 export function mentionsDay(text, date) {
     const [year, month, day] = date.split("-").map(Number);
     const name = `(?:${longMonths[month - 1]})`;
-    return new RegExp(`\\b${name} (?:\\d{1,2}(?:st|nd|rd|th)?,? ?(?:to|and|&|-|–|—) ?)?(?:the )?0?${day}(?!\\d)|(?<!\\d)0?${day}(?:st|nd|rd|th|er)?(?: of)? ${name}\\b|` +
+    return new RegExp(`\\b${name} (?:\\d{1,2}(?:st|nd|rd|th)?(?:,? ?(?:to|and|&|-|–|—) ?|, )){0,3}(?:the )?0?${day}(?!\\d)|(?<!\\d)0?${day}(?:st|nd|rd|th|er)?(?: of)? ${name}\\b|` +
         `${year}[-/.]0?${month}[-/.] ?0?${day}(?!\\d)|(?<!\\d)0?${month}/0?${day}/(?:${year}|${String(year).slice(2)})`, "i").test(text);
 }
 
@@ -535,7 +537,48 @@ export function mentionsDay(text, date) {
 export function mentionsNumber(text, number) {
     const [whole, decimals] = String(number).split(".");
     const pattern = whole.replace(/\B(?=(?:\d{3})+$)/g, "[, \u00a0]?") + (decimals ? `[.,]${decimals}` : "");
-    return new RegExp(`(?<!\\d|\\d[.,])${pattern}(?!\\d|[.,]\\d)`).test(text);
+    return new RegExp(`(?<!\\d|\\d[.,])${pattern}(?:[.,]0+)?(?!\\d|[.,]\\d)`).test(text);
+}
+
+/**
+ * Checks if a percentage is close to the name of a party. This includes the ones that aren't the result of the poll, or
+ * that need more understanding of the sentence - E.x. Labour and the Greens are down one point, to 5% and 3% respectively
+ */
+export function mentionsResult(text, id, isResult, parties) {
+    const tokens = getTokens(text, parties);
+    return tokens.some((token, i) => {
+        if (token.id !== id) {
+            return false;
+        }
+        const before = tokens[i - 1];
+        const after = tokens.slice(i + 1).values().take(8).filter(({ value }) => value !== undefined).take(3);
+        return after.some(({ value, index }) => index - token.end < 90 && isResult(value)) ||
+            (before?.value !== undefined && token.index - before.end < 30 && isResult(before.value));
+    });
+}
+
+/**
+ * Checks if a few numbers are next to each other. The names of the parties are often somewhere else in a chart, so this
+ * doesn't know which number is from which party - E.x. 40% 34% 12% 7% 3% 2% 1% Decided Vote
+ */
+export function mentionsTogether(text, values, isSame) {
+    const number = "\\d{1,2}(?:\\.\\d+)?(?![\\d.,]\\d) ?%?";
+    const runs = text.matchAll(new RegExp(`(?<![\\d.,]|\\p{L})${number}(?:(?:(?<=%) ?|(?<= )| )${number}){${values.length - 1},}`, "gu"));
+    const sorted = values.toSorted((a, b) => a - b);
+    return runs.some(([run]) => {
+        const numbers = run.match(/\d+(?:\.\d+)?/g).map(Number);
+        // There can also be others and undecided
+        return [0, 1, 2].some(extra => numbers.some((_, i) => {
+            const part = numbers.slice(i, i + values.length + extra).sort((a, b) => a - b);
+            let next = 0;
+            return part.length === values.length + extra && sorted.every(value => {
+                while (next < part.length && !isSame(value, part[next])) {
+                    next++;
+                }
+                return next++ < part.length;
+            });
+        }));
+    });
 }
 
 /**
@@ -545,6 +588,9 @@ export function mentionsNumber(text, number) {
 export function mentionsParties(text, parties) {
     return new Set(getTokens(text, parties).filter(isParty).map(({ id }) => id)).size > 1;
 }
+
+const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const writtenPercent = new RegExp(`(?<!\\band |-)\\b(${words.join("|")})(?= (?:per ?cent(?:age points)?|%))`, "gi");
 
 function isPdf(file) {
     return Buffer.from(file.subarray(0, 1024)).toString("latin1").includes("%PDF-");
@@ -589,7 +635,8 @@ export async function getAnyText(file) {
         $("*").append(" ").prepend(" "); // Otherwise there's nothing between the cells of a table
         text = $("title").first().text() + " " + $("body").text();
     }
-    return text.replace(/\s+/g, " ").trim();
+    // Newspapers write the small ones as words - E.x. nine per cent
+    return text.replace(/\s+/g, " ").replace(writtenPercent, word => words.indexOf(word.toLowerCase())).trim();
 }
 
 /**

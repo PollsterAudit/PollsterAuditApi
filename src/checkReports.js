@@ -1,15 +1,19 @@
 import { handlers, hashResult, normalizeUrl } from "./compare.js";
 import { getSchemaErrors } from "./schemas.js";
-import { getAnyText, getLinkedPdfs, mentionsDay, mentionsNumber, mentionsParties, readAny, readerVersion } from "./sources/pollsters/general.js";
+import { getAnyText, getLinkedPdfs, mentionsDay, mentionsNumber, mentionsParties, mentionsResult, mentionsTogether, readAny, readerVersion } from "./sources/pollsters/general.js";
 import { download } from "./sources/pollsters/reading.js";
 import { getJsonFile } from "./utils.mjs";
 
 export const maxChecks = 20; // Links per update, for every election together
 const maxAttempts = 3;
 const maxDays = 14; // Between the date on Wikipedia, and another one in the report
+const maxOwnDays = 3; // Wikipedia is often a day or two off
 const maxLinked = 2; // PDFs from the same page
 const minMentions = 4;
+const minCharted = 5; // Fewer numbers could be from another question
 const minText = 300; // Less than this is a scan, or a page that needs a browser
+// Other errors can also be from a website that doesn't allow bots
+const deadErrors = ["ENOTFOUND", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH"];
 // Those don't let us download anything, or only have scans of newspapers
 const blockedHosts = /(?:^|\.)(?:twitter\.com|x\.com|youtube\.com|youtu\.be|facebook\.com|linkedin\.com|instagram\.com|numerique\.banq\.qc\.ca)$/;
 
@@ -59,12 +63,15 @@ export function compareReadings(readings, text, end, result, regions = 1) {
     // Others have the parties all over the text. A few large numbers could be from anywhere, so every party has to be in there
     const isMentioned = known.length >= minMentions && mentionsDay(text, end) && readings.some(({ mentions }) => mentions && known.every(id =>
         [...mentions[id] ?? []].some(value => isSameResult(result.parties[id], value))));
+    const isCharted = known.length >= minCharted && mentionsDay(text, end) &&
+        mentionsTogether(text, known.map(id => result.parties[id]), isSameResult);
     let differences = [];
-    if (!isFound && !isShort && !isMentioned) {
+    if (!isFound && !isShort && !isMentioned && !isCharted) {
         const [best = {}] = getUsable(readings.map(({ parties }) => parties), 4);
         differences = getWrong(best);
-        // Otherwise it's another table, or another poll
-        if (differences.length === 0 || differences.length > 2 || Object.keys(best).length - differences.length < 3) {
+        // Otherwise it's another table, another poll, or a sentence that the parser doesn't understand
+        const isUnclear = differences.some(id => mentionsResult(text, id, value => isSameResult(result.parties[id], value), known));
+        if (isUnclear || differences.length === 0 || differences.length > 2 || Object.keys(best).length - differences.length < 3) {
             return { status: "unsure", differences: [] };
         }
     }
@@ -74,8 +81,9 @@ export function compareReadings(readings, text, end, result, regions = 1) {
     if (find("end") !== null && days <= maxDays && !mentionsDay(text, end)) {
         differences.unshift("date");
     }
-    // Reports only have those for everyone, except when they're about a single region
-    const isAlone = regions === 1;
+    // Reports only have those for everyone, except when they're about a single region. And only for the newest poll, in one
+    // that lists older ones
+    const isAlone = regions === 1 && !(days > maxOwnDays);
     if (isAlone && result.marginOfError !== null && find("marginOfError") !== null && !mentionsNumber(text, result.marginOfError) &&
         Math.abs(result.marginOfError - find("marginOfError")) > 0.05 + 1e-9) {
         differences.unshift("marginOfError");
@@ -97,7 +105,7 @@ async function getReport(url, isAbout, getFile) {
         file = await getFile(url);
     } catch (error) {
         const status = error.response?.status;
-        if ([404, 410].includes(status) || ["ENOTFOUND", "ECONNREFUSED"].includes(error.code)) {
+        if ([404, 410].includes(status) || deadErrors.includes(error.code)) {
             return { status: "missing" };
         }
         // Too many requests and server errors can work later
