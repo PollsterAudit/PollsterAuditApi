@@ -62,7 +62,31 @@ test("the reports from a campaign are read, except for the last one", () => {
     const report = parseOlderReport(campaign);
     assert.deepEqual([report.end, report.sample, report.marginOfError, getValues(report)], ["2025-04-05", 1270, 2.8, [42.1, 38, 8.5, 6.2, 2.9, 2]]);
     assert.throws(() => parseOlderReport(campaign.replace("April 3 to 5", "April 3 to 6")), /two different dates/);
-    assert.throws(() => parseOlderReport(campaign + " ELXN Call One Day Sample, n=863"), /more than one result/);
+    for (const text of ["ELXN Call One Day Sample, n=863", "Party Saturday 19th Only Sunday 20th Only"]) {
+        assert.throws(() => parseOlderReport(`${campaign} ${text}`), /more than one result/);
+    }
+});
+
+test("the results of each region are read", () => {
+    const getRegions = ({ regions }) => regions.map(({ region, sample, parties }) => [region, sample, parties["ca-lpc"], parties["ca-bq"]]);
+    const report = parseOlderReport(daily);
+    assert.deepEqual(getRegions(report), [["ca-atlantic", null, 50, undefined], ["ca-qc", null, 32, 48], ["ca-on", null, 48, undefined], ["ca-west", null, 34, undefined]]);
+    assert.deepEqual(getRegions(report.earlier[0]).map(([, , liberal]) => liberal), [55, 32, 48, 37]);
+    // The newest poll is in the first column
+    assert.deepEqual(getRegions(parseOlderReport(monthly)), [["ca-atlantic", 73, 43.7, undefined], ["ca-qc", 198, 26.7, 37.9]]);
+    // Left out if it doesn't add up. The Conservatives can't be at 3.5
+    assert.deepEqual(getRegions(parseOlderReport(monthly.replace("23.5 21.8", "3.5 21.8"))), [["ca-atlantic", 73, 43.7, undefined]]);
+    // Without one of the numbers, we don't know which region it's for
+    assert.deepEqual(getRegions(parseOlderReport(monthly.replace("26.7 31.0", "26.7"))), []);
+
+    const regional = campaign.replace("Atlantic (n=106)", "Atlantic (n=106) Quebec (n=250)").replace(/Liberal Party.*?Ballot/, "Liberal Party of Canada 42.1% 48.6% 40.0% " +
+        "Conservative Party of Canada 38.0% 40.4% 22.0% Bloc Québécois 6.2% 0.0% 28.0% New Democratic Party 8.5% 10.9% 5.0% Green Party of Canada 2.9% 0.0% 3.0% " +
+        "People’s Party of Canada 2.0% 0.0% 2.0% Other 0.3% 0.0% 0.0% Ballot");
+    const expected = [["ca-atlantic", 106, 48.6, 0], ["ca-qc", 250, 40, 28]];
+    assert.deepEqual(getRegions(parseOlderReport(regional)), expected);
+    // The last reports from 2025 have the sample sizes in rows
+    const rows = regional.replace(/Canada \(n=1,150\).*?\(n=250\)/, "Canada Atlantic Quebec Weighted n=80 n=260 Unweighted n=106 n=250");
+    assert.deepEqual(getRegions(parseOlderReport(rows)), expected);
 });
 
 test("the parties from before 2004 are read", () => {
@@ -85,10 +109,11 @@ test("fails if it isn't sure", () => {
 test("the reports are recognized on every website that they had", async () => {
     const links = ["http://www.sesresearch.com/election/SES%20CPAC%20June%201E.pdf", "http://nanosresearch.com/library/polls/2013-04-BallotE.pdf",
         "https://web.archive.org/web/20110516003102/http://www.nanosresearch.com/election2011/20110428-BallotE.pdf",
-        "http://www.nanos.co/wp-content/uploads/2018/07/a.pdf"];
+        "http://www.nanos.co/wp-content/uploads/2018/07/a.pdf",
+        "https://secureservercdn.net/198.71.233.47/823.910.myftpupload.com/wp-content/uploads/2019/10/a.pdf"];
     assert.deepEqual(links.filter(link => !nanos.isReport(link)), []);
     for (const link of ["https://example.com/?http://www.nanosresearch.com/a.pdf", "https://web.archive.org/web/2011/http://example.com/a.pdf",
-        "https://nanos.co/dataportal/", "https://www.nanosresearch.com.example.com/a.pdf"]) {
+        "https://nanos.co/dataportal/", "https://secureservercdn.net/1.2.3.4/example.com/wp-content/uploads/2019/10/a.pdf", "https://www.nanosresearch.com.example.com/a.pdf"]) {
         assert.equal(nanos.isReport(link), false);
     }
     const file = new Uint8Array(createPdf([daily.replace(/(.{100}\S*) /g, "$1\n")]));

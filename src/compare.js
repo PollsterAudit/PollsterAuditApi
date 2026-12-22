@@ -64,7 +64,7 @@ async function readQuestions(handler, file, url, report, config) {
  * @param onWikipedia the results of the same poll, if Wikipedia has it
  */
 function createPoll(handler, report, url, election, questions, config, onWikipedia = {}) {
-    const regions = getRegionResults(questions).filter(({ region }) =>
+    const regions = [...report.regions ?? [], ...getRegionResults(questions)].filter(({ region }) =>
         region !== election.region && config.country.regions.some(({ id }) => id === region));
     // Wikipedia fills these in, since we don't know which number is the right one
     const isClear = id => !report.chart || report.chart[id] === report.parties[id];

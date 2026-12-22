@@ -6,8 +6,11 @@ import { getLines, getPages } from "./tables.js";
 import { parseCleanFloat, parseDate, parseMethods, toIsoDate, userAgent } from "../../utils.mjs";
 
 const uploadDate = /\/(\d{4})\/(\d{2})\/[^/]+$/;
-// They had other names and websites before, and Wikipedia often links to the copy on the Internet Archive
-const reportUrl = /^(?:https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\/)?https?:\/\/(?:www\.)?(?:nanos\.co\/wp-content\/uploads|nanosresearch\.com|sesresearch\.com)\/[^?#]+\.pdf$/i;
+// They had other names and websites before, and Wikipedia often links to the copy on the Internet Archive. The last one had the
+// files of nanos.co during the 2019 campaign
+const websites = ["nanos.co/wp-content/uploads", "nanosresearch.com", "sesresearch.com",
+    "secureservercdn.net/198.71.233.47/823.910.myftpupload.com/wp-content/uploads"].map(website => website.replaceAll(".", "\\.")).join("|");
+const reportUrl = new RegExp(`^(?:https?://web\\.archive\\.org/web/\\d+[a-z_]*/)?https?://(?:www\\.)?(?:${websites})/[^?#]+\\.pdf$`, "i");
 
 // How the summary writes each party
 const parties = {
