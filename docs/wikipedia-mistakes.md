@@ -36,6 +36,7 @@ I compared each of these with the source that Wikipedia links to.
 | Ipsos, 2026-04-07 | GPC | 2 | 3 |
 | Leger, 2026-06-01 | GPC | 2 | 3 |
 | Leger, 2025-11-03 | Last day | 2025-11-03 | 2025-11-02 |
+| Probe Research, 2026-03-13, Manitoba | Last day | 2026-03-13 | 2026-03-17 |
 | Research Co., 2026-02-05 | Last day | 2026-02-05 | 2026-02-06 |
 | Liaison, 2026-07-18 | BQ, NDP, GPC, PPC, others | 5, 10, 1, 1, 0 | 6, 12, 2, 2, 1 |
 | Liaison, 2026-06-27 | BQ, NDP, PPC | 5, 11, 1 | 6, 13, 2 |
@@ -66,12 +67,45 @@ We only use the numbers from Nanos if Wikipedia has the same link, so fixing the
 
 | Page | Poll | Column | Wikipedia has | Should be |
 | --- | --- | --- | --- | --- |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2025-04-21 | BQ | 7 | 6 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Ipsos, 2025-04-19 | Sample size | 1,001 | 1,000 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | EKOS, 2025-03-05 | Margin of error | 2.29 | 2.2 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2025-02-25 | Margin of error | 1.8 | 2.5 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2025-02-11 | PPC | 3 | 2 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2024-08-18 | GPC | 4 | 5 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2023-11-28 | GPC | 4 | 5 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | EKOS, 2023-09-24 | Last day | 2023-09-24 | 2023-09-20 |
+| [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Abacus, 2023-09-13 | GPC | 3 | 4 |
 | [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Nanos, 2021-12-10 | PPC | 6.7 | 4.7. The source has 5.7 four weeks later, after going up by 1.0 |
 | [2025](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election) | Pallas, 2024-04-08, Quebec | Margin of error | 2, which is for all of Canada | About 3.7 for 700 people. The source only says that it's higher |
+| [2021](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2021_Canadian_federal_election) | Research Co., 2021-09-19 | Sample size | 1,800, which includes 800 people from an extra poll of British Columbia | 1,000 |
+| [2021](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2021_Canadian_federal_election) | Abacus, 2021-09-18 | GPC | 3 | 2 |
+| [2021](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2021_Canadian_federal_election) | Research Co., 2021-08-09, British Columbia | GPC | 9 | 8 |
+| [2019](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election) | Abacus, 2019-09-22 | GPC | 10 | 11 |
+| [2019](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election) | Mainstreet, 2019-01-18 | Last day | 2019-01-18 | 2019-01-17 |
+| [2019](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election) | CROP, 2018-06-19, Quebec | GPC | 8 | 9 |
+| [2019](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election) | Abacus, 2017-11-14 | Margin of error | 2.6 | 2.5 |
+| [2008](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2008_Canadian_federal_election) | Ipsos, 2008-10-02 | BQ | 11 | 10 |
 | [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Strategic Counsel, 2006-01-10 | Margin of error | 1500, which is the sample size | 2.5, and a sample size of 1,500 |
 | [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Léger, 2005-12-07 | Link | A report from November 10th 2005 | I couldn't find it |
 | [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Léger, 2004-05-31, Quebec | Margin of error | 1.8, which is for all of Canada | 3.1 |
 | [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ekos, 2003-02-20, Alberta | Canadian Alliance | 32 | 30 |
+| [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Ipsos, 2005-12-08 | NDP | 15 | 16 |
+| [2006](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2006_Canadian_federal_election) | Ipsos, 2005-04-21 | Sample size, margin of error | 1,000 and 3.1 | 2,000 and 2.2 |
+| [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ipsos, 2004-01-15, British Columbia | Link | A report from Léger | I couldn't find it |
+| [2004](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election) | Ipsos, 2002-06-20 | PC | 10 | 16. Wikipedia's numbers only add up to 94% |
+| [2000](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election) | Environics, 1999-11-01 | NDP | 10 | 13. The BQ has 13, so they're probably swapped |
+| [2000](https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election) | Environics, 1998-10-25 | Sample size | 2,000 | 2,002 |
+
+The GPC numbers from Abacus are the ones in the text of its articles. The charts are images, so I didn't compare those.
+
+These are from Ireland:
+
+| Election | Poll | Column | Wikipedia has | Should be |
+| --- | --- | --- | --- | --- |
+| Next | Ireland Thinks, 2026-10-02 | PBP–Solidarity | 3 | 2 |
+| 2024 | Ipsos MRBI, 2020-06-14 | Fianna Fáil | 13 | 14 |
+| 2020 | Behaviour & Attitudes, 2018-03-13 | Solidarity–PBP | 2 | 1 |
 
 ## Probably wrong
 
@@ -131,6 +165,13 @@ are 10 pairs from Gallup between 1950 and 1988, since whole percentages without 
 
 - **Nanos, 2026-10-30, GPC and PPC.** The text of the report has 1.9 and 2.7, and its chart has 2.7 and 1.9. Wikipedia uses the
   chart. We keep Wikipedia's numbers for these two.
+- **Abacus, 2025-12-09, margin of error.** The report says 1.53, but 1,500 people is 2.53. Wikipedia has 2.53, so this is
+  probably a typo by Abacus.
+- **Angus Reid, 2026-01-26 and 2026-07-27, margin of error.** Wikipedia has 2.6 and 2.3, which fits the sample size. Both
+  reports only say 2.
+- **EKOS, 2021-01-27, sample size.** Wikipedia has 8,575. The report says 13,730, which is also what its margin of error of
+  0.8 fits.
+- **Nanos, 2023-07-21, NDP.** Wikipedia has 19.6, and the newspaper that it links to has 19.2.
 - **Abacus, 2026-04-22, last day.** The report says it was from April 16th to 21st, but one of its own charts has April 22nd
   to 26th.
 - **Liaison, the 6 polls from 2025-05-09 to 2025-07-25, link.** They all link to the report of the next poll, from August 6th to
@@ -149,6 +190,24 @@ are 10 pairs from Gallup between 1950 and 1988, since whole percentages without 
 | 1997 | Angus Reid 1995-11-01, regional |
 | Ireland, 2020 | Survation 2020-02-02, Ireland Thinks 2019-12-24 |
 
+## Dead links
+
+277 links go to a page that doesn't exist anymore, and 18 to a website that doesn't. The ones with the most:
+
+| Website | Dead links |
+| --- | --- |
+| mainstreetresearch.ca | 50 |
+| leger360.com | 35. I didn't open 81 other ones, since it limits downloads |
+| canada.com | 34 |
+| campaignresearch.ca | 20 |
+| ipsos-na.com | 18 |
+| legermarketing.wpenginepowered.com | 17 |
+| businesspost.ie | 17 |
+| nanos.co | 13 |
+
+Nothing answers at poll.forumresearch.com (87 links), sesresearch.com (28), and ekoselection.com (27) either. Most of these
+could link to a copy from the Internet Archive. Our own checks already look for one, except for Nanos.
+
 ## Looks wrong, but isn't
 
 These match their source, so leave them alone.
@@ -162,7 +221,8 @@ These match their source, so leave them alone.
 
 ## How these were found
 
-Discord gets a message whenever a report doesn't match. For the next election, that covers the 14 pollsters that we can read
-the reports of. Everything else came from checking every saved poll for its total, its margin of error, links that are older
+Discord gets a message whenever a report doesn't match. For the next election, that covers the 14 pollsters that have their own
+parser. The links of every other poll are compared by a shared parser, and I read the report of each difference before adding it
+here. The next differences end up in `_saved/checked/` on the `api` branch, without a message. The rest came from checking every saved poll for its total, its margin of error, links that are older
 than the poll or shared by two polls, and repeated numbers. That doesn't find a wrong number that still looks normal, so there
 could be more in the older elections, and in reports that only have images.

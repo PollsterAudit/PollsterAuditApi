@@ -57,6 +57,7 @@ src/
     wikipediaRegions.js the tables that only have one region
     pollsters/nanos.js  one file per pollster
   compare.js            compares the reports of a pollster with Wikipedia
+  checkReports.js       compares every link on Wikipedia with a shared parser, a few per update
   savedPolls.js         the polls from the last update
   alerts.js             messages to Discord
   polls/
@@ -180,7 +181,7 @@ only using Wikipedia, this changed 12 polls in `/v1/`.
   so the first 17 updates catch up with the older ones. Until then, those polls have the numbers from Wikipedia.
 - **Problems are sent again if Discord was down**, since they stay in the file until they're fixed.
 
-These pollsters have a parser. Only Nanos gave us permission, so the others all have `compareOnly` turned on.
+These pollsters have their own parser, for the next election. Only Nanos gave us permission, so the others all have `compareOnly` turned on.
 
 | Pollster | What we can read |
 | --- | --- |
@@ -191,14 +192,45 @@ These pollsters have a parser. Only Nanos gave us permission, so the others all 
 | Red C | 2 of its 18 polls. The others link to newspapers |
 | Spark Advocacy | The results. It never has any tables |
 
-These don't have one:
-
-- **Ireland Thinks, and Ipsos B&A.** Wikipedia only links to newspapers for their polls.
-- **Kolosowski Strategies.** Its page doesn't have the results as text.
-- **About 50 pollsters that are only in older elections.** Those are finished, so there won't be any new reports.
-- **16 pollsters with only regional polls.** Reports are only compared with national results.
-
 Most of them share `reading.js`, which finds the results in the text and leaves out anything that it isn't sure about.
+
+### Every other poll
+
+`general.js` reads any report or newspaper article, in English or French, without knowing its format. `checkReports.js` uses it to
+compare every link on Wikipedia, for every pollster, election, and region.
+
+- **At most 20 links are checked per update**, over all elections together, starting with the newest. There are about 3,400, so
+  it takes about a week to catch up. After that, a link is only downloaded again if Wikipedia changes.
+- **The result is in `_saved/checked/`**, with a status for each poll. It never has any numbers from the reports, and Discord
+  doesn't get a message. It's for finding mistakes, and doesn't change `/v1/` or `/v2/`.
+- **Dead links use the copy from the Internet Archive**, except for Nanos, since we can only use the links that are on Wikipedia.
+- **It says `unsure` if it can't find the poll in the report.** It only says `different` if most parties match, and Wikipedia's
+  number isn't next to the name of the party anywhere in the text.
+- **It can still be wrong.** Check the report before changing Wikipedia. Reports that also list older polls can match the wrong one.
+- **It doesn't collect the other questions.** Those only come from the parsers above.
+
+When I tried this on 2,810 of the 4,328 links, one for each region that a poll has:
+
+| Result | Links |
+| --- | --- |
+| Same as Wikipedia | 1,575 |
+| Different. I read these, and added the real mistakes to [wikipedia-mistakes.md](wikipedia-mistakes.md) | 50 |
+| Unsure. 248 are national and 165 are regional. Often the numbers are in an image, or in a chart without names | 413 |
+| Only images, or the page is gone | 124 |
+| The website doesn't allow bots, or needs an account | 648 |
+
+I only downloaded some of the copies from the Internet Archive, since it's slow. The updates will get to the rest. To see how often it
+says `same` by accident, I also gave every report the numbers of another poll. That matched about 4% of the time, and close to half
+of those reports really do list the other poll.
+
+It read at least one report from 41 of the 79 pollsters, which have 3,918 of the 4,601 polls. The others don't have anything that it can read:
+
+| Why | Pollsters | Polls |
+| --- | --- | --- |
+| Wikipedia links to scans of newspapers at BAnQ, which has a bot check, or to nothing | Gallup, CROP, SOM, Sorécom, Comquest, IQOP, Sondagem, Université de Montréal, Lepage | 625 |
+| Wikipedia has no link for any of their polls | Carleton, CTV, Complan, CRIC, Thompson Lightstone, crt telephone interviewing systems, Canadian Facts, CBC, GPC, JL Partners, Market Opinion Research, Multi-Réso, Oliver Quayle, Peter Regenstreif, Survation | 32 |
+| The page is gone, only has images, or needs an account | Segma, Kolosowski, Corbett, Lethbridge College, Pluriel, Praxicus, Delphi, Empirical Intelligence, Janet Brown, Navigator, Panelbase, Synopsis, Yorkville | 25 |
+| The article doesn't have the last day of the poll | Amárach | 1 |
 
 ### The other questions
 
@@ -302,7 +334,7 @@ If a page with national polls fails before it was ever saved, the whole update s
 tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
 doesn't use these for its regional tables, so their permission doesn't include them.
 
-**Asking the other pollsters.** 13 parsers are ready, and most of those reports have full tables by region. Their
+**Asking the other pollsters.** 13 of them have their own parser, and most of those reports have full tables by region. Their
 numbers can only be published with their permission.
 
 **Fixing Wikipedia.** Every mistake that we know of is in [wikipedia-mistakes.md](wikipedia-mistakes.md), for one large edit.
