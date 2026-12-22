@@ -216,7 +216,7 @@ function parseCampaign(text) {
     const ending = text.match(new RegExp(`(?:Field|tracking|average),? ending (?:\\w+day )?(${month}) (\\d+)(?:st|nd|rd|th)?, (\\d{4})`, "i"));
     const end = ending && getDate(...ending.slice(1));
     // 2019, 2021, and 2025
-    const [table] = text.match(/Liberal %(?:(?!Undecided|Liberal).)*Other % ?[\d.]+(?![\d.]| Undecided)/) ??
+    const [table] = text.match(/Liberal %(?:(?!Undecided|Liberal).)*Other %(?: ?[\d.]+)+(?! ?[\d.]| Undecided)/) ??
         text.match(/Latest Nightly Tracking .*?Other/) ?? text.match(/Ballot – by region .*?Other/) ?? [];
     if (!end || !table) {
         throw new Error("Couldn't find the " + (end ? "results" : "date"));
@@ -234,13 +234,14 @@ function parseCampaign(text) {
         }
     });
     const parties = getResults(table, names, row);
-    // In 2021 most of them don't have the regions
+    // In 2019 and 2021 most of them don't have the regions
     const tables = [...text.matchAll(/Canada ((?:\(n=|Atlantic Quebec).*?)((?:Liberal|Conservative) .*?Other)/g)].map(([, header, rows]) => {
         const [, unweighted] = header.split("Unweighted"); // Those don't have one for the whole country
         return getRegions(header, rows, unweighted ? [null, ...getSamples(unweighted)] : getSamples(header), parties);
     })
-        .concat([...text.matchAll(/(Atlantic Quebec Ontario Prairies British Columbia) Male Female(?: \d+ (?:to \d+|plus)){3} Unwgt N ((?:\d+ )+)Wgt N [\d ]+(The .*?Other)/g)]
-            .map(([, header, samples, rows]) => getRegions(header, rows, samples.trim().split(" "), parties, { others: 5 })));
+        .concat([...text.matchAll(/(Atlantic Quebec Ontario Prairies British Columbia) Male Female((?: \d+ (?:to \d+|plus))+) Unwgt N ((?:\d+ )+)Wgt N [\d ]+((?:The )?Liberal .*?Other)/g)]
+            .map(([, header, ages, samples, rows]) =>
+                getRegions(header, rows, samples.trim().split(" "), parties, { others: 2 + ages.match(/to|plus/g).length })));
     return {
         end: toIsoDate(end), rolling, parties, chart: details ?? null, regions: tables.find(regions => regions.length > 0) ?? [],
         ...(people ? { sample: parseCleanFloat(people[5]), marginOfError: Number(people[6]) } : getSample(text))
@@ -270,7 +271,7 @@ function parseRelease(text) {
 export function parseOlderReport(text) {
     text = text.replaceAll("‐", "-");
     // The last report of a campaign. They all end on the same day, and Wikipedia usually has the one from a single night
-    if (/one day (?:sample|survey|april)|\(1 day\)|day \d+(?:st|nd|rd|th) only/i.test(text)) {
+    if (/one day (?:sample|survey|april)|\(1 day\)|day \d+(?:st|nd|rd|th) only \w+day \d+/i.test(text)) {
         throw new Error("There's more than one result for this day");
     }
     const parse = /Data Summary/.test(text) ? parseSummary : /Ballot – by region|Latest Nightly Tracking|Unwgt N/.test(text) ? parseCampaign :

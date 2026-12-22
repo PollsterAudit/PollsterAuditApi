@@ -84,6 +84,13 @@ test("the results of each region are read", () => {
         "People’s Party of Canada 2.0% 0.0% 2.0% Other 0.3% 0.0% 0.0% Ballot");
     const expected = [["ca-atlantic", 106, 48.6, 0], ["ca-qc", 250, 40, 28]];
     assert.deepEqual(getRegions(parseOlderReport(regional)), expected);
+    // One report from 2019 has these with the ages, and another table with everyone who's undecided
+    const getTable = undecided => "Atlantic Quebec Ontario Prairies British Columbia Male Female 18 to 29 60 plus Unwgt N 1085 106 262 328 226 163 559 526 184 353 " +
+        "Wgt N 1069 69 245 413 202 141 523 546 208 311 " + ["Liberal 31.5 40.8 31.0", "Conservative 32.3 23.4 15.4", "NDP 19.7 28.2 18.9", "Bloc 6.2 0.0 27.0",
+        "Green 9.0 5.4 7.4", "People's 1.1 2.2 0.0", "Other 0.2 0.0 0.3"].map(line => line.replace(" ", " % ") + " 31.0 12.0 27.0 31.0 32.0 30.0 33.0").join(" ") + undecided;
+    const older = parseOlderReport(`Nightly Tracking, three day rolling average ending October 12th, 2019 ${getTable(" Undecided % 11.1 1.0")} Tracking ${getTable("")} Tracking`);
+    assert.deepEqual([older.end, getValues(older)], ["2019-10-12", [31.5, 32.3, 19.7, 6.2, 9, 1.1]]);
+    assert.deepEqual(getRegions(older), [["ca-atlantic", 106, 40.8, 0], ["ca-qc", 262, 31, 27]]); // The other ones are made up, and add up to too much
     // The last reports from 2025 have the sample sizes in rows
     const rows = regional.replace(/Canada \(n=1,150\).*?\(n=250\)/, "Canada Atlantic Quebec Weighted n=80 n=260 Unweighted n=106 n=250");
     assert.deepEqual(getRegions(parseOlderReport(rows)), expected);
