@@ -252,8 +252,6 @@ Only reports that a post on nanos.co links to are used. For most of 2025 the pos
 - The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
 - `28-29` for the PCs in October 1972 is published as `28`.
 - `2026` only has a pre-campaign period. The campaign has to be added to the config when the election is called.
-- Market Opinion Research has one poll from 1972 and isn't in `pollsters.json`, so Discord gets an alert for it once. It was
-  based in Detroit, but I couldn't find out if it still exists.
 - `country` is `null` for Complan, Comquest, crt telephone interviewing systems, Delphi Polling, GPC P.A., and Pluriel
   Research.
 - `npm audit` still reports 8 issues that all come from cheerio, which has no fixed version yet. We only parse pages
