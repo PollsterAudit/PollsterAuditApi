@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import axios from "axios";
+import { compareWithReports, getComparedPath } from "../src/compare.js";
+import { loadConfig } from "../src/config.js";
+import { getSchemaErrors } from "../src/schemas.js";
+import { createPdf, createReport } from "./reports/reports.js";
+
+const config = loadConfig("ca");
+const source = config.sources.pollsters[0];
+const folder = "https://nanos.co/wp-content/uploads/2026/12/";
+const url = folder + "a.pdf";
+const parties = { "ca-lpc": 40.1, "ca-cpc": 30.2, "ca-bq": 7.4, "ca-ndp": 15.3, "ca-gpc": 4.5, "ca-ppc": 2 };
+
+function createPoll(result = {}, end = "2026-12-11", citation = null) {
+    return {
+        pollster: "nanos",
+        dates: { start: null, end, precision: "day" },
+        results: [{ region: "ca", sample: 1043, marginOfError: 3, parties, others: null, ...result }],
+        sources: [{ type: "wikipedia", citation }]
+    };
+}
+
+// Creates a function that compares the reports, using what it saved the last time
+function setup(t) {
+    const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-compare-")) + "/";
+    t.after(() => fs.rmSync(apiDir, { recursive: true }));
+    ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
+    return async (polls, reports) => {
+        const downloads = [];
+        t.mock.method(axios, "get", async requested => {
+            if (requested === source.url) {
+                if (!reports) {
+                    throw new Error("Request failed");
+                }
+                return { data: Object.keys(reports).map(url => ({ content: { rendered: `<a href="${url}">` } })) };
+            }
+            downloads.push(requested);
+            if (!reports[requested]) {
+                throw new Error("Request failed");
+            }
+            return { data: createPdf(reports[requested]) };
+        });
+        const alerts = [];
+        const data = await compareWithReports(source, config, polls, { apiDir }, alerts);
+        assert.deepEqual(getSchemaErrors("data/compared", data), []);
+        const file = `${apiDir}${getComparedPath(source)}.json`;
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, JSON.stringify(data));
+        return { downloads, alerts, reports: data.reports };
+    };
+}
+
+test("reports are only downloaded again when wikipedia changes", async t => {
+    const compare = setup(t);
+    const reports = { [url]: createReport() };
+    const first = await compare([createPoll()], reports);
+    assert.deepEqual(first.downloads, [url]);
+    assert.deepEqual([first.reports[0].status, first.alerts], ["same", []]);
+    assert.deepEqual((await compare([createPoll()], reports)).downloads, []);
+    const changed = await compare([createPoll({ sample: 1000 })], reports);
+    assert.deepEqual(changed.downloads, [url]);
+    assert.deepEqual(changed.reports[0].differences, ["sample"]);
+});
+
+test("the numbers have to be exactly the same", async t => {
+    const compare = setup(t);
+    const reports = { [url]: createReport() };
+    const poll = createPoll({ sample: 1000, marginOfError: 3.1, parties: { ...parties, "ca-gpc": 2, "ca-ppc": 4.5 } });
+    const { alerts, reports: [report] } = await compare([poll], reports);
+    assert.deepEqual(report.differences, ["sample", "marginOfError", "ca-gpc", "ca-ppc"]);
+    assert.deepEqual(alerts, [{
+        type: "conflict", id: "ca-federal-46/nanos/2026-12-11",
+        text: `Nanos, 2026-12-11: Wikipedia has another sample size, margin of error, GPC, PPC. ${url}`
+    }]);
+    // Still there without downloading it again, in case discord was down
+    const second = await compare([poll], reports);
+    assert.deepEqual([second.downloads, second.alerts], [[], alerts]);
+    // Nothing that's saved can have the numbers of the pollster
+    assert.ok(!/40\.1|1043|1,043/.test(JSON.stringify(second.reports)));
+    assert.deepEqual((await compare([createPoll()], reports)).alerts, []);
+});
+
+test("wikipedia isn't blamed when the report has two different numbers", async t => {
+    const poll = createPoll({ parties: { ...parties, "ca-ndp": 15, "ca-gpc": 2, "ca-ppc": 4.5 } });
+    const { alerts, reports } = await setup(t)([poll], { [url]: createReport({ chart: [40.1, 30.2, 15.3, 7.4, 2, 4.5] }) });
+    assert.deepEqual([reports[0].differences, reports[0].unclear], [["ca-ndp"], ["ca-gpc", "ca-ppc"]]);
+    assert.match(alerts[0].text, /Wikipedia has another NDP, and the report has two different numbers for GPC, PPC\./);
+});
+
+test("reports wait until wikipedia has the poll", async t => {
+    const compare = setup(t);
+    const reports = { [url]: createReport() };
+    const first = await compare([createPoll({}, "2026-12-04")], reports);
+    assert.deepEqual([first.reports[0].status, first.alerts], ["pending", []]);
+    assert.deepEqual((await compare([], reports)).downloads, []);
+    const second = await compare([createPoll()], reports);
+    assert.deepEqual([second.reports[0].status, second.downloads], ["same", [url]]);
+});
+
+test("a wrong date is found using the citation", async t => {
+    const { reports } = await setup(t)([createPoll({}, "2026-12-10", { url })], { [url]: createReport() });
+    assert.deepEqual(reports[0].differences, ["date"]);
+});
+
+test("unreadable reports aren't downloaded again, but failed downloads are", async t => {
+    const compare = setup(t);
+    const reports = { [url]: ["Another layout"], [folder + "b.pdf"]: null };
+    const first = await compare([createPoll()], reports);
+    assert.deepEqual(first.downloads, Object.keys(reports));
+    assert.deepEqual(first.reports.map(report => report.status), ["unreadable"]);
+    assert.deepEqual(first.alerts.map(alert => alert.type), ["source", "source"]);
+    const second = await compare([createPoll()], reports);
+    assert.deepEqual(second.downloads, [folder + "b.pdf"]);
+    assert.equal(second.alerts.length, 2);
+});
+
+test("only a few reports are downloaded per update", async t => {
+    const compare = setup(t);
+    const reports = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map(i =>
+        [`${folder}${i}.pdf`, createReport({ date: `December ${20 - i}, 2026` })]));
+    assert.deepEqual((await compare([], reports)).downloads, Object.keys(reports).slice(0, 5));
+    assert.deepEqual((await compare([], reports)).downloads, Object.keys(reports).slice(5));
+    assert.deepEqual((await compare([], reports)).downloads, []);
+});
+
+test("never throws, and keeps the results when the website is down", async t => {
+    const compare = setup(t);
+    const { reports } = await compare([createPoll({ sample: 1 })], { [url]: createReport() });
+    const failed = await compare([createPoll({ sample: 1 })], null);
+    assert.deepEqual(failed.reports, reports);
+    assert.deepEqual(failed.alerts.map(alert => alert.type), ["source", "conflict"]);
+});

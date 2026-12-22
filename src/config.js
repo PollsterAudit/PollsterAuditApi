@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { hasHandler } from "./compare.js";
 import { throwErrors, validateSchema } from "./schemas.js";
 import { normalizePollingFirmName } from "./utils.mjs";
 
@@ -124,6 +125,9 @@ export function getConfigErrors({ country, elections, parties, pollsters, source
         checkExists(electionIds, source.election, "election", source.name);
         if (source.pollster) {
             checkExists(pollsterIds, source.pollster, "pollster", source.name);
+            if (!hasHandler(source.pollster)) {
+                errors.push(`There's no parser for the ${source.name}`);
+            }
         }
         const periods = elections.find(election => election.id === source.election)?.periods ?? [];
         const periodIds = new Set(periods.map(period => period.id));

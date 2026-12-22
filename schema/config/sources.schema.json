@@ -69,7 +69,8 @@
             "required": [
               "pollster",
               "url",
-              "election"
+              "election",
+              "compareOnly"
             ],
             "additionalProperties": false,
             "properties": {
@@ -102,8 +103,8 @@
                 "type": "boolean"
               },
               "compareOnly": {
-                "description": "If the polls should only be compared with the other sources, without publishing them. Use this for new parsers",
-                "type": "boolean"
+                "description": "Only compare the polls with the ones from Wikipedia, and send the differences to Discord. Using them for the api isn't supported yet",
+                "const": true
               }
             }
           }

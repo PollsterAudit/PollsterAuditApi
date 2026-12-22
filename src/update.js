@@ -1,4 +1,5 @@
 import { sendAlerts } from "./alerts.js";
+import { compareWithReports, getComparedPath } from "./compare.js";
 import { getCountryIds, loadConfig } from "./config.js";
 import { mergePolls } from "./polls/merge.js";
 import { validatePolls } from "./polls/validate.js";
@@ -58,6 +59,7 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
     const alerts = [];
     const countries = [];
     const saved = [];
+    const compared = [];
     for (const config of getCountryIds().map(id => loadConfig(id))) {
         const pollsByElection = new Map();
         for (const election of config.elections) {
@@ -71,6 +73,9 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
                 alerts.push(...getUnknownPollsters(polls));
                 pollsByElection.set(election.id, mergePolls(polls, []).polls);
             }
+            for (const source of (config.sources.pollsters ?? []).filter(source => source.election === election.id)) {
+                compared.push([getComparedPath(source), await compareWithReports(source, config, polls, paths, alerts)]);
+            }
         }
         countries.push({ config, pollsByElection });
     }
@@ -79,6 +84,7 @@ export async function update({ baseUrl, websiteDir, apiDir, outputDir }) {
         validateSchema("data/saved-polls", data, path);
         writeJsonToFile(outputDir, path, data);
     }
+    compared.forEach(([path, data]) => writeJsonToFile(outputDir, path, data));
     const canada = countries.find(({ config }) => config.country.id === "ca");
     const index = publishV1(canada.config, canada.pollsByElection, paths);
     publishWebpages(index, paths);

@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Compared Reports Schema",
+  "description": "The reports of a pollster that we compared with Wikipedia, saved in _saved/compared/. This is public and the reports are copyrighted, so never add any of their numbers",
+  "type": "object",
+  "required": [
+    "pollster",
+    "election",
+    "reports"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "pollster": {
+      "$ref": "../common.schema.json#/definitions/pollsterId"
+    },
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "reports": {
+      "description": "From newest to oldest",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "parserVersion",
+          "end",
+          "wikipediaHash",
+          "status",
+          "differences",
+          "unclear"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "description": "The report",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/url"
+              }
+            ]
+          },
+          "parserVersion": {
+            "description": "The parser that read this report. It's compared again once that changes",
+            "type": "integer",
+            "minimum": 1
+          },
+          "end": {
+            "description": "The last day of the poll, or null if we can't read the report",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
+          "wikipediaHash": {
+            "description": "SHA-256 of the numbers on Wikipedia, or null if it doesn't have this poll. The report is compared again once this changes",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "status": {
+            "description": "pending means that Wikipedia doesn't have this poll yet",
+            "type": "string",
+            "enum": [
+              "same",
+              "different",
+              "pending",
+              "unreadable"
+            ]
+          },
+          "differences": {
+            "description": "What's different on Wikipedia. Either date, sample, marginOfError, or the id of a party",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "unclear": {
+            "description": "Parties where the text and the chart of the report have different numbers, and Wikipedia doesn't match the text",
+            "type": "array",
+            "items": {
+              "$ref": "../common.schema.json#/definitions/partyId"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -821,6 +821,14 @@
           }
         ]
       }
+    ],
+    "pollsters": [
+      {
+        "pollster": "nanos",
+        "url": "https://nanos.co/wp-json/wp/v2/posts?categories=70&per_page=100&_fields=content",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      }
     ]
   }
 }

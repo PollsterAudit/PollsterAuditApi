@@ -6,6 +6,7 @@ import path from "node:path";
 import axios from "axios";
 import { update } from "../src/update.js";
 import { getPages } from "./pages/pages.js";
+import { createPdf, createReport } from "./reports/reports.js";
 
 const expectedDirectory = new URL("expected/", import.meta.url).pathname;
 const websiteDir = new URL("../website/", import.meta.url).pathname;
@@ -33,10 +34,13 @@ function setup(t) {
     for (const method of ["log", "warn", "error"]) {
         t.mock.method(console, method, () => {});
     }
-    const run = async (output, api = "missing", { failing = [], edit = html => html } = {}) => {
+    const run = async (output, api = "missing", { failing = [], edit = html => html, getReport = () => [] } = {}) => {
         const requests = [];
         const messages = [];
         t.mock.method(axios, "get", async url => {
+            if (url.startsWith("https://nanos.co/")) {
+                return { data: getReport(url) };
+            }
             const year = pages.get(url);
             requests.push(year);
             if (failing.includes(year)) {
@@ -102,6 +106,23 @@ test("a source that stops working uses the saved polls, and is only sent to disc
     // Sent again if it breaks after being fixed
     await run("fourth", "third");
     assert.equal((await run("fifth", "fourth", { failing: [2026] })).embeds.length, 1);
+});
+
+test("reports from pollsters are compared, but never change the api", async t => {
+    const run = setup(t);
+    const url = "https://nanos.co/wp-content/uploads/2026/12/a.pdf";
+    const getReport = requested => requested === url ? createPdf(createReport()) :
+        [{ content: { rendered: `<a href="${url}">` } }];
+    const first = await run("first");
+    const second = await run("second", "first", { getReport });
+    assert.equal(second.embeds.length, 1);
+    assert.match(second.embeds[0].description, /^• Nanos, 2026-12-11: Wikipedia has another /);
+    assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
+    assert.deepEqual((await run("third", "second", { getReport })).embeds, []);
+    // The website of a pollster being down can't stop the update
+    const fourth = await run("fourth", "third", { getReport: () => { throw new Error("Request failed"); } });
+    assert.deepEqual(fourth.embeds.map(embed => embed.description), ["• ca-federal-46/nanos: Request failed"]);
+    assertSameFiles(fourth.outputDir + "v1", first.outputDir + "v1");
 });
 
 test("a table with other columns uses the saved polls", async t => {
