@@ -15,7 +15,8 @@ import { redC } from "./sources/pollsters/redC.js";
 import { researchCo } from "./sources/pollsters/researchCo.js";
 import { sparkAdvocacy } from "./sources/pollsters/sparkAdvocacy.js";
 import { assignIds, getMainResult, getPeriod } from "./polls/polls.js";
-import { getPollErrors } from "./polls/validate.js";
+import { getPollErrors, getQuestionErrors } from "./polls/validate.js";
+import { getRegionResults } from "./sources/pollsters/questions.js";
 import { createSavedPolls, getSavedPath, loadSavedPolls } from "./savedPolls.js";
 import { getJsonFile, toIsoDate } from "./utils.mjs";
 
@@ -34,7 +35,32 @@ function toSource(handler) {
     };
 }
 
-function createPoll(handler, report, url, election) {
+/**
+ * Reads the other questions in a report, and the results of each group. Some have those in another file that the page links
+ * to. This never throws, since the main results don't depend on it
+ */
+async function readQuestions(handler, file, url, report, config) {
+    if (!handler.parseQuestions) {
+        return [];
+    }
+    try {
+        const files = [file];
+        for (const link of handler.getLinked?.(file, url, report) ?? []) {
+            files.push(await handler.downloadReport(link));
+        }
+        const { questions, problems } = await handler.parseQuestions(files, report);
+        const valid = questions.filter(question => getQuestionErrors(question, config).length === 0);
+        console.log(`Found ${valid.length} questions, and left out ${problems.length + questions.length - valid.length}`);
+        return valid;
+    } catch (error) {
+        console.warn(`Unable to read the questions of ${url}: ${error.message}`);
+        return [];
+    }
+}
+
+function createPoll(handler, report, url, election, questions, config) {
+    const regions = getRegionResults(questions).filter(({ region }) =>
+        region !== election.region && config.country.regions.some(({ id }) => id === region));
     // Wikipedia fills these in, since we don't know which number is the right one
     const isClear = id => !report.chart || report.chart[id] === report.parties[id];
     return {
@@ -50,9 +76,15 @@ function createPoll(handler, report, url, election) {
             marginOfError: report.marginOfError,
             parties: Object.fromEntries(Object.entries(report.parties).map(([id, value]) => [id, isClear(id) ? value : null])),
             others: null
-        }],
+        }, ...regions],
+        ...(questions.length > 0 ? { questions } : {}),
         sources: [{ type: "pollster", url, retrieved: toIsoDate(Date.now()) }]
     };
+}
+
+// Links can have characters in them that aren't allowed - E.x. É
+function normalizeUrl(url) {
+    return URL.parse(url)?.href ?? null;
 }
 
 export function getComparedPath(source) {
@@ -149,7 +181,8 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
     const saved = loadCompared(source, apiDir);
     const compared = new Map(saved.map(report => [report.url, report]));
     const candidates = polls.filter(poll => poll.pollster === source.pollster && getMainResult(poll, election));
-    const isLinked = (poll, url) => poll.sources.some(({ citation }) => citation?.url === url);
+    const isLinked = (poll, url) => poll.sources.some(({ citation }) =>
+        citation?.url && normalizeUrl(citation.url) === url);
     const findPoll = (url, end) => {
         const citing = candidates.filter(poll => isLinked(poll, url));
         return citing.find(poll => poll.dates.end === end) ??
@@ -170,7 +203,8 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
         alerts.push({ type: "source", id, text: `${id}: ${error.message}` });
     };
     try {
-        const cited = candidates.flatMap(poll => poll.sources.map(({ citation }) => citation?.url))
+        const cited = candidates.flatMap(poll => poll.sources.map(({ citation }) =>
+            citation?.url ? normalizeUrl(citation.url) : null))
             .filter(url => url && handler.isReport(url));
         const linked = new Set([...await handler.getReports?.(source) ?? [], ...cited]); // The posts only go back a year
         // Otherwise there would still be an alert for a link that was fixed
@@ -205,10 +239,12 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     compared.set(url, { ...base, status: "images" });
                     continue;
                 }
+                // Also for the ones that are only compared, so that we know if they stop working
+                const questions = await readQuestions(handler, file, url, report, config);
                 const poll = findPoll(url, report.end);
                 const result = poll ? compareReport(report, poll, getMainResult(poll, election)) : {};
                 if (canUse(url, report.end)) {
-                    reportPolls.set(url, createPoll(handler, report, url, election));
+                    reportPolls.set(url, createPoll(handler, report, url, election, questions, config));
                 }
                 const isSame = !result.differences?.length && !result.unclear?.length;
                 compared.set(url, { ...base, end: report.end, wikipediaHash: getHash(poll),

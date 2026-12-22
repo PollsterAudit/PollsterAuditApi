@@ -4,6 +4,30 @@ import { getIdPrefix } from "./polls.js";
 const maxInvalidPolls = 5;
 
 /**
+ * Finds everything that's wrong with a question
+ */
+export function getQuestionErrors(question, config) {
+    const errors = getSchemaErrors("data/poll#/definitions/question", question);
+    if (errors.length > 0) {
+        return errors;
+    }
+    for (const { party } of question.answers) {
+        if (party !== null && !config.parties.some(({ id }) => id === party)) {
+            errors.push(`uses an unknown party: ${party}`);
+        }
+    }
+    for (const { name, region, values } of question.groups) {
+        if (region !== null && !config.country.regions.some(({ id }) => id === region)) {
+            errors.push(`uses an unknown region: ${region}`);
+        }
+        if (values.length !== question.answers.length) {
+            errors.push(`doesn't have a value for each answer: ${name}`);
+        }
+    }
+    return errors;
+}
+
+/**
  * Finds everything that's wrong with a poll
  */
 export function getPollErrors(poll, config) {
@@ -42,6 +66,9 @@ export function getPollErrors(poll, config) {
                 errors.push(`uses an unknown party: ${id}`);
             }
         }
+    }
+    for (const question of poll.questions ?? []) {
+        errors.push(...getQuestionErrors(question, config));
     }
     return errors;
 }

@@ -24,7 +24,8 @@ function getPoll(poll, result, config) {
 
 /**
  * Publishes every poll, with a separate file for each region. <br>
- * Regional results are never in the same file as the national ones, since their margin of error is much larger.
+ * Regional results are never in the same file as the national ones, since their margin of error is much larger. The other
+ * questions, such as the approval of leaders, also have their own file.
  *
  * @param countries a list with the config of each country, and a map of its election ids to polls
  */
@@ -51,6 +52,17 @@ export function publishV2(countries, { baseUrl, outputDir }) {
         };
     };
 
+    const publishQuestions = (election, path, polls) => {
+        const data = polls.filter(({ questions }) => questions?.length > 0)
+            .map(({ id, pollster, dates, questions }) => ({ id, pollster, dates, questions }))
+            .sort((a, b) => b.dates.end.localeCompare(a.dates.end));
+        return data.length > 0 ? {
+            url: publish("questions", path, { election: election.id, polls: data }),
+            count: data.length,
+            range: [data.at(-1).dates.end, data[0].dates.end]
+        } : null;
+    };
+
     const index = countries.map(({ config, pollsByElection }) => {
         const { id, name, languages, associations, regions } = config.country;
         const removePrefix = item => item.substring(id.length + 1); // ca-qc -> qc
@@ -67,7 +79,8 @@ export function publishV2(countries, { baseUrl, outputDir }) {
                 polls: main,
                 regions: regions.filter(region => region.id !== election.region)
                     .map(region => publishPolls(config, election, `${directory}/regions/${removePrefix(region.id)}`, region.id, polls))
-                    .filter(file => file !== null)
+                    .filter(file => file !== null),
+                questions: publishQuestions(election, `${directory}/questions`, polls)
             }] : [];
         });
         return {

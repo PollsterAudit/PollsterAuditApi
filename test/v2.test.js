@@ -36,6 +36,21 @@ function publish(t, polls) {
         .map(file => [file, JSON.parse(fs.readFileSync(`${outputDir}v2/${file}`, "utf8"))]));
 }
 
+test("the other questions have their own file", t => {
+    const question = {
+        topic: "approval", subject: "Mark Carney", text: "Do you approve?", unit: "percent", multiple: false,
+        answers: [{ name: "Yes", party: null, net: false }, { name: "No", party: null, net: false }],
+        groups: [{ type: "all", name: "Total", region: null, sample: 1000, weighted: null, values: [60, 40] }]
+    };
+    const files = publish(t, [{ ...createPoll({ end: "2026-12-04" }), questions: [question] }, createPoll({ end: "2026-12-11" })]);
+    assert.deepEqual(files["ca/federal-46/questions.json"], { election: "ca-federal-46", polls: [{
+        id: "ca-federal-46/nanos/2026-12-04/1", pollster: "nanos", dates: { start: null, end: "2026-12-04", precision: "day" }, questions: [question]
+    }] });
+    assert.ok(!JSON.stringify(files["ca/federal-46/polls.json"]).includes("questions"));
+    assert.deepEqual(files["index.json"].countries[0].elections[0].questions,
+        { url: url + "v2/ca/federal-46/questions.json", count: 1, range: ["2026-12-04", "2026-12-04"] });
+});
+
 test("regional results have their own files", t => {
     const files = publish(t, [
         createPoll({ end: "2026-12-04", regions: ["ca", "ca-qc"] }),

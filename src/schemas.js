@@ -18,13 +18,15 @@ for (const name of schemaNames) {
 }
 
 function getKey(name) {
-    return `file:///${name}.schema.json`;
+    const [path, definition] = name.split("#");
+    return `file:///${path}.schema.json${definition ? `#${definition}` : ""}`;
 }
 
 /**
  * Checks the data against a schema
  *
- * @param name the path of the schema within `schema/`, without the extension - E.x. config/parties
+ * @param name the path of the schema within `schema/`, without the extension - E.x. config/parties or
+ * data/poll#/definitions/question
  * @return a list of errors, which is empty if the data is valid
  */
 export function getSchemaErrors(name, data) {

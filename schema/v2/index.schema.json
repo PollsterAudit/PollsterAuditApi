@@ -68,7 +68,8 @@
                 "date",
                 "periods",
                 "polls",
-                "regions"
+                "regions",
+                "questions"
               ],
               "additionalProperties": false,
               "properties": {
@@ -121,6 +122,47 @@
                   "items": {
                     "$ref": "#/definitions/pollFile"
                   }
+                },
+                "questions": {
+                  "description": "The other questions from the polls, and the results of each group. null if there are none",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "url",
+                        "count",
+                        "range"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "description": "Where to find the questions",
+                          "allOf": [
+                            {
+                              "$ref": "../common.schema.json#/definitions/url"
+                            }
+                          ]
+                        },
+                        "count": {
+                          "description": "How many polls have questions",
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "range": {
+                          "description": "The dates of the first and last poll",
+                          "type": "array",
+                          "items": {
+                            "$ref": "../common.schema.json#/definitions/date"
+                          },
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }

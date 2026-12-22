@@ -1,5 +1,7 @@
 import axios from "axios";
 import { extractText, getDocumentProxy } from "unpdf";
+import { checkQuestions, getParty } from "./questions.js";
+import { getLines, getPages } from "./tables.js";
 import { parseCleanFloat, parseDate, parseMethods, toIsoDate, userAgent } from "../../utils.mjs";
 
 const reportUrl = /^https:\/\/nanos\.co\/wp-content\/uploads\/(\d{4})\/(\d{2})\/[^/]+\.pdf$/;
@@ -81,6 +83,105 @@ export function parseReport(pages, url) {
     };
 }
 
+const getQuestion = page => page.match(/Question: (.*?[?\]])(?: ?\[[^\]]*\])*(?= ?[\d*]| ?$)/)?.[1].trim() ?? null;
+
+// Creates a question where the only group is everyone
+function createQuestion(topic, text, sample, answers, unit = "percent") {
+    return {
+        topic, subject: null, text, unit, multiple: unit === "index",
+        answers: answers.map(([name]) => ({ name, party: topic === "issues" ? null : getParty(name), net: false })),
+        groups: [{ type: "all", name: "Total", region: null, sample, weighted: null, values: answers.map(([, value]) => value) }]
+    };
+}
+
+/**
+ * Reads the chart with the most important issues. It has two bars for each issue, and the second one is from this week. <br>
+ * From 2025-06-06 to 2025-09-05 the names of the issues are drawn instead of written, so those can't be read
+ */
+function getIssues(items, sample) {
+    const lines = getLines(items);
+    const text = lines.map(line => line.text).join(" ");
+    const getCenter = item => item.x + item.width / 2;
+    const values = items.filter(({ text }) => /^\d+[.,]\d$/.test(text)).sort((a, b) => getCenter(a) - getCenter(b));
+    const axis = items.find(({ text }) => text === "0");
+    if (!axis || values.length !== 20) {
+        return null;
+    }
+    const issues = [];
+    // The names are below the axis, and above the names of the weeks
+    const names = items.filter(({ text, y }) => y < axis.y && y > axis.y - 45 && !/^\d/.test(text) && !/^(?:January|February|March|April|May|June|July|August|September|October|November|December) \d/.test(text));
+    for (let i = 0; i < values.length; i += 2) {
+        const center = (getCenter(values[i]) + getCenter(values[i + 1])) / 2;
+        const name = names.filter(name => Math.abs(getCenter(name) - center) < 34).sort((a, b) => b.y - a.y || a.x - b.x)
+            .map(({ text }) => text).join(" ");
+        issues.push([name, Number(values[i + 1].text.replace(",", "."))]);
+    }
+    const isSorted = issues.every(([, value], i) => i === 0 || value <= issues[i - 1][1]); // Always sorted by this week
+    const used = issues.map(([name]) => name).join(" ").split(" ").length;
+    return isSorted && used === names.map(({ text }) => text).join(" ").split(" ").length ?
+        createQuestion("issues", text.match(/(What is your most important NATIONAL issue of concern\?)/)?.[1] ?? null, sample, issues) : null;
+}
+
+// Adds who's missing from the summary, or gives null if it doesn't match the chart. It ends with the people who are unsure
+function getLeaders(answers, chart) {
+    // The first summaries don't have the leader of the Bloc
+    if (chart.length === 7 && answers.length === 5 && !answers.some(([name]) => name === "Blanchet")) {
+        answers = [...answers, ["Blanchet", chart[3]]];
+    }
+    const total = answers.reduce((total, [, value]) => total + value, chart.at(-1));
+    return answers.every(([, value]) => chart.includes(value)) && chart.length === answers.length + 1 && Math.abs(total - 100) <= 1 ?
+        [...answers, ["Unsure", chart.at(-1)]] : null;
+}
+
+/**
+ * Reads the other questions of a weekly report. <br>
+ * The summary also has who people would consider voting for, and the qualities of the leaders. Those never change, and still
+ * mention leaders from 2021, so never use them.
+ *
+ * @param pages the text of each page
+ * @param positions the text of each page, with where it is
+ */
+export function parseQuestions(pages, positions, sample) {
+    pages = pages.map(page => page.replace(/\s+/g, " "));
+    const text = pages.join(" ");
+    const questions = [];
+    const issues = positions.find((_, i) => /WEEKLY TOP (?:TEN )?ISSUES/i.test(pages[i]));
+    questions.push(issues && getIssues(issues, sample));
+
+    // The summary has the names, and the chart has the people who are unsure
+    const leaders = text.match(/Preferred Prime Minister ?–.*?unsure/)?.[0] ?? "";
+    const first = leaders.match(/has (?:Mark )?(\p{Lu}\p{Ll}+) as the preferred choice as PM at (\d+\.\d)/u);
+    const others = [...leaders.matchAll(/(\p{Lu}[\p{L}/-]+) \((\d+\.\d) ?%\)/gu)];
+    const page = pages.find(page => /PREFERRED PM – LONG TERM/i.test(page));
+    const chart = page?.match(/LEADERS\](.*?)0\.0 10\.0/)?.[1].match(/\d+\.\d/g)?.map(Number) ?? [];
+    // Some values are in there twice, but two leaders can also have the same one
+    const answers = first && others.length > 0 ? [chart, chart.filter((value, i) => value !== chart[i - 1])]
+        .map(chart => getLeaders([first, ...others].map(([, name, value]) => [name, Number(value)]), chart))
+        .find(answers => answers !== null) : null;
+    if (answers) {
+        questions.push(createQuestion("preferred-pm", getQuestion(page), sample, answers));
+    }
+
+    const index = text.match(/Nanos Party Power Index ?–.*?(?=Qualities)/)?.[0] ?? "";
+    const names = { Liberal: /Liberals at (\d+\.\d)/, Conservative: /Conservatives at (\d+\.\d)/, NDP: /NDP with (\d+\.\d)/,
+        Bloc: /BQ (\d+\.\d)/, Green: /Greens (\d+\.\d)/, "People's Party": /People.s Party (\d+\.\d)/ };
+    const values = Object.entries(names).map(([name, pattern]) => [name, Number(index.match(pattern)?.[1])]);
+    const indexChart = pages.find(page => /PARTY POWER INDEX – LONG TERM/i.test(page))?.match(/leadership qualities\. ?(.*?)0 10 20/)?.[1]
+        .match(/\d+\.\d/g)?.map(Number) ?? [];
+    // The text can be mixed up. The order is only different for these two
+    const order = ["Liberal", "Conservative", "NDP", "Green", "Bloc", "People's Party"];
+    values.forEach((value, i) => {
+        if (Number.isNaN(value[1]) && indexChart.length === order.length) {
+            values[i] = [value[0], indexChart[order.indexOf(value[0])]];
+        }
+    });
+    if (values.every(([, value]) => indexChart.includes(value)) && values.length - new Set(values.map(([, value]) => value)).size <= 1) {
+        questions.push(createQuestion("power-index", "The Nanos Party Power Index is based on the national ballot, which party individuals would " +
+            "consider voting for, the top two choices for Prime Minister, and whether each party leader has good leadership qualities", sample, values, "index"));
+    }
+    return questions.filter(question => question);
+}
+
 /**
  * Nanos Research publishes a report every week, with 4 weeks of interviews. <br>
  * They're copyrighted, but Nanos said on 2026-12-22 that we can use their data as long as it's from the same link as on
@@ -121,7 +222,12 @@ export const nanos = {
     },
 
     async parse(file, url) {
-        const { text } = await extractText(await getDocumentProxy(file, { verbosity: 0 }));
+        const { text } = await extractText(await getDocumentProxy(file.slice(), { verbosity: 0 }));
         return parseReport(text, url);
+    },
+
+    async parseQuestions([file], report) {
+        const { text } = await extractText(await getDocumentProxy(file.slice(), { verbosity: 0 }));
+        return checkQuestions(parseQuestions(text, await getPages(file), report.sample), report.parties);
     }
 };

@@ -25,6 +25,14 @@ const wikipediaSource = {
 };
 
 // A rolling poll with regional results, that's both on Wikipedia and the pollster's website
+const question = {
+    topic: "preferred-pm", subject: null, text: "Who would you prefer for Prime Minister?", unit: "percent", multiple: false,
+    answers: [{ name: "Carney", party: "ca-lpc", net: false }, { name: "Unsure", party: null, net: false }],
+    groups: [
+        { type: "all", name: "Total", region: null, sample: 1043, weighted: 1043, values: [60.5, 39.5] },
+        { type: "region", name: "Quebec", region: "ca-qc", sample: null, weighted: null, values: [65, null] }
+    ]
+};
 const poll = {
     id: "ca-federal-46/nanos/2026-12-18/1",
     election: "ca-federal-46",
@@ -80,6 +88,17 @@ test("polls", () => {
     assertInvalid("data/poll", poll, poll => delete poll.sources[1].raw);
     assertInvalid("data/poll", poll, poll => poll.sources[1].citation.url = "/wiki/Toronto_Star");
     assertInvalid("data/poll", poll, poll => poll.sources[0].type = "newspaper");
+
+    // Only some polls have these
+    const withQuestions = { ...poll, questions: [question] };
+    assertValid("data/poll", withQuestions);
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].topic = "weather");
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].unit = "people");
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].answers[0].party = "LPC");
+    assertInvalid("data/poll", withQuestions, ({ questions }) => delete questions[0].answers[0].net);
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].groups[1].type = "city");
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].groups[1].values[0] = 101);
+    assertInvalid("data/poll", withQuestions, ({ questions }) => questions[0].groups = []);
 });
 
 test("mistakes on Wikipedia that are known to happen don't block an update", () => {
@@ -218,14 +237,22 @@ test("v2", () => {
                 id: "ca-federal-46", name: "46th Canadian federal election", region: "ca", date: null,
                 periods: [{ id: "pre-campaign_period", name: "Pre-campaign period" }],
                 polls: { region: "ca", url: base + "federal-46/polls.json", count: 2, range },
-                regions: [{ region: "ca-qc", url: base + "federal-46/regions/qc.json", count: 1, range }]
+                regions: [{ region: "ca-qc", url: base + "federal-46/regions/qc.json", count: 1, range }],
+                questions: { url: base + "federal-46/questions.json", count: 1, range }
             }]
         }]
     };
     assertValid("v2/index", index);
     assertInvalid("v2/index", index, index => delete index.countries[0].elections[0].polls);
+    index.countries[0].elections[0].questions = null; // Only some pollsters have them
+    assertValid("v2/index", index);
     assertValid("v2/parties", { parties: [party] });
     assertValid("v2/pollsters", { pollsters: [pollster] });
+
+    const questions = { election: poll.election, polls: [{ id: poll.id, pollster: "nanos", dates: poll.dates, questions: [question] }] };
+    assertValid("v2/questions", questions);
+    assertInvalid("v2/questions", questions, ({ polls }) => polls[0].questions = []);
+    assertInvalid("v2/questions", questions, ({ polls }) => polls[0].sample = 1043); // In polls.json
 
     const { election, results, sources, ...shared } = poll;
     const { region, ...result } = results[1];

@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import axios from "axios";
+import { getSchemaErrors } from "../src/schemas.js";
 import { nanos, parseReport } from "../src/sources/pollsters/nanos.js";
-import { createPdf, createReport } from "./reports/reports.js";
+import { createPdf, createQuestionPages, createReport } from "./reports/reports.js";
 
 const url = "https://nanos.co/wp-content/uploads/2026/12/Report-FOR-RELEASE.pdf";
 const parties = { "ca-lpc": 40.1, "ca-cpc": 30.2, "ca-ndp": 15.3, "ca-bq": 7.4, "ca-gpc": 4.5, "ca-ppc": 2 };
@@ -10,6 +11,39 @@ const report = { end: "2026-12-11", methods: ["telephone"], sample: 1043, margin
 
 test("a report is read from a pdf", async () => {
     assert.deepEqual(await nanos.parse(new Uint8Array(createPdf(createReport())), url), report);
+});
+
+async function readQuestions(options) {
+    const file = new Uint8Array(createPdf(createReport({ text: createQuestionPages(options) })));
+    const { questions, problems } = await nanos.parseQuestions([file], report);
+    const getAnswers = topic => {
+        const question = questions.find(question => question.topic === topic);
+        return question?.answers.map(({ name, party }, i) => [name, party, question.groups[0].values[i]]);
+    };
+    return { questions, problems, getAnswers };
+}
+
+test("the other questions are read too", async () => {
+    const { questions, problems, getAnswers } = await readQuestions();
+    assert.deepEqual([questions.map(({ topic, unit, multiple }) => [topic, unit, multiple]), problems], [
+        [["issues", "percent", false], ["preferred-pm", "percent", false], ["power-index", "index", true]], []
+    ]);
+    questions.forEach(question => assert.deepEqual(getSchemaErrors("data/poll#/definitions/question", question), []));
+    assert.deepEqual(questions[0].groups, [{ type: "all", name: "Total", region: null, sample: 1043, weighted: null,
+        values: [20, 18, 16.5, 9, 7, 6, 5, 4, 3, 2.5] }]); // Never the ones from 4 weeks ago
+    assert.deepEqual(getAnswers("issues").slice(0, 3), [["Jobs", null, 20], ["Inflation", null, 18], ["Trump/US Relations", null, 16.5]]);
+    assert.deepEqual(getAnswers("preferred-pm"), [["Carney", "ca-lpc", 50.1], ["Poilievre", "ca-cpc", 25.2], ["Lewis", "ca-ndp", 5.3],
+        ["Blanchet", "ca-bq", 3], ["May", "ca-gpc", 2.1], ["Bernier", "ca-ppc", 1.1], ["Unsure", null, 13.2]]);
+    // This chart has the Greens before the Bloc
+    assert.deepEqual(getAnswers("power-index").map(([, party, value]) => [party, value]), [["ca-lpc", 60.1], ["ca-cpc", 45.2],
+        ["ca-ndp", 35.3], ["ca-bq", 34.5], ["ca-gpc", 28.4], ["ca-ppc", 21.6]]);
+});
+
+test("a question that can't be right is left out, without the other ones", async () => {
+    const topics = async options => (await readQuestions(options)).questions.map(({ topic }) => topic);
+    assert.deepEqual(await topics({ issues: [20, 18, 19, 9, 7, 6, 5, 4, 3, 2] }), ["preferred-pm", "power-index"]); // Not sorted
+    assert.deepEqual(await topics({ leaders: [50.1, 25.2, 5.3, 3, 2.1, 1.1, 23.2] }), ["issues", "power-index"]); // More than 100%
+    assert.deepEqual((await nanos.parseQuestions([new Uint8Array(createPdf(createReport()))], report)).questions, []);
 });
 
 test("the results are found using the names of the parties, in any order", () => {

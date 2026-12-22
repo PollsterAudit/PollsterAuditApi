@@ -9,7 +9,7 @@ import { loadConfig } from "../src/config.js";
 import { mergePolls } from "../src/polls/merge.js";
 import { getSchemaErrors } from "../src/schemas.js";
 import { nanos } from "../src/sources/pollsters/nanos.js";
-import { createPdf, createReport } from "./reports/reports.js";
+import { createPdf, createQuestionPages, createReport } from "./reports/reports.js";
 
 const config = loadConfig("ca");
 const publicSource = { ...config.sources.pollsters[0], compareOnly: false };
@@ -179,6 +179,40 @@ test("the numbers replace the ones from wikipedia", async t => {
     assert.deepEqual((await compare([wikipedia], null)).polls, polls);
     // Unless it's only compared
     assert.deepEqual((await setup(t)([wikipedia], reports)).polls, []);
+});
+
+test("the other questions are saved, but never the ones that are only compared", async t => {
+    const reports = { [url]: createReport({ text: createQuestionPages() }) };
+    const compare = setup(t, publicSource);
+    const { polls: [poll] } = await compare([createFullPoll()], reports);
+    assert.deepEqual(poll.questions.map(({ topic }) => topic), ["issues", "preferred-pm", "power-index"]);
+    assert.deepEqual(mergePolls([createFullPoll()], [poll]).polls[0].questions, poll.questions);
+    assert.deepEqual((await compare([createFullPoll()], reports)).polls, [poll]); // From the saved file
+    for (const files of [(await setup(t)([createFullPoll()], reports)).files,
+        (await setup(t, publicSource)([createFullPoll({}, undefined, null)], reports)).files]) {
+        assert.ok(!/questions|Inflation|16\.5|50\.1/.test(JSON.stringify(files)));
+    }
+});
+
+test("a question with something wrong doesn't affect the poll", async t => {
+    const reports = { [url]: createReport({ text: createQuestionPages() }) };
+    const parseQuestions = nanos.parseQuestions;
+    const mock = t.mock.method(nanos, "parseQuestions", async (...args) => {
+        const { questions, problems } = await parseQuestions(...args);
+        questions[0].answers[0].party = "ca-unknown";
+        questions[1].groups[0].values.pop();
+        return { questions, problems };
+    });
+    const { polls: [poll], alerts } = await setup(t, publicSource)([createFullPoll()], reports);
+    assert.deepEqual([poll.questions.map(({ topic }) => topic), alerts], [["power-index"], []]);
+    mock.mock.mockImplementation(async () => { throw new Error("Another layout"); });
+    const { polls: [other], reports: [report] } = await setup(t, publicSource)([createFullPoll()], reports);
+    assert.deepEqual([other.questions, report.status], [undefined, "same"]);
+});
+
+test("links with characters that aren't allowed in a url are compared too", async t => {
+    const { downloads, reports } = await setup(t)([createFullPoll({}, undefined, `${folder}É a.pdf`)], { [`${folder}%C3%89%20a.pdf`]: createReport() });
+    assert.deepEqual([downloads.length, reports[0].status], [1, "same"]);
 });
 
 test("only the reports that wikipedia links to are used", async t => {
