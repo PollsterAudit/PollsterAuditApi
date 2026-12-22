@@ -110,7 +110,7 @@
       "id": "complan",
       "name": "Complan",
       "active": false,
-      "country": null,
+      "country": "ca",
       "associations": [],
       "alternatives": [
         "complan research associates"
@@ -120,7 +120,7 @@
       "id": "comquest",
       "name": "Comquest",
       "active": false,
-      "country": null,
+      "country": "ca",
       "associations": []
     },
     {
@@ -161,7 +161,8 @@
       "alternatives": [
         "the globe-crop",
         "globe-crop",
-        "CROP-Environics"
+        "CROP-Environics",
+        "CROP/Environics"
       ],
       "website": "https://www.crop.ca/",
       "wikipedia": "https://en.wikipedia.org/wiki/CROP_(polling_firm)"
@@ -199,7 +200,7 @@
       "id": "delphi-polling",
       "name": "Delphi Polling",
       "active": false,
-      "country": null,
+      "country": "ca",
       "associations": [],
       "website": "https://web.archive.org/web/20210107235205/https://www.delphipolling.com/"
     },
@@ -306,7 +307,7 @@
       "id": "gpc-p-a",
       "name": "GPC P.A.",
       "active": false,
-      "country": null,
+      "country": "ca",
       "associations": []
     },
     {
@@ -623,6 +624,135 @@
       "associations": [],
       "website": "https://yougov.co.uk/",
       "wikipedia": "https://en.wikipedia.org/wiki/YouGov"
+    },
+    {
+      "id": "corbett-communications",
+      "name": "Corbett Communications",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "iqop",
+      "name": "IQOP",
+      "active": false,
+      "country": null,
+      "associations": []
+    },
+    {
+      "id": "janet-brown",
+      "name": "Janet Brown Opinion Research",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "Janet Brown"
+      ],
+      "website": "https://www.jbor.ca/"
+    },
+    {
+      "id": "lepage",
+      "name": "Lepage",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "lethbridge-college",
+      "name": "Lethbridge College",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "multi-reso",
+      "name": "Multi-Réso",
+      "active": false,
+      "country": null,
+      "associations": []
+    },
+    {
+      "id": "narrative-research",
+      "name": "Narrative Research",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "alternatives": [
+        "Corporate Research Associates"
+      ],
+      "website": "https://narrativeresearch.ca/"
+    },
+    {
+      "id": "probe-research",
+      "name": "Probe Research",
+      "active": false,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ]
+    },
+    {
+      "id": "rubicon-strategy",
+      "name": "Rubicon Strategy",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://rubiconstrategy.com/"
+    },
+    {
+      "id": "som",
+      "name": "SOM",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://www.som.ca/"
+    },
+    {
+      "id": "sondagem",
+      "name": "Sondagem",
+      "active": false,
+      "country": "ca",
+      "associations": []
+    },
+    {
+      "id": "synopsis",
+      "name": "Synopsis",
+      "active": true,
+      "country": "ca",
+      "associations": [
+        "cric"
+      ],
+      "website": "https://synopsis.marketing/"
+    },
+    {
+      "id": "universite-de-montreal",
+      "name": "Université de Montréal",
+      "active": false,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "UdeM"
+      ]
+    },
+    {
+      "id": "university-of-saskatchewan",
+      "name": "University of Saskatchewan",
+      "active": false,
+      "country": "ca",
+      "associations": [],
+      "alternatives": [
+        "U of Saskatchewan"
+      ]
+    },
+    {
+      "id": "yorkville-strategies",
+      "name": "Yorkville Strategies",
+      "active": true,
+      "country": "ca",
+      "associations": [],
+      "website": "https://yorkvillestrategies.com/"
     }
   ]
 }

@@ -92,6 +92,25 @@
         "ca-sk",
         "ca-mb"
       ]
+    },
+    {
+      "id": "ca-maritimes",
+      "name": "Maritimes",
+      "includes": [
+        "ca-pe",
+        "ca-ns",
+        "ca-nb"
+      ]
+    },
+    {
+      "id": "ca-west",
+      "name": "Western Canada",
+      "includes": [
+        "ca-mb",
+        "ca-sk",
+        "ca-ab",
+        "ca-bc"
+      ]
     }
   ]
 }

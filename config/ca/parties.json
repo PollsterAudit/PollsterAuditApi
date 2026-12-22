@@ -219,6 +219,23 @@
       "position": "right-wing",
       "color": "#87CEFA",
       "wikipedia": "https://en.wikipedia.org/wiki/Bloc_populaire"
+    },
+    {
+      "id": "ca-pn",
+      "name": "Parti nationaliste du Québec",
+      "abbreviations": [
+        "PN"
+      ],
+      "founded": "1983",
+      "dissolved": "1987",
+      "ideology": [
+        "Quebec nationalism",
+        "Quebec sovereignty",
+        "Social democracy"
+      ],
+      "position": "centre-left",
+      "color": "#87CEFA",
+      "wikipedia": "https://en.wikipedia.org/wiki/Parti_nationaliste_du_Qu%C3%A9bec"
     }
   ]
 }

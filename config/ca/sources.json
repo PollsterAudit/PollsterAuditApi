@@ -822,6 +822,1710 @@
         ]
       }
     ],
+    "wikipediaRegions": [
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_46th_Canadian_federal_election",
+        "election": "ca-federal-46",
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-mb",
+            "section": "Manitoba",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "Alberta",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "British Columbia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2025_Canadian_federal_election",
+        "election": "ca-federal-45",
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "Atlantic Canada",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nb",
+            "section": "New Brunswick",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ns",
+            "section": "Nova Scotia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nl",
+            "section": "Newfoundland and Labrador",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-pe",
+            "section": "Prince Edward Island",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-mb",
+            "section": "Manitoba",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-sk",
+            "section": "Saskatchewan",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "Alberta",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "British Columbia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2021_Canadian_federal_election",
+        "election": "ca-federal-44",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "Atlantic Canada",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nb",
+            "section": "New Brunswick",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nl",
+            "section": "Newfoundland and Labrador",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ns",
+            "section": "Nova Scotia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-pe",
+            "section": "Prince Edward Island",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-mb",
+            "section": "Manitoba",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "Alberta",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "British Columbia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2019_Canadian_federal_election",
+        "election": "ca-federal-43",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "Atlantic Canada",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nl",
+            "section": "Newfoundland and Labrador",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-pe",
+            "section": "Prince Edward Island",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ns",
+            "section": "Nova Scotia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-nb",
+            "section": "New Brunswick",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-bq",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-mb",
+            "section": "Manitoba",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-sk",
+            "section": "Saskatchewan",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "Alberta",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "British Columbia",
+            "within": "Regional polls",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ppc",
+              "Others",
+              "MarginOfError",
+              "SampleSize",
+              "PollingMethod"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2004_Canadian_federal_election",
+        "election": "ca-federal-38",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "Atlantic Canada",
+            "within": "Regional polls",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "During the election campaign",
+            "within": "Quebec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 2004 (before the election campaign)",
+            "within": "Quebec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 2003",
+            "within": "Quebec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 2002",
+            "within": "Quebec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 2001",
+            "within": "Quebec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-bq",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polls",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-sk-mb",
+            "section": "Prairies",
+            "within": "Regional polls",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "Alberta",
+            "within": "Regional polls",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "British Columbia",
+            "within": "Regional polls",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-cpc",
+              "ca-ndp",
+              "ca-gpc",
+              "ca-ca",
+              "ca-pc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_2000_Canadian_federal_election",
+        "election": "ca-federal-37",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "In the Atlantic provinces",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In Québec",
+            "within": "By geographic area",
+            "table": 1,
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In Québec",
+            "within": "By geographic area",
+            "table": 2,
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-bq",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "In Ontario",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-sk-mb",
+            "section": "In the Prairies",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "In Alberta",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "In British Columbia",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-ca",
+              "ca-pc",
+              "ca-ndp",
+              "ca-gpc",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1997_Canadian_federal_election",
+        "election": "ca-federal-36",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "In the Atlantic provinces",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In Québec",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "ca-bq",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "In Ontario",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-sk-mb",
+            "section": "In the Prairies",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "In Alberta",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "In British Columbia",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1993_Canadian_federal_election",
+        "election": "ca-federal-35",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-atlantic",
+            "section": "In the Atlantic provinces",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "Campaign period",
+            "within": "In Québec",
+            "headings": [
+              "Date",
+              "ca-bq",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 1993 (before the election campaign)",
+            "within": "In Québec",
+            "headings": [
+              "Date",
+              "ca-bq",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-qc",
+            "section": "In 1989",
+            "within": "In Québec",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "In Ontario",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-sk-mb",
+            "section": "In the Prairies",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "In Alberta",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "In British Columbia",
+            "within": "By geographic area",
+            "headings": [
+              "Date",
+              "ca-lpc",
+              "ca-reform",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "PollingFirm",
+              "SampleSize",
+              "MarginOfError",
+              "Citation"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1988_Canadian_federal_election",
+        "election": "ca-federal-34",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "In Québec",
+            "within": "By geographic area",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "In Ontario",
+            "within": "By geographic area",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-ab",
+            "section": "In Alberta",
+            "within": "By geographic area",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-reform",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-bc",
+            "section": "In British Columbia",
+            "within": "By geographic area",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-reform",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1984_Canadian_federal_election",
+        "election": "ca-federal-33",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ndp",
+              "ca-pn",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1965_Canadian_federal_election",
+        "election": "ca-federal-27",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-west",
+            "section": "West",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1963_Canadian_federal_election",
+        "election": "ca-federal-26",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1962_Canadian_federal_election",
+        "election": "ca-federal-25",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-sc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-west",
+            "section": "West",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-maritimes",
+            "section": "Maritimes",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ndp",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/1958_Canadian_federal_election",
+        "election": "ca-federal-24",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-maritimes",
+            "section": "Maritime",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-pc",
+              "ca-lpc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_1957_Canadian_federal_election",
+        "election": "ca-federal-23",
+        "locked": true,
+        "tables": [
+          {
+            "region": "ca-qc",
+            "section": "Quebec",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-maritimes",
+            "section": "Maritimes",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-on",
+            "section": "Ontario",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-lpc",
+              "ca-pc",
+              "ca-ccf",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          },
+          {
+            "region": "ca-west",
+            "section": "West",
+            "within": "Regional polling",
+            "headings": [
+              "PollingFirm",
+              "Date",
+              "Citation",
+              "ca-sc",
+              "ca-ccf",
+              "ca-pc",
+              "ca-lpc",
+              "Others",
+              "MarginOfError",
+              "SampleSize"
+            ]
+          }
+        ]
+      }
+    ],
     "pollsters": [
       {
         "pollster": "nanos",

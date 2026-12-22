@@ -4,13 +4,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import axios from "axios";
+import { loadConfig } from "../src/config.js";
 import { update } from "../src/update.js";
 import { getPages } from "./pages/pages.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
 const expectedDirectory = new URL("expected/", import.meta.url).pathname;
-// /v1/ only has Canada
-const expectedDirectories = ["v1", "v2/ie"];
+// /v1/ only has national polls from Canada
+const expectedDirectories = ["v1", "v2/ie", ...loadConfig("ca").sources.wikipediaRegions
+    .map(source => `v2/ca/${source.election.replace("ca-", "")}/regions`)];
 const websiteDir = new URL("../website/", import.meta.url).pathname;
 const pages = new Map(getPages().map(({ name, url }) => [url, name]));
 
@@ -109,7 +111,7 @@ test("a source that stops working uses the saved polls, and is only sent to disc
     const run = setup(t);
     const first = await run("first");
     const second = await run("second", "first", { failing: ["2026"] });
-    assert.deepEqual(second.embeds.map(embed => embed.description), ["• ca-federal-46/wikipedia: Request failed"]);
+    assert.deepEqual(second.embeds.map(embed => embed.description), ["• ca-federal-46/wikipedia: Request failed\n• ca-federal-46/wikipedia-regions: Request failed"]);
     assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
     assert.deepEqual((await run("third", "second", { failing: ["2026"] })).embeds, []);
     // Sent again if it breaks after being fixed
@@ -141,6 +143,17 @@ test("a table with other columns uses the saved polls", async t => {
     const second = await run("second", "first", { edit });
     assert.match(second.embeds[0].description, /Expected a single column for 'ca-lpc'/);
     assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
+});
+
+test("a problem with a regional table doesn't hold back the national polls", async t => {
+    const run = setup(t);
+    const first = await run("first");
+    const edit = (html, name) => name === "2026" ? html.replace("<h3>Alberta</h3>", "<h3>AB</h3>").replace(">Nanos Research", ">Nanos") : html;
+    const second = await run("second", "first", { edit });
+    assert.deepEqual(second.embeds.map(embed => embed.description), ["• ca-federal-46/wikipedia-regions: Header not found: Alberta"]);
+    assertSameFiles(second.outputDir + "v2/ca/federal-46/regions", first.outputDir + "v2/ca/federal-46/regions");
+    const read = ({ outputDir }) => fs.readFileSync(outputDir + "v1/2026/pre-campaign_period.json", "utf8");
+    assert.notEqual(read(second), read(first));
 });
 
 test("nothing is written if a source fails without any saved polls", async t => {
