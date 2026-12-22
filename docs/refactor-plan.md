@@ -4,8 +4,8 @@ Written 2026-12-21. The goal is to support three things that the old code couldn
 pollsters, regional results, and other countries. `/v1/` has to keep working the whole time, since pollsteraudit.ca
 reads it.
 
-**Phases 1 to 5 are done.** Nanos is only compared with Wikipedia so far, and there aren't any regional results yet. See
-[what's next](#whats-next).
+**Every phase is done.** Two things are built but turned off or empty, since they need a decision first: using the numbers
+from Nanos, and regional results. See [what's next](#whats-next).
 
 ## What was in the way
 
@@ -48,6 +48,7 @@ config/
     parties.json
     pollsters.json
     sources.json
+  ie/                   the same files for Ireland
 src/
   index.js
   update.js             runs the steps
@@ -151,14 +152,14 @@ The pollster's own numbers win, and Wikipedia fills in whatever is missing. Both
 but the numbers don't, keep the pollster's version and send it to Discord. Those are either a mistake on Wikipedia or
 a bug in our parser, and both are worth seeing.
 
-`merge.js` can do all of this, but only gets polls from Wikipedia for now.
+`merge.js` does all of this. It only gets polls from Wikipedia for as long as Nanos has `compareOnly` turned on.
 
 ### Comparing reports
 
-`compareOnly` sources never change the api. `compare.js` looks for the same poll on Wikipedia, and Discord gets a message
+`compareOnly` sources never change the api, and their numbers are never saved. `compare.js` looks for the same poll on Wikipedia, and Discord gets a message
 if any number isn't exactly the same. It doesn't use the 0.5 points from merging, since that would hide small mistakes.
 
-- **`_saved/compared/` never has the numbers in it.** The `api` branch is public and the reports are copyrighted. It only
+- **`_saved/compared/` never has the numbers in it**, even with `compareOnly` turned off. The `api` branch is public and the reports are copyrighted. It only
   has the link, a hash of what Wikipedia has, and which parties are different.
 - **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 are downloaded per update, so
   the first 11 updates catch up with the older ones.
@@ -174,7 +175,7 @@ Saved polls include a hash of the config that the parser used and a parser versi
 otherwise adding a pollster wouldn't fix its older polls. Locked years are reused only while both still
 match. That replaces the cleanup workflow for normal fixes.
 
-The first update after merging this has nothing saved, so it downloads all 27 pages. That also corrects the mistakes in
+The first update after merging this has nothing saved, so it downloads all 30 pages. That also corrects the mistakes in
 the older years.
 
 The folder can't be called `_data`, since GitHub Pages would load all of it while building the website.
@@ -204,9 +205,22 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 1. **Saved pages as tests.** Done. `test/pages/` has a trimmed copy of each page, and `test/expected/` has their output.
 2. **IDs and countries.** Done. The config is in `config/ca/`, and gets checked before every update.
 3. **Split the steps.** Done. `/v1/` is exactly the same as before.
-4. **First pollster.** Nanos is being compared. Its numbers aren't published yet.
-5. **`/v2/` and regions.** `/v2/` is done, and publishes regional results as soon as a source has them. None do.
-6. **Second country.** Not started.
+4. **First pollster.** Done. Nanos is being compared, and its numbers can be used by turning off `compareOnly`.
+5. **`/v2/` and regions.** Done. `/v2/` publishes regional results as soon as a source has them, but none do yet.
+6. **Second country.** Done. Ireland has 306 polls, for the elections in 2020, 2024, and the next one.
+
+## Adding a country
+
+Add a folder to `config/`, then run `npm run save-pages -- {election id}` and `UPDATE_EXPECTED=1 npm test`. Ireland needed a
+few changes to the parser, which are now options for every table:
+
+- `names` is for columns that aren't called what we expect. Ireland's pages write the same party as `PBP–S` and `S–PBP`.
+- `hasClient` is for tables with the pollster and its client in one column, such as `Red C/Business Post`.
+
+Check that the dates are the last day of polling. The pages for 2011 and 2016 in Ireland aren't used because of that.
+The exit poll in 2011 has the day after the election, so those are probably the days that they were published.
+
+If a page fails before it was ever saved, the whole update stops. So try a new country with `npm start` before merging it.
 
 ## What's next
 
@@ -214,11 +228,9 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 on SharePoint, which I haven't opened. Nanos also sells a data portal with regional numbers, so ask them before
 republishing any of this.
 
-**Using the numbers from Nanos.** Run the comparison for a few weeks first. Turning off `compareOnly` needs a `Source` that
-returns its polls, and `update.js` has to give those to `mergePolls`. It also makes their numbers public.
-
-**Second country.** Choose one that has similar Wikipedia tables. If it needs changes outside of `config/` and a source
-file, phase 2 missed something. The landing pages still only mention Canada.
+**Using the numbers from Nanos.** Set `compareOnly` to `false` in `config/ca/sources.json`. With the reports until December
+11th 2026 that changes exactly the 9 polls below, and nothing else in `/v1/`. It makes their numbers public, so ask
+them first, and run the comparison for a few weeks.
 
 ### Nanos compared with Wikipedia
 
@@ -246,7 +258,8 @@ Only reports that a post on nanos.co links to are used. For most of 2025 the pos
 
 ## Smaller things that are left
 
-- Offline sources have no citation. Their newspaper and date are on Wikipedia and could be published in `/v2/`.
+- 128 polls still have no source in `/v2/`. Wikipedia either has no reference for them, or one without a title that we
+  can read.
 - The 2006 poll from Strategic Counsel on January 10th has a margin of error of 1500. That's a mistake on Wikipedia,
   the sample size is in the wrong column. It should be fixed there.
 - The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
