@@ -27,6 +27,7 @@ Main endpoints:
 - [`/v1/parties.json`](https://api.pollsteraudit.ca/v1/parties.json) – Contains information about all the parties found within the dataset
 - [`/v1/pollsters.json`](https://api.pollsteraudit.ca/v1/pollsters.json) – Contains information about all pollsters found within the dataset
 - [`/v2/index.json`](https://api.pollsteraudit.ca/v2/index.json) – Links to the polls of every election in each country, using IDs for parties and pollsters. This is new, so its format can still change
+- [`/v2/ca/federal-46/questions.json`](https://api.pollsteraudit.ca/v2/ca/federal-46/questions.json) – The other questions that pollsters asked, such as the most important issue and the preferred prime minister. Only has Nanos for now
 
 Every file has a schema in [`schema/`](schema).
 
@@ -41,7 +42,7 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 - 🌎 **Plans for expansion**:
     - Provincial-level polling
     - Issue-based and leadership polling
-    - Direct parsing from pollster websites (less reliance on third parties). Reports from Nanos are already used if Wikipedia links to them, and compared to find [mistakes](docs/wikipedia-mistakes.md)
+    - Direct parsing from pollster websites (less reliance on third parties). Reports from Nanos are already used if Wikipedia links to them. The ones from 13 other pollsters are only used to find [mistakes](docs/wikipedia-mistakes.md), and are never published
     - Automatically updating wikipedia with polls from credible sources
 
 We prioritize **verifiable and transparent sources** and aim to include citations for all polling data.   

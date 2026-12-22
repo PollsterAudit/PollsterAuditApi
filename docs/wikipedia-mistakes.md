@@ -28,10 +28,24 @@ I compared each of these with the source that Wikipedia links to.
 | Nanos, 2025-09-19 | GPC | 3.2 | 3.4 |
 | Nanos, 2025-05-23 | Sample size | 1,127 | 1,081 |
 | Nanos, the 5 polls from 2025-05-02 to 2025-05-30 | Method | Telephone | Telephone and online. The reports say "hybrid telephone and online" |
+| Abacus, 2026-12-20 | Last day | 2026-12-20 | 2026-12-15 |
+| Abacus, 2026-09-23 | Sample size | 2,774 | 2,744 |
+| Abacus, 2026-02-10 | Margin of error | 2 | 2.2 |
+| Abacus, 2025-06-19 | Margin of error | 1.9 | 2.5 |
+| EKOS, 2025-11-04 | Sample size, margin of error | 1,199 and 2.8, which are from the poll before it | 1,126 and 2.9 |
+| Ipsos, 2026-04-07 | GPC | 2 | 3 |
+| Leger, 2026-06-01 | GPC | 2 | 3 |
+| Leger, 2025-11-03 | Last day | 2025-11-03 | 2025-11-02 |
+| Research Co., 2026-02-05 | Last day | 2026-02-05 | 2026-02-06 |
 | Liaison, 2026-07-18 | BQ, NDP, GPC, PPC, others | 5, 10, 1, 1, 0 | 6, 12, 2, 2, 1 |
 | Liaison, 2026-06-27 | BQ, NDP, PPC | 5, 11, 1 | 6, 13, 2 |
+| Liaison, 2026-06-06 | Sample size, margin of error | 1,526 and 2.51 | 1,000 and 3.1 |
+| Liaison, 2026-05-31 | Sample size, margin of error | 1,526 and 2.51 | 1,000 and 3.1 |
+| Liaison, 2026-05-31 | Last day | 2026-05-31 | 2026-05-30 |
+| Liaison, 2026-04-25 | GPC | 3 | 2 |
+| Liaison, 2025-11-04 | Last day | 2025-11-04 | 2025-11-03 |
 
-Both Liaison polls mix two charts. The LPC and CPC are from the one with decided voters, and the rest are from the one that
+The Liaison polls from 2026-07-18 and 2026-06-27 mix two charts. The LPC and CPC are from the one with decided voters, and the rest are from the one that
 includes undecided voters.
 
 These have the wrong link:
@@ -42,6 +56,8 @@ These have the wrong link:
 | Nanos, 2026-02-20 | A table on SharePoint | https://nanos.co/wp-content/uploads/2026/02/Political-Package-20260220klv038-FOR-RELEASE.pdf |
 | Nanos, 2025-12-26 | A page that doesn't exist (404) | I couldn't find it |
 | Nanos, 2025-12-19 | A page that doesn't exist (404) | I couldn't find it |
+| Abacus, 2026-07-02 | The report from August 7th to 12th 2026 | I couldn't find it |
+| Innovative, 2026-02-17, 2026-02-02, 2025-12-14, and 2025-12-01 | Files that don't exist (404) | I couldn't find them |
 | Liaison, 2026-08-22 | The report from the week before, which ends on August 15th | I couldn't find it. The numbers are the same as that week too, so check those |
 
 We only use the numbers from Nanos if Wikipedia has the same link, so fixing the first two also makes us use those reports.
@@ -115,6 +131,10 @@ are 10 pairs from Gallup between 1950 and 1988, since whole percentages without 
 
 - **Nanos, 2026-10-30, GPC and PPC.** The text of the report has 1.9 and 2.7, and its chart has 2.7 and 1.9. Wikipedia uses the
   chart. We keep Wikipedia's numbers for these two.
+- **Abacus, 2026-04-22, last day.** The report says it was from April 16th to 21st, but one of its own charts has April 22nd
+  to 26th.
+- **Liaison, the 6 polls from 2025-05-09 to 2025-07-25, link.** They all link to the report of the next poll, from August 6th to
+  8th. Its text doesn't have their numbers. Its charts are images, so the older polls could be in those.
 
 ## Polls without a source
 
@@ -134,12 +154,15 @@ are 10 pairs from Gallup between 1950 and 1988, since whole percentages without 
 These match their source, so leave them alone.
 
 - Angus Reid on 2021-04-25 adds up to 103% because of rounding.
+- Angus Reid on 2026-07-27 has a sample size of 1,769, and its report says 1,770. That's probably everyone who's decided or
+  leaning. Discord still gets a message about this one.
 - Campaign Research on 2019-10-19 and 2019-10-20, Ipsos on 2012-04-05, and Angus Reid on 2023-06-03 have a small margin of
   error, but that's what the pollster published.
 - Ipsos on 2017-03-30 and 2017-09-27, and Liaison on 2026-10-17 and 2026-10-31, really do have the same numbers.
 
 ## How these were found
 
-Discord gets a message whenever a report from Nanos doesn't match. Everything else came from checking every saved poll for its
-total, its margin of error, links that are older than the poll or shared by two polls, and repeated numbers. That doesn't find
-a wrong number that still looks normal, so there could be more in polls that aren't from Nanos.
+Discord gets a message whenever a report doesn't match. For the next election, that covers the 14 pollsters that we can read
+the reports of. Everything else came from checking every saved poll for its total, its margin of error, links that are older
+than the poll or shared by two polls, and repeated numbers. That doesn't find a wrong number that still looks normal, so there
+could be more in the older elections, and in reports that only have images.

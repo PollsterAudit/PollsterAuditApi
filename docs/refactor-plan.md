@@ -176,9 +176,53 @@ only using Wikipedia, this changed 12 polls in `/v1/`.
   the pollster before turning it off.
 - **`_saved/compared/` never has the numbers in it.** The `api` branch is public, and it also has the reports that we can't
   use. It only has the link, a hash of what Wikipedia has, and which parties are different.
-- **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 are downloaded per update, so
-  the first 17 updates catch up with the older ones. Until then, those polls have the numbers from Wikipedia.
+- **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 per pollster are downloaded per update,
+  so the first 17 updates catch up with the older ones. Until then, those polls have the numbers from Wikipedia.
 - **Problems are sent again if Discord was down**, since they stay in the file until they're fixed.
+
+These pollsters have a parser. Only Nanos gave us permission, so the others all have `compareOnly` turned on.
+
+| Pollster | What we can read |
+| --- | --- |
+| Nanos | Everything, using `nanos.js` |
+| Abacus Data, Angus Reid, EKOS, Ipsos, Leger, Mainstreet, Pallas, Pollara, Research Co. | The results and the tables |
+| Liaison | The results and the charts. 31 of its 65 polls link to a file that only has images |
+| Innovative Research | The results of 3 polls. The other 4 link to files that don't exist |
+| Red C | 2 of its 18 polls. The others link to newspapers |
+| Spark Advocacy | The results. It never has any tables |
+
+These don't have one:
+
+- **Ireland Thinks, and Ipsos B&A.** Wikipedia only links to newspapers for their polls.
+- **Kolosowski Strategies.** Its page doesn't have the results as text.
+- **About 50 pollsters that are only in older elections.** Those are finished, so there won't be any new reports.
+- **16 pollsters with only regional polls.** Reports are only compared with national results.
+
+Most of them share `reading.js`, which finds the results in the text and leaves out anything that it isn't sure about.
+
+### The other questions
+
+Reports have a lot more than who people would vote for. Each poll can have `questions`, with every answer and the results of
+every group: regions, ages, genders, incomes, education, how they voted, and anything else that's in the table.
+
+- **Only the ones from Nanos are saved and published**, in `/v2/ca/federal-46/questions.json`. That's the most important issue,
+  the preferred prime minister, and the Party Power Index.
+- **The other 13 are only read to check that it works.** The log has how many questions were found, and nothing else is kept.
+  If one of them gives permission, turn off its `compareOnly`. Reports still need the same link as on Wikipedia, like the ones
+  from Nanos. Check the results first, since some parsers leave out a party that they aren't sure about.
+- **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than one, and
+  every column needs a name. If the report has the size of each group, their average also has to match the total. The rest of
+  the poll isn't affected.
+- **A `null` value means that the report doesn't have it.** It's never changed to 0.
+
+What we don't collect:
+
+- **Trends, and changes since the last poll.** Those are from older polls, which have their own report.
+- **Two questions from Nanos.** "Accessible voters" and "Qualities of a good political leader" are repeated every week with old
+  numbers. They still mention Trudeau.
+- **Charts that are images, or that have numbers without their names.** That includes the issues from Nanos between June 6th
+  and September 5th 2025, the reports from Abacus before March 2026, and nearly everything from Innovative Research.
+- **The file for subscribers from Mainstreet.** Their pages link to it, but it isn't meant to be public.
 
 ### Failures
 
@@ -207,6 +251,7 @@ New data goes in `/v2/`:
 /v2/ca/parties.json
 /v2/ca/pollsters.json
 /v2/ca/federal-46/polls.json
+/v2/ca/federal-46/questions.json
 /v2/ca/federal-46/regions/qc.json
 ```
 
@@ -255,6 +300,9 @@ If a page with national polls fails before it was ever saved, the whole update s
 **More regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full
 tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
 doesn't use these for its regional tables, so their permission doesn't include them.
+
+**Asking the other pollsters.** 13 parsers are ready, and most of those reports have full tables by region. Their
+numbers can only be published with their permission.
 
 **Fixing Wikipedia.** Every mistake that we know of is in [wikipedia-mistakes.md](wikipedia-mistakes.md), for one large edit.
 
