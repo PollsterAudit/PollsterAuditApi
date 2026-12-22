@@ -26,6 +26,9 @@ Main endpoints:
 - [`/v1/citations.json`](https://api.pollsteraudit.ca/v1/citations.json) – Contains all citations used within this dataset
 - [`/v1/parties.json`](https://api.pollsteraudit.ca/v1/parties.json) – Contains information about all the parties found within the dataset
 - [`/v1/pollsters.json`](https://api.pollsteraudit.ca/v1/pollsters.json) – Contains information about all pollsters found within the dataset
+- [`/v2/index.json`](https://api.pollsteraudit.ca/v2/index.json) – Links to the polls of every election, using IDs for parties and pollsters. This is new, so its format can still change
+
+Every file has a schema in [`schema/`](schema).
 
 The API is automatically regenerated **every hour** via [GitHub Actions](https://github.com/PollsterAudit/PollsterAuditApi/actions), and served from the [`api` branch](https://github.com/PollsterAudit/PollsterAuditApi/tree/api).
 
@@ -38,7 +41,7 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 - 🌎 **Plans for expansion**:
     - Provincial-level polling
     - Issue-based and leadership polling
-    - Direct parsing from pollster websites (less reliance on third parties)
+    - Direct parsing from pollster websites (less reliance on third parties). Reports from Nanos are already compared with Wikipedia to find mistakes
     - Automatically updating wikipedia with polls from credible sources
 
 We prioritize **verifiable and transparent sources** and aim to include citations for all polling data.   
@@ -75,6 +78,8 @@ To run the API locally:
    npm run validate
    npm test
    ```
+
+See [the refactor plan](docs/refactor-plan.md) for how the code is split up.
 
 ---
 

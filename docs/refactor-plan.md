@@ -1,10 +1,15 @@
 # Refactor plan
 
-Written 2026-12-21. The goal is to support three things that the current code can't do: polls taken directly from
+Written 2026-12-21. The goal is to support three things that the old code couldn't do: polls taken directly from
 pollsters, regional results, and other countries. `/v1/` has to keep working the whole time, since pollsteraudit.ca
 reads it.
 
-## What's in the way
+**Phases 1 to 5 are done.** Nanos is only compared with Wikipedia so far, and there aren't any regional results yet. See
+[what's next](#whats-next).
+
+## What was in the way
+
+This is how the code worked before the refactor.
 
 **A second source would overwrite the first.** `WikipediaResolver` downloads, parses, writes `{year}/{period}.json`,
 and fills in `context.index` in one pass. If a Nanos resolver also produced polls for 2026, whichever ran last would
@@ -44,11 +49,15 @@ config/
     pollsters.json
     sources.json
 src/
-  index.js              runs the steps
+  index.js
+  update.js             runs the steps
   sources/
     Source.js           fetch() and parse(), returns polls
     wikipedia.js
     pollsters/nanos.js  one file per pollster
+  compare.js            compares the reports of a pollster with Wikipedia
+  savedPolls.js         the polls from the last update
+  alerts.js             messages to Discord
   polls/
     validate.js
     merge.js
@@ -60,28 +69,17 @@ src/
 
 ### The schemas
 
-Every JSON file has a schema in `schema/`, including the ones that don't exist yet:
+Every JSON file has a schema in `schema/`:
 
 | Directory | What it's for |
 | --- | --- |
-| `schema/config/` | The new files in `config/{country}/` |
-| `schema/data/` | A poll, and the polls that we save for each source |
+| `schema/config/` | The files in `config/{country}/` |
+| `schema/data/` | A poll, and everything that's saved in `_saved/` |
 | `schema/v1/` | What `/v1/` publishes. Never change these |
-| `schema/v2/` | What `/v2/` will publish |
+| `schema/v2/` | What `/v2/` publishes |
 | `schema/common.schema.json` | IDs, dates, links, and results, used by all of the others |
-| `schema/{parties,pollsters,sources}.schema.json` | The current config. Phase 2 deletes these |
 
-Converting the current config and all 3,646 polls to these formats, then creating `/v1/` from the result, gives the
-exact same data as the current code.
-
-A few things changed in the config, besides adding IDs:
-
-- **Elections have the periods.** Their dates were in `sources.json` as `manualTimes`.
-- **Sources have a list of `tables`.** That replaces `chunks`, `sectionTables`, `options`, and `manualTimes`.
-- **Pollsters have a `country` and `associations`.** `/v1/` gets `canadian` and `cric` from those. The country of the 12
-  pollsters that aren't Canadian has to be filled in, or set to `null`.
-
-A schema can't check everything. These need code, in phase 2 for the config and phase 3 for the polls:
+A schema can't check everything. `src/config.js` and `src/polls/validate.js` check the rest:
 
 - Every ID that a file refers to exists, and IDs are only used once.
 - IDs start with the right country, and groups of regions don't include themselves.
@@ -89,10 +87,8 @@ A schema can't check everything. These need code, in phase 2 for the config and 
 - `start` isn't after `end`, and `new` isn't more than `of`.
 - The parts of a poll's ID match its election, pollster, and end date.
 - A poll only has one result for each region.
-- Rows in `/v1/` have as many values as there are headings, each with the right type.
 
-Don't check the published `/v1/` files against the schemas until "Run api with cleanup" has been run on the fixed code.
-The older years still have mistakes in them, such as polls without a date.
+A few invalid polls are skipped and sent to Discord. The source counts as failing if there are more than 5.
 
 ### The poll object
 
@@ -155,15 +151,33 @@ The pollster's own numbers win, and Wikipedia fills in whatever is missing. Both
 but the numbers don't, keep the pollster's version and send it to Discord. Those are either a mistake on Wikipedia or
 a bug in our parser, and both are worth seeing.
 
+`merge.js` can do all of this, but only gets polls from Wikipedia for now.
+
+### Comparing reports
+
+`compareOnly` sources never change the api. `compare.js` looks for the same poll on Wikipedia, and Discord gets a message
+if any number isn't exactly the same. It doesn't use the 0.5 points from merging, since that would hide small mistakes.
+
+- **`_saved/compared/` never has the numbers in it.** The `api` branch is public and the reports are copyrighted. It only
+  has the link, a hash of what Wikipedia has, and which parties are different.
+- **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 are downloaded per update, so
+  the first 11 updates catch up with the older ones.
+- **Problems are sent again if Discord was down**, since they stay in the file until they're fixed.
+
 ### Failures
 
 Save the parsed polls for each source under `_saved/` in the `api` branch. When a source fails, use its last saved
-polls and send an alert. The run only stops if there's nothing saved for that source, or if validation fails after
-merging.
+polls and send a single alert. The run only stops if there's nothing saved for that source, or if a published file
+doesn't match its schema.
 
 Saved polls include a hash of the config that the parser used and a parser version. That includes the pollster names,
 otherwise adding a pollster wouldn't fix its older polls. Locked years are reused only while both still
 match. That replaces the cleanup workflow for normal fixes.
+
+The first update after merging this has nothing saved, so it downloads all 27 pages. That also corrects the mistakes in
+the older years.
+
+The folder can't be called `_data`, since GitHub Pages would load all of it while building the website.
 
 ### API versions
 
@@ -187,47 +201,60 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 
 ## Phases
 
-Each one can be merged on its own. Phases 1 to 3 don't change `/v1/` at all, and the way to check that is comparing the
-output files before and after.
+1. **Saved pages as tests.** Done. `test/pages/` has a trimmed copy of each page, and `test/expected/` has their output.
+2. **IDs and countries.** Done. The config is in `config/ca/`, and gets checked before every update.
+3. **Split the steps.** Done. `/v1/` is exactly the same as before.
+4. **First pollster.** Nanos is being compared. Its numbers aren't published yet.
+5. **`/v2/` and regions.** `/v2/` is done, and publishes regional results as soon as a source has them. None do.
+6. **Second country.** Not started.
 
-1. **Saved pages as tests.** Add a trimmed copy of each Wikipedia page and its expected output to the repo. Everything
-   after this depends on it.
-2. **IDs and countries.** Move the config into `config/ca/`, add `elections.json`, and give parties and pollsters IDs.
-   Check at startup that every reference between the files exists. The current resolver keeps working, but has to read
-   `tables` and the periods from the new files. `/v1/parties.json` and `/v1/pollsters.json` leave out the new fields.
-3. **Split the steps.** Move parsing out of `WikipediaResolver` so that it returns polls, then add `validate`, `merge`
-   (one source, so it does nothing yet), and `publish/v1.js`. `SourceResolver` and its callbacks go away. Find columns
-   using the table's header row instead of a fixed order, now that every table is checked against it. Column order
-   then leaves the config, except for the order that `/v1/` publishes. Add the saved polls, hashes, and alerts for
-   failing sources last, since those change what happens when something breaks.
-4. **First pollster.** Start with a single one, and run it for a few weeks where it only reports differences with
-   Wikipedia. Let its numbers win after that.
-5. **`/v2/` and regions.** Publish regional results from that pollster. Move the website to `/v2/` when it needs them.
-6. **Second country.** Choose one that has similar Wikipedia tables. If it needs changes outside of `config/` and a
-   source file, phase 2 missed something.
+## What's next
 
-For phase 4 I'd start with Nanos. It has 85 of the 272 polls for the current election, 83 of those link to nanos.co,
-and since they're rolling polls they test the hardest part of merging. Abacus is the backup, with 42 polls and nearly
-all of them on its own website. I haven't looked at how either one formats its files, so check that first.
+**Regional results.** The weekly reports from Nanos only have a few charts by region. Their posts link to the full tables
+on SharePoint, which I haven't opened. Nanos also sells a data portal with regional numbers, so ask them before
+republishing any of this.
+
+**Using the numbers from Nanos.** Run the comparison for a few weeks first. Turning off `compareOnly` needs a `Source` that
+returns its polls, and `update.js` has to give those to `mergePolls`. It also makes their numbers public.
+
+**Second country.** Choose one that has similar Wikipedia tables. If it needs changes outside of `config/` and a source
+file, phase 2 missed something. The landing pages still only mention Canada.
+
+### Nanos compared with Wikipedia
+
+On December 21st 2026, 42 of the 51 national reports matched exactly. These didn't:
+
+| Poll | What Wikipedia should change |
+| --- | --- |
+| 2026-12-11 | GPC and PPC are swapped |
+| 2026-12-04 | Margin of error |
+| 2026-11-27 | Margin of error, PPC |
+| 2026-11-06 | Sample size |
+| 2026-10-30 | NDP. The report itself has GPC and PPC swapped between its text and its chart |
+| 2026-10-23 | GPC and PPC are swapped |
+| 2026-10-16 | PPC |
+| 2026-03-13 | LPC |
+| 2026-02-27 | BQ and GPC are swapped |
+
+Only reports that a post on nanos.co links to are used. For most of 2025 the posts don't link to one.
 
 ## Decisions for you
 
-- **Can we republish regional tables?** Wikipedia's content has a clear license. Pollster PDFs usually don't, so check
-  the terms of the first pollster before phase 4.
-- **Which pollster is first?** See above.
-- **Should `/v1/` ever go away?** I'd keep it, since it's a small file once `publish/` exists. Other people may be
-  using it.
+- **Can we republish regional tables?** Wikipedia's content has a clear license. The reports from Nanos say that they're
+  copyrighted.
+- **Should `/v1/` ever go away?** I'd keep it, since it's a small file. Other people may be using it.
 
 ## Smaller things that are left
 
-- Polling methods have 30 different spellings, such as `online` and `Online`. The website has its own
-  list to combine the common ones. Normalize them in phase 3, but only publish the result in `/v2/`.
 - Offline sources have no citation. Their newspaper and date are on Wikipedia and could be published in `/v2/`.
 - The 2006 poll from Strategic Counsel on January 10th has a margin of error of 1500. That's a mistake on Wikipedia,
   the sample size is in the wrong column. It should be fixed there.
 - The Nanos poll from June 12th 2026 links to an article on abacusdata.ca. That comes from Wikipedia, so check it there.
 - `28-29` for the PCs in October 1972 is published as `28`.
 - `2026` only has a pre-campaign period. The campaign has to be added to the config when the election is called.
-- `market opinion research` is ignored in `PollsterAlerts.js`. It's a real pollster and should be in `pollsters.json`.
+- Market Opinion Research has one poll from 1972 and isn't in `pollsters.json`, so Discord gets an alert for it once. It was
+  based in Detroit, but I couldn't find out if it still exists.
+- `country` is `null` for Complan, Comquest, crt telephone interviewing systems, Delphi Polling, GPC P.A., and Pluriel
+  Research.
 - `npm audit` still reports 8 issues that all come from cheerio, which has no fixed version yet. We only parse pages
   from Wikipedia, so the risk is low.
