@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { hasHandler } from "./compare.js";
+import { hasHandler, needsUrl } from "./compare.js";
 import { throwErrors, validateSchema } from "./schemas.js";
 import { normalizePollingFirmName } from "./utils.mjs";
 
@@ -127,6 +127,8 @@ export function getConfigErrors({ country, elections, parties, pollsters, source
             checkExists(pollsterIds, source.pollster, "pollster", source.name);
             if (!hasHandler(source.pollster)) {
                 errors.push(`There's no parser for the ${source.name}`);
+            } else if (needsUrl(source.pollster) !== Boolean(source.url)) {
+                errors.push(`The ${source.name} ${source.url ? "doesn't use a url" : "needs a url"}`);
             }
         }
         const periods = elections.find(election => election.id === source.election)?.periods ?? [];

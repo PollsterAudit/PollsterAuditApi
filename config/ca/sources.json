@@ -2532,6 +2532,66 @@
         "url": "https://nanos.co/wp-json/wp/v2/posts?categories=70&per_page=100&_fields=content",
         "election": "ca-federal-46",
         "compareOnly": false
+      },
+      {
+        "pollster": "abacus-data",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "angus-reid",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "ekos",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "innovative-research",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "ipsos",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "leger",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "liaison-strategies",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "mainstreet-research",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "pallas-data",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "pollara",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "research-co",
+        "election": "ca-federal-46",
+        "compareOnly": true
+      },
+      {
+        "pollster": "spark-advocacy",
+        "election": "ca-federal-46",
+        "compareOnly": true
       }
     ]
   }

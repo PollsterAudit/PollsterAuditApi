@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import axios from "axios";
-import { compareWithReports, getComparedPath } from "../src/compare.js";
+import { compareWithReports, getComparedPath, handlers } from "../src/compare.js";
 import { loadConfig } from "../src/config.js";
 import { mergePolls } from "../src/polls/merge.js";
 import { getSchemaErrors } from "../src/schemas.js";
@@ -50,7 +50,7 @@ function setup(t, usedSource = source) {
         const alerts = [];
         const { files, polls: reportPolls } = await compareWithReports(usedSource, config, polls, { apiDir }, alerts);
         for (const [name, data] of files) {
-            const schema = name === getComparedPath(source) ? "data/compared" : "data/saved-polls";
+            const schema = name === getComparedPath(usedSource) ? "data/compared" : "data/saved-polls";
             assert.deepEqual(getSchemaErrors(schema, data), []);
             fs.mkdirSync(path.dirname(`${apiDir}${name}`), { recursive: true });
             fs.writeFileSync(`${apiDir}${name}.json`, JSON.stringify(data));
@@ -223,4 +223,33 @@ test("reports that are only linked on wikipedia are used too", async t => {
     assert.deepEqual(second.alerts.map(alert => alert.text), [`Unable to read a report from Nanos: ${dead}`]);
     assert.deepEqual((await compare(polls.toSpliced(2, 1), reports)).alerts, []);
     assert.equal(inPosts.mock.callCount(), 3);
+});
+
+test("handlers without a list of reports only follow the links on wikipedia", async t => {
+    const link = "https://abacusdata.ca/a/";
+    const other = "https://abacusdata.ca/b/";
+    const linked = { pollster: "abacus-data", election: "ca-federal-46", compareOnly: true };
+    const compare = setup(t, linked);
+    const report = { end: "2026-12-11", sample: 1043, marginOfError: 3.04, parties: { "ca-lpc": 40, "ca-cpc": 30 }, chart: null };
+    const parse = t.mock.method(handlers["abacus-data"], "parse", async () => report);
+    const createPoll = (end, url, result) => ({ ...createFullPoll(result, end, url), pollster: "abacus-data" });
+    const page = { [link]: ["A page"], [other]: ["A page"] };
+    // Two polls have the same link, so this only compares the one with the same date. Rounding isn't a mistake either
+    const same = await compare([createPoll("2026-12-04", link, { sample: 5 }), createPoll("2026-12-11", link)], page);
+    assert.deepEqual([same.downloads, same.reports[0].status, same.alerts], [[link], "same", []]);
+    // Nothing is saved or used, even though the link and date match
+    assert.deepEqual([same.files.length, same.polls], [1, []]);
+    assert.ok(!/1043|40\.1/.test(JSON.stringify(same.files)));
+    // The link says which poll it is, so a wrong date is found too
+    const wrongDate = await compare([createPoll("2026-12-14", link), createPoll("2026-12-11", null)], page);
+    assert.deepEqual(wrongDate.reports[0].differences, ["date"]);
+    // Anything the report doesn't have isn't compared
+    parse.mock.mockImplementation(async () => ({ ...report, end: null, sample: null, marginOfError: null, parties: { "ca-lpc": 41 } }));
+    const partial = await compare([createPoll("2026-12-11", other)], page);
+    assert.deepEqual(partial.reports.map(({ url, end, differences }) => [url, end, differences]), [[other, null, ["ca-lpc"]]]);
+    // Reports that only have images are never downloaded again, and there's nothing to fix
+    parse.mock.mockImplementation(async () => null);
+    const images = await compare([createPoll("2026-12-11", link)], page);
+    assert.deepEqual([images.reports[0].status, images.alerts], ["images", []]);
+    assert.deepEqual((await compare([createPoll("2026-12-11", link)], page)).downloads, []);
 });

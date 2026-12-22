@@ -46,7 +46,7 @@
             "minimum": 1
           },
           "end": {
-            "description": "The last day of the poll, or null if we can't read the report",
+            "description": "The last day of the poll, or null if the report doesn't say it, or we can't read it",
             "anyOf": [
               {
                 "type": "null"
@@ -69,13 +69,14 @@
             ]
           },
           "status": {
-            "description": "pending means that Wikipedia doesn't have this poll yet",
+            "description": "pending means that Wikipedia doesn't have this poll yet, and images that the report has no text",
             "type": "string",
             "enum": [
               "same",
               "different",
               "pending",
-              "unreadable"
+              "unreadable",
+              "images"
             ]
           },
           "differences": {

@@ -6,7 +6,7 @@ import path from "node:path";
 import axios from "axios";
 import { loadConfig } from "../src/config.js";
 import { update } from "../src/update.js";
-import { nanos } from "../src/sources/pollsters/nanos.js";
+import { handlers } from "../src/compare.js";
 import { getPages } from "./pages/pages.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
@@ -44,7 +44,8 @@ function setup(t) {
     for (const method of ["log", "warn", "error"]) {
         t.mock.method(console, method, () => {});
     }
-    t.mock.method(nanos, "isReport", url => url === reportUrl); // Not the real ones that Wikipedia links to
+    Object.values(handlers).forEach(handler =>
+        t.mock.method(handler, "isReport", url => url === reportUrl && handler.id === "nanos")); // Not the real ones that Wikipedia links to
     const run = async (output, api = "missing", { failing = [], edit = html => html, getReport = getPendingReport } = {}) => {
         const requests = [];
         const messages = [];

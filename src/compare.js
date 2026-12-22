@@ -1,6 +1,19 @@
 import { createHash } from "node:crypto";
 import { getSchemaErrors, validateSchema } from "./schemas.js";
+import { abacusData } from "./sources/pollsters/abacusData.js";
+import { angusReid } from "./sources/pollsters/angusReid.js";
+import { ekos } from "./sources/pollsters/ekos.js";
+import { innovativeResearch } from "./sources/pollsters/innovativeResearch.js";
+import { ipsos } from "./sources/pollsters/ipsos.js";
+import { leger } from "./sources/pollsters/leger.js";
+import { liaisonStrategies } from "./sources/pollsters/liaisonStrategies.js";
+import { mainstreetResearch } from "./sources/pollsters/mainstreetResearch.js";
 import { nanos } from "./sources/pollsters/nanos.js";
+import { pallasData } from "./sources/pollsters/pallasData.js";
+import { pollara } from "./sources/pollsters/pollara.js";
+import { redC } from "./sources/pollsters/redC.js";
+import { researchCo } from "./sources/pollsters/researchCo.js";
+import { sparkAdvocacy } from "./sources/pollsters/sparkAdvocacy.js";
 import { assignIds, getMainResult, getPeriod } from "./polls/polls.js";
 import { getPollErrors } from "./polls/validate.js";
 import { createSavedPolls, getSavedPath, loadSavedPolls } from "./savedPolls.js";
@@ -8,7 +21,8 @@ import { getJsonFile, toIsoDate } from "./utils.mjs";
 
 const maxDownloads = 5; // Per update. The first ones catch up with the older reports
 
-const handlers = { nanos };
+export const handlers = Object.fromEntries([nanos, abacusData, angusReid, ekos, innovativeResearch, ipsos, leger, liaisonStrategies,
+    mainstreetResearch, pallasData, pollara, redC, researchCo, sparkAdvocacy].map(handler => [handler.id, handler]));
 
 // What's needed to save the polls of a handler
 function toSource(handler) {
@@ -59,24 +73,34 @@ function hashResult(poll, result) {
     return createHash("sha256").update(JSON.stringify([poll.dates.end, sample, marginOfError, parties])).digest("hex");
 }
 
+// Whether a number is the same. Some only round it differently - E.x. ±3.09 and ±3.1, or 35.5% and 36%
+function isSame(key, onWikipedia, inReport, isRounded) {
+    if (onWikipedia === null || onWikipedia === inReport) {
+        return onWikipedia === inReport;
+    }
+    const difference = Math.abs(onWikipedia - inReport) - 1e-9;
+    return key === "marginOfError" ? difference < 0.05 : key !== "sample" && isRounded && difference <= 0.5;
+}
+
 /**
- * Compares a report with the same poll on Wikipedia. The numbers have to be exactly the same
+ * Compares a report with the same poll on Wikipedia. Anything that the report doesn't mention isn't compared
  *
  * @return what's different, and which of those the report itself isn't clear about
  */
 export function compareReport(report, poll, result) {
     const differences = [];
     const unclear = [];
-    if (poll.dates.end !== report.end) {
+    if (report.end !== null && poll.dates.end !== report.end) {
         differences.push("date");
     }
     for (const key of ["sample", "marginOfError"]) {
-        if (result[key] !== report[key]) {
+        if (report[key] !== null && !isSame(key, result[key], report[key])) {
             differences.push(key);
         }
     }
+    const isRounded = Object.values(report.parties).every(Number.isInteger); // The tables can be more precise
     for (const id in report.parties) {
-        if (result.parties[id] !== report.parties[id]) {
+        if (!isSame(id, result.parties[id], report.parties[id], isRounded)) {
             const isClear = !report.chart || report.chart[id] === report.parties[id];
             (isClear ? differences : unclear).push(id);
         }
@@ -110,6 +134,7 @@ function getAlerts(source, name, reports, config) {
 /**
  * Compares the reports of a pollster with the polls that we got from Wikipedia. Unless the source is only compared, the
  * numbers of a report are used for as long as Wikipedia links to that same file for a poll on the same day. <br>
+ * Without a getReports, a handler only follows the links on Wikipedia. <br>
  * Only downloads new reports, and the ones where Wikipedia has changed. This never throws, since the update doesn't
  * depend on it.
  *
@@ -124,11 +149,15 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
     const saved = loadCompared(source, apiDir);
     const compared = new Map(saved.map(report => [report.url, report]));
     const candidates = polls.filter(poll => poll.pollster === source.pollster && getMainResult(poll, election));
-    const findPoll = (url, end) => candidates.find(poll => poll.dates.end === end) ??
-        candidates.find(poll => poll.sources.some(({ citation }) => citation?.url === url));
+    const isLinked = (poll, url) => poll.sources.some(({ citation }) => citation?.url === url);
+    const findPoll = (url, end) => {
+        const citing = candidates.filter(poll => isLinked(poll, url));
+        return citing.find(poll => poll.dates.end === end) ??
+            (handler.getReports && candidates.find(poll => poll.dates.end === end)) ??
+            (citing.length === 1 ? citing[0] : undefined); // Otherwise it could be for any of them
+    };
     // Pollsters only let us use the reports that Wikipedia links to. This is checked on every update, since links can change
-    const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end &&
-        poll.sources.some(({ citation }) => citation?.url === url));
+    const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end && isLinked(poll, url));
     // The polls that the last updates got from the reports. Without them, the reports are downloaded again
     const savedPolls = source.compareOnly ? null : loadSavedPolls(toSource(handler), source, config, apiDir);
     const reportPolls = new Map((savedPolls?.isCurrent ? savedPolls.data.polls : [])
@@ -143,16 +172,16 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
     try {
         const cited = candidates.flatMap(poll => poll.sources.map(({ citation }) => citation?.url))
             .filter(url => url && handler.isReport(url));
-        const linked = new Set([...await handler.getReports(source), ...cited]); // The posts only go back a year
+        const linked = new Set([...await handler.getReports?.(source) ?? [], ...cited]); // The posts only go back a year
         // Otherwise there would still be an alert for a link that was fixed
-        [...compared.values()].filter(report => report.status === "unreadable" && !linked.has(report.url))
+        [...compared.values()].filter(({ url, status }) => !linked.has(url) && (status === "unreadable" || !handler.getReports))
             .forEach(report => compared.delete(report.url));
         const urls = [...new Set([...linked, ...compared.keys()])];
         const isDone = url => {
             const report = compared.get(url);
             // Nothing on Wikipedia changes whether we can read it
             return report && report.parserVersion === handler.parserVersion &&
-                (report.status === "unreadable" || (report.wikipediaHash === getHash(findPoll(url, report.end)) &&
+                (["unreadable", "images"].includes(report.status) || (report.wikipediaHash === getHash(findPoll(url, report.end)) &&
                     (!canUse(url, report.end) || hasPoll(report.end))));
         };
         for (const url of urls.filter(url => !isDone(url)).slice(0, maxDownloads)) {
@@ -172,6 +201,10 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
             }
             try {
                 const report = await handler.parse(file, url);
+                if (!report) {
+                    compared.set(url, { ...base, status: "images" });
+                    continue;
+                }
                 const poll = findPoll(url, report.end);
                 const result = poll ? compareReport(report, poll, getMainResult(poll, election)) : {};
                 if (canUse(url, report.end)) {
@@ -218,4 +251,11 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
 
 export function hasHandler(pollster) {
     return Object.hasOwn(handlers, pollster);
+}
+
+/**
+ * Checks if a handler finds the reports on a page from the config, instead of only following the links on Wikipedia
+ */
+export function needsUrl(pollster) {
+    return Boolean(handlers[pollster].getReports);
 }

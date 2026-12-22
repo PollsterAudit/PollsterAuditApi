@@ -105,13 +105,12 @@
           }
         },
         "pollsters": {
-          "description": "Pages from the pollsters themselves. How to read one is up to its parser, since they all use different formats",
+          "description": "The reports from the pollsters themselves. How to read one is up to its parser, since they all use different formats",
           "type": "array",
           "items": {
             "type": "object",
             "required": [
               "pollster",
-              "url",
               "election",
               "compareOnly"
             ],
@@ -126,7 +125,7 @@
                 ]
               },
               "url": {
-                "description": "The page to get the polls from",
+                "description": "The page to find the reports on. Leave this out if the parser only follows the links on Wikipedia",
                 "allOf": [
                   {
                     "$ref": "../common.schema.json#/definitions/url"
