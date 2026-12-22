@@ -95,7 +95,11 @@ export const nanos = {
     async getReports(source) {
         const { data } = await axios.get(source.url, { timeout: 30000, headers: { "User-Agent": userAgent } });
         const links = data.flatMap(post => [...post.content.rendered.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
-        return [...new Set(links)].filter(url => reportUrl.test(url) && !/special|convention/i.test(url));
+        const urls = [...new Set(links)].filter(url => reportUrl.test(url) && !/special|convention/i.test(url));
+        if (urls.length === 0) {
+            throw new Error("No reports found"); // They probably moved
+        }
+        return urls;
     },
 
     async downloadReport(url) {

@@ -27,6 +27,11 @@ function assertSameFiles(directory, expectedDirectory) {
     }
 }
 
+// A report that Wikipedia doesn't have yet, so there's nothing to compare
+const reportUrl = "https://nanos.co/wp-content/uploads/2026/12/a.pdf";
+const getPosts = () => [{ content: { rendered: `<a href="${reportUrl}">` } }];
+const getPendingReport = url => url === reportUrl ? createPdf(createReport({ date: "December 31, 2026" })) : getPosts();
+
 // Creates a function that runs an update using the saved pages, and returns what it did
 function setup(t) {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-update-")) + "/";
@@ -34,7 +39,7 @@ function setup(t) {
     for (const method of ["log", "warn", "error"]) {
         t.mock.method(console, method, () => {});
     }
-    const run = async (output, api = "missing", { failing = [], edit = html => html, getReport = () => [] } = {}) => {
+    const run = async (output, api = "missing", { failing = [], edit = html => html, getReport = getPendingReport } = {}) => {
         const requests = [];
         const messages = [];
         t.mock.method(axios, "get", async url => {
@@ -110,17 +115,17 @@ test("a source that stops working uses the saved polls, and is only sent to disc
 
 test("reports from pollsters are compared, but never change the api", async t => {
     const run = setup(t);
-    const url = "https://nanos.co/wp-content/uploads/2026/12/a.pdf";
-    const getReport = requested => requested === url ? createPdf(createReport()) :
-        [{ content: { rendered: `<a href="${url}">` } }];
-    const first = await run("first");
+    const getReport = url => url === reportUrl ? createPdf(createReport()) : getPosts();
+    // The website of a pollster being down can't stop the update
+    const fail = () => { throw new Error("Request failed"); };
+    const first = await run("first", "missing", { getReport: fail });
+    assert.ok(first.embeds.some(embed => embed.description === "• ca-federal-46/nanos: Request failed"));
     const second = await run("second", "first", { getReport });
     assert.equal(second.embeds.length, 1);
     assert.match(second.embeds[0].description, /^• Nanos, 2026-12-11: Wikipedia has another /);
     assertSameFiles(second.outputDir + "v1", first.outputDir + "v1");
     assert.deepEqual((await run("third", "second", { getReport })).embeds, []);
-    // The website of a pollster being down can't stop the update
-    const fourth = await run("fourth", "third", { getReport: () => { throw new Error("Request failed"); } });
+    const fourth = await run("fourth", "third", { getReport: fail });
     assert.deepEqual(fourth.embeds.map(embed => embed.description), ["• ca-federal-46/nanos: Request failed"]);
     assertSameFiles(fourth.outputDir + "v1", first.outputDir + "v1");
 });

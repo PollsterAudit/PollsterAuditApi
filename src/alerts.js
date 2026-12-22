@@ -1,7 +1,9 @@
 import axios from "axios";
 import { getJsonFile } from "./utils.mjs";
 
-const maxLength = 4000; // Discord doesn't allow more than 4096 characters
+// Discord doesn't allow more than 4096 characters per embed, and 6000 for the whole message
+const maxLength = 4000;
+const maxTotalLength = 5500;
 
 // The kinds of alerts, in the order that they're shown
 const types = {
@@ -11,7 +13,7 @@ const types = {
     "conflict": { title: "Polls that don't match" }
 };
 
-function createEmbed(type, alerts) {
+function createEmbed(type, alerts, maxLength) {
     let description = "";
     for (const [i, alert] of alerts.entries()) {
         const line = `• ${alert.text}\n`;
@@ -26,11 +28,12 @@ function createEmbed(type, alerts) {
 
 function createMessage(alerts) {
     const found = Object.keys(types).filter(type => alerts.some(alert => alert.type === type));
+    const length = Math.min(maxLength, Math.floor(maxTotalLength / found.length));
     return {
         username: "Auditor",
         avatar_url: "https://pollsteraudit.ca/assets/favicon/PollsterAudit_Logo.png",
         content: found.map(type => types[type].content ?? "").join("").trim(),
-        embeds: found.map(type => createEmbed(type, alerts.filter(alert => alert.type === type)))
+        embeds: found.map(type => createEmbed(type, alerts.filter(alert => alert.type === type), length))
     };
 }
 

@@ -13,8 +13,12 @@ export function getComparedPath(source) {
 }
 
 function loadCompared(source, apiDir) {
-    const saved = getJsonFile(`${apiDir}${getComparedPath(source)}.json`);
-    return saved && getSchemaErrors("data/compared", saved).length === 0 ? saved.reports : [];
+    try {
+        const saved = getJsonFile(`${apiDir}${getComparedPath(source)}.json`);
+        return saved && getSchemaErrors("data/compared", saved).length === 0 ? saved.reports : [];
+    } catch {
+        return []; // Invalid json. The reports just get compared again
+    }
 }
 
 function hashResult(poll, result) {

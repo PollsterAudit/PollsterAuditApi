@@ -43,6 +43,11 @@ test("long messages are cut off, since discord would reject them", async t => {
     const { description } = (await run(t, alerts, [])).messages[0].embeds[0];
     assert.ok(description.length <= 4096);
     assert.match(description, /\.\.\. and \d+ more$/);
+    // The whole message also has a limit
+    const types = ["pollster", "source", "poll", "conflict"];
+    const { embeds } = (await run(t, types.flatMap(type => alerts.map(alert => ({ ...alert, type }))), [])).messages[0];
+    assert.equal(embeds.length, 4);
+    assert.ok(embeds.reduce((total, embed) => total + embed.title.length + embed.description.length, 0) <= 6000);
 });
 
 test("discord being down doesn't stop the update, and gets retried", async t => {

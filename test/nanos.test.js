@@ -50,8 +50,13 @@ test("only national reports that nanos links to are used", async t => {
         "https://nanosresearch.sharepoint.com/table", folder + "b.pdf", folder + "b.pdf", "https://example.com/c.pdf",
         folder + "Special-Quebec.pdf", folder + "a-CONVENTION.pdf", folder + "a.pdf"
     ];
-    t.mock.method(axios, "get", async () => ({
+    const mock = links => t.mock.method(axios, "get", async () => ({
         data: links.map(link => ({ content: { rendered: `<p><a href="${link}">here</a></p>` } }))
     }));
-    assert.deepEqual(await nanos.getReports({ url: "https://nanos.co/" }), [folder + "b.pdf", folder + "a.pdf"]);
+    const source = { url: "https://nanos.co/" };
+    mock(links);
+    assert.deepEqual(await nanos.getReports(source), [folder + "b.pdf", folder + "a.pdf"]);
+    // Otherwise nobody would notice that they moved
+    mock(links.slice(0, 1));
+    await assert.rejects(nanos.getReports(source), /No reports found/);
 });

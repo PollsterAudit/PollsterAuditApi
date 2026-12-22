@@ -134,3 +134,13 @@ test("never throws, and keeps the results when the website is down", async t => 
     assert.deepEqual(failed.reports, reports);
     assert.deepEqual(failed.alerts.map(alert => alert.type), ["source", "conflict"]);
 });
+
+test("a saved file that can't be read is ignored", async t => {
+    const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-compare-")) + "/";
+    t.after(() => fs.rmSync(apiDir, { recursive: true }));
+    const file = `${apiDir}${getComparedPath(source)}.json`;
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "{");
+    t.mock.method(axios, "get", async () => { throw new Error("Request failed"); });
+    assert.deepEqual((await compareWithReports(source, config, [], { apiDir }, [])).reports, []);
+});
