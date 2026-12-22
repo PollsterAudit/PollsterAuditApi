@@ -28,7 +28,7 @@ function createPoll(handler, report, url, election) {
         period: getPeriod(election, report.end),
         pollster: handler.id,
         dates: { start: null, end: report.end, precision: "day" },
-        methods: handler.methods,
+        methods: report.methods,
         rolling: handler.rolling,
         results: [{
             region: election.region,
@@ -108,12 +108,13 @@ function getAlerts(source, name, reports, config) {
 }
 
 /**
- * Compares the reports of a pollster with the polls that we got from Wikipedia. <br>
+ * Compares the reports of a pollster with the polls that we got from Wikipedia. Unless the source is only compared, the
+ * numbers of a report are used for as long as Wikipedia links to that same file for a poll on the same day. <br>
  * Only downloads new reports, and the ones where Wikipedia has changed. This never throws, since the update doesn't
  * depend on it.
  *
- * @return the files to save, and the polls from the reports. There are no polls if the source is only compared, and their
- * numbers aren't in the files either. Problems stay in there until they're fixed, so an alert that couldn't be sent isn't
+ * @return the files to save, and the polls from the reports that can be used. The numbers of the other ones aren't in the
+ * files either. Problems stay in there until they're fixed, so an alert that couldn't be sent isn't
  * lost
  */
 export async function compareWithReports(source, config, polls, { apiDir }, alerts) {
@@ -125,10 +126,14 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
     const candidates = polls.filter(poll => poll.pollster === source.pollster && getMainResult(poll, election));
     const findPoll = (url, end) => candidates.find(poll => poll.dates.end === end) ??
         candidates.find(poll => poll.sources.some(({ citation }) => citation?.url === url));
+    // Pollsters only let us use the reports that Wikipedia links to. This is checked on every update, since links can change
+    const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end &&
+        poll.sources.some(({ citation }) => citation?.url === url));
     // The polls that the last updates got from the reports. Without them, the reports are downloaded again
     const savedPolls = source.compareOnly ? null : loadSavedPolls(toSource(handler), source, config, apiDir);
     const reportPolls = new Map((savedPolls?.isCurrent ? savedPolls.data.polls : [])
-        .map(({ id, ...poll }) => [poll.sources[0].url, poll]));
+        .map(({ id, ...poll }) => [poll.sources[0].url, poll])
+        .filter(([url, poll]) => canUse(url, poll.dates.end)));
     const hasPoll = end => [...reportPolls.values()].some(poll => poll.dates.end === end);
     const getHash = poll => poll ? hashResult(poll, getMainResult(poll, election)) : null;
 
@@ -136,30 +141,40 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
         alerts.push({ type: "source", id, text: `${id}: ${error.message}` });
     };
     try {
-        const urls = [...new Set([...await handler.getReports(source), ...compared.keys()])];
+        const cited = candidates.flatMap(poll => poll.sources.map(({ citation }) => citation?.url))
+            .filter(url => url && handler.isReport(url));
+        const linked = new Set([...await handler.getReports(source), ...cited]); // The posts only go back a year
+        // Otherwise there would still be an alert for a link that was fixed
+        [...compared.values()].filter(report => report.status === "unreadable" && !linked.has(report.url))
+            .forEach(report => compared.delete(report.url));
+        const urls = [...new Set([...linked, ...compared.keys()])];
         const isDone = url => {
             const report = compared.get(url);
             // Nothing on Wikipedia changes whether we can read it
             return report && report.parserVersion === handler.parserVersion &&
                 (report.status === "unreadable" || (report.wikipediaHash === getHash(findPoll(url, report.end)) &&
-                    (source.compareOnly || hasPoll(report.end))));
+                    (!canUse(url, report.end) || hasPoll(report.end))));
         };
         for (const url of urls.filter(url => !isDone(url)).slice(0, maxDownloads)) {
             console.log(`Comparing ${url}`);
+            const base = { url, parserVersion: handler.parserVersion, end: null, wikipediaHash: null,
+                differences: [], unclear: [] };
             let file;
             try {
                 file = await handler.downloadReport(url);
             } catch (error) {
-                fail(error);
-                continue; // Not saved, so the next update tries again
+                if ([404, 410].includes(error.response?.status)) {
+                    compared.set(url, { ...base, status: "unreadable" }); // A dead link
+                } else {
+                    fail(error); // Not saved, so the next update tries again
+                }
+                continue;
             }
-            const base = { url, parserVersion: handler.parserVersion, end: null, wikipediaHash: null,
-                differences: [], unclear: [] };
             try {
                 const report = await handler.parse(file, url);
                 const poll = findPoll(url, report.end);
                 const result = poll ? compareReport(report, poll, getMainResult(poll, election)) : {};
-                if (!source.compareOnly) {
+                if (canUse(url, report.end)) {
                     reportPolls.set(url, createPoll(handler, report, url, election));
                 }
                 const isSame = !result.differences?.length && !result.unclear?.length;

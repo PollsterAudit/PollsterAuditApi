@@ -146,7 +146,7 @@
                 "type": "boolean"
               },
               "compareOnly": {
-                "description": "If the polls are only compared with the ones from Wikipedia, and the differences sent to Discord. Otherwise their numbers replace the ones from Wikipedia, which makes them public. Make sure that we're allowed to do that",
+                "description": "If the polls are only compared with the ones from Wikipedia, and the differences sent to Discord. Otherwise their numbers replace the ones from Wikipedia, but only while Wikipedia links to the same report. Make sure that the pollster allows it",
                 "type": "boolean"
               }
             }

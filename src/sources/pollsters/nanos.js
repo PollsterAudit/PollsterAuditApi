@@ -1,6 +1,6 @@
 import axios from "axios";
 import { extractText, getDocumentProxy } from "unpdf";
-import { parseCleanFloat, parseDate, toIsoDate, userAgent } from "../../utils.mjs";
+import { parseCleanFloat, parseDate, parseMethods, toIsoDate, userAgent } from "../../utils.mjs";
 
 const reportUrl = /^https:\/\/nanos\.co\/wp-content\/uploads\/(\d{4})\/(\d{2})\/[^/]+\.pdf$/;
 
@@ -9,9 +9,9 @@ const parties = {
     "ca-lpc": /Liberals at (\d+\.\d)/g,
     "ca-cpc": /Conservatives at (\d+\.\d)/g,
     "ca-ndp": /NDP at (\d+\.\d)/g,
-    "ca-bq": /Bloc at (\d+\.\d)/g,
+    "ca-bq": /(?:Bloc|BQ) at (\d+\.\d)/g,
     "ca-gpc": /Greens?(?: Party)? at (\d+\.\d)/g,
-    "ca-ppc": /People.?s Party at (\d+\.\d)/g
+    "ca-ppc": /People.?s Party(?: of Canada \(PPC\))? at (\d+\.\d)/g
 };
 // The order that the chart has them in
 const chartOrder = Object.keys(parties);
@@ -72,6 +72,8 @@ export function parseReport(pages, url) {
     }
     return {
         end: toIsoDate(end),
+        // The first reports after the 2025 election were a "hybrid telephone and online random survey"
+        methods: parseMethods(text.match(/RDD dual frame (.{0,60}?) survey/)?.[1]),
         sample: parseCleanFloat(details[3]),
         marginOfError: Number(details[4]),
         parties: results,
@@ -80,24 +82,31 @@ export function parseReport(pages, url) {
 }
 
 /**
- * Nanos Research publishes a report every week, with 4 weeks of telephone interviews. <br>
- * Only uses the reports that they link to from their public posts. They're copyrighted, and there are also reports for
- * subscribers. So never save the reports or their numbers, and never look for files that aren't linked.
+ * Nanos Research publishes a report every week, with 4 weeks of interviews. <br>
+ * They're copyrighted, but Nanos said on 2026-12-22 that we can use their data as long as it's from the same link as on
+ * Wikipedia. compare.js checks that. The numbers from any other report can only be compared, so never save those. <br>
+ * There are also reports for subscribers, so never look for files that aren't linked.
  */
 export const nanos = {
     id: "nanos",
     name: "Nanos",
-    methods: ["telephone"],
     rolling: { new: 1, of: 4 },
-    parserVersion: 1, // Increase this whenever parseReport changes, so that every report gets compared again
+    parserVersion: 2, // Increase this whenever parseReport changes, so that every report gets compared again
 
     /**
-     * Gets the urls of the national reports, from newest to oldest
+     * Checks if this is the url of a national report. Wikipedia also links to other things, such as SharePoint
+     */
+    isReport(url) {
+        return reportUrl.test(url) && !/special|convention/i.test(url);
+    },
+
+    /**
+     * Gets the urls of the national reports in their posts, from newest to oldest
      */
     async getReports(source) {
         const { data } = await axios.get(source.url, { timeout: 30000, headers: { "User-Agent": userAgent } });
         const links = data.flatMap(post => [...post.content.rendered.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
-        const urls = [...new Set(links)].filter(url => reportUrl.test(url) && !/special|convention/i.test(url));
+        const urls = [...new Set(links)].filter(url => this.isReport(url));
         if (urls.length === 0) {
             throw new Error("No reports found"); // They probably moved
         }

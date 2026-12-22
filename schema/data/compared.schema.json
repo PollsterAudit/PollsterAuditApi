@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Compared Reports Schema",
-  "description": "The reports of a pollster that we compared with Wikipedia, saved in _saved/compared/. This is public and the reports are copyrighted, so never add any of their numbers",
+  "description": "The reports of a pollster that we compared with Wikipedia, saved in _saved/compared/. This is public, and pollsters only let us use the reports that Wikipedia links to. So never add any of their numbers",
   "type": "object",
   "required": [
     "pollster",

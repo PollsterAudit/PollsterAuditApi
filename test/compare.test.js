@@ -8,10 +8,12 @@ import { compareWithReports, getComparedPath } from "../src/compare.js";
 import { loadConfig } from "../src/config.js";
 import { mergePolls } from "../src/polls/merge.js";
 import { getSchemaErrors } from "../src/schemas.js";
+import { nanos } from "../src/sources/pollsters/nanos.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
 const config = loadConfig("ca");
-const source = config.sources.pollsters[0];
+const publicSource = { ...config.sources.pollsters[0], compareOnly: false };
+const source = { ...publicSource, compareOnly: true };
 const folder = "https://nanos.co/wp-content/uploads/2026/12/";
 const url = folder + "a.pdf";
 const parties = { "ca-lpc": 40.1, "ca-cpc": 30.2, "ca-bq": 7.4, "ca-ndp": 15.3, "ca-gpc": 4.5, "ca-ppc": 2 };
@@ -26,7 +28,7 @@ function createPoll(result = {}, end = "2026-12-11", citation = null) {
 }
 
 // Creates a function that compares the reports, using what it saved the last time
-function setup(t, source = config.sources.pollsters[0]) {
+function setup(t, usedSource = source) {
     const apiDir = fs.mkdtempSync(path.join(os.tmpdir(), "pollster-compare-")) + "/";
     t.after(() => fs.rmSync(apiDir, { recursive: true }));
     ["log", "warn"].forEach(method => t.mock.method(console, method, () => {}));
@@ -41,12 +43,12 @@ function setup(t, source = config.sources.pollsters[0]) {
             }
             downloads.push(requested);
             if (!reports[requested]) {
-                throw new Error("Request failed");
+                throw Object.assign(new Error("Request failed"), { response: { status: reports[requested] === null ? 500 : 404 } });
             }
             return { data: createPdf(reports[requested]) };
         });
         const alerts = [];
-        const { files, polls: reportPolls } = await compareWithReports(source, config, polls, { apiDir }, alerts);
+        const { files, polls: reportPolls } = await compareWithReports(usedSource, config, polls, { apiDir }, alerts);
         for (const [name, data] of files) {
             const schema = name === getComparedPath(source) ? "data/compared" : "data/saved-polls";
             assert.deepEqual(getSchemaErrors(schema, data), []);
@@ -149,30 +151,76 @@ test("a saved file that can't be read is ignored", async t => {
     assert.deepEqual((await compareWithReports(source, config, [], { apiDir }, [])).files[0][1].reports, []);
 });
 
-test("the numbers are only used if compareOnly is turned off", async t => {
-    const compare = setup(t, { ...source, compareOnly: false });
-    const reports = {
-        [url]: createReport({ chart: [40.1, 30.2, 15.3, 7.4, 2, 4.5] }),
-        [folder + "again.pdf"]: createReport(), // The same day
-        [folder + "old.pdf"]: createReport({ date: "December 4, 2026" })
+// A poll that can be merged
+function createFullPoll(result, end = "2026-12-11", link = url) {
+    return {
+        ...createPoll(result, end, link && { url: link }), id: `ca-federal-46/nanos/${end}/1`, election: "ca-federal-46",
+        period: "pre-campaign_period", methods: null, rolling: { new: 1, of: 4 }
     };
-    const wikipedia = {
-        ...createPoll({ sample: 1000, parties: { ...parties, "ca-lpc": 41, "ca-gpc": 2, "ca-ppc": 4.5 } }),
-        id: "ca-federal-46/nanos/2026-12-11/1", election: "ca-federal-46", period: "pre-campaign_period",
-        methods: null, rolling: { new: 1, of: 4 }
-    };
+}
+
+test("the numbers replace the ones from wikipedia", async t => {
+    const compare = setup(t, publicSource);
+    const reports = { [url]: createReport({ chart: [40.1, 30.2, 15.3, 7.4, 2, 4.5] }) };
+    const wikipedia = createFullPoll({ sample: 1000, parties: { ...parties, "ca-lpc": 41, "ca-gpc": 2, "ca-ppc": 4.5 } });
     const { polls, alerts } = await compare([wikipedia], reports);
-    assert.deepEqual(polls.map(poll => poll.id), ["ca-federal-46/nanos/2026-12-11/1", "ca-federal-46/nanos/2026-12-04/1"]);
-    // Mistakes on Wikipedia are still reported. The report from the same day has the same id, so it's only sent once
-    assert.deepEqual([...new Set(alerts.map(alert => alert.id))], ["ca-federal-46/nanos/2026-12-11"]);
-    const merged = mergePolls([wikipedia], polls).polls;
-    assert.deepEqual(merged.map(poll => poll.sources.map(source => source.type)), [["pollster", "wikipedia"], ["pollster"]]);
+    // Mistakes on Wikipedia are still reported
+    assert.deepEqual(alerts.map(alert => alert.id), ["ca-federal-46/nanos/2026-12-11"]);
+    const [merged, ...others] = mergePolls([wikipedia], polls).polls;
+    assert.deepEqual([merged.id, others], [wikipedia.id, []]);
+    assert.deepEqual([merged.sources.map(source => source.type), merged.methods], [["pollster", "wikipedia"], ["telephone"]]);
     // The report has two different numbers for GPC and PPC, so those still come from Wikipedia
-    assert.deepEqual(merged[0].results[0], {
+    assert.deepEqual(merged.results[0], {
         region: "ca", sample: 1043, marginOfError: 3, parties: { ...parties, "ca-gpc": 2, "ca-ppc": 4.5 }, others: null
     });
     // Uses the saved ones after that, including when their website is down
     const second = await compare([wikipedia], reports);
     assert.deepEqual([second.downloads, second.polls], [[], polls]);
     assert.deepEqual((await compare([wikipedia], null)).polls, polls);
+    // Unless it's only compared
+    assert.deepEqual((await setup(t)([wikipedia], reports)).polls, []);
+});
+
+test("only the reports that wikipedia links to are used", async t => {
+    const compare = setup(t, publicSource);
+    const reports = { [url]: createReport() };
+    const assertUnused = ({ files, polls }) => {
+        assert.deepEqual([files.length, polls], [1, []]);
+        assert.ok(!/40\.1|1043|1,043/.test(JSON.stringify(files)));
+    };
+    for (const link of [null, "https://nanosresearch.sharepoint.com/table", url.replace("https", "http"), folder + "b.pdf"]) {
+        assertUnused(await setup(t, publicSource)([createFullPoll({}, undefined, link)], reports));
+    }
+    assertUnused(await setup(t, publicSource)([], reports));
+    // The link has to be for the same poll. There's an alert for the date
+    const otherDay = await setup(t, publicSource)([createFullPoll({}, "2026-12-10")], reports);
+    assertUnused(otherDay);
+    assert.match(otherDay.alerts[0].text, /Wikipedia has another date/);
+
+    // Downloaded again once it's linked, but not before that
+    assertUnused(await compare([createFullPoll({}, undefined, null)], reports));
+    assert.deepEqual((await compare([createFullPoll({}, undefined, null)], reports)).downloads, []);
+    const linked = await compare([createFullPoll()], reports);
+    assert.deepEqual([linked.downloads, linked.polls.length, linked.files.length], [[url], 1, 2]);
+    // Removed when the link is, including when their website is down
+    assertUnused(await compare([createFullPoll({}, undefined, null)], null));
+});
+
+test("reports that are only linked on wikipedia are used too", async t => {
+    const compare = setup(t, publicSource);
+    const old = folder + "old.pdf";
+    const dead = folder + "dead.pdf";
+    const reports = { [url]: createReport(), [old]: createReport({ date: "December 4, 2026" }) };
+    const inPosts = t.mock.method(nanos, "getReports", async () => [url]);
+    const polls = [createFullPoll(), createFullPoll({}, "2026-12-04", old), createFullPoll({}, "2026-11-27", dead),
+        createFullPoll({}, "2026-11-20", "https://example.com/a.pdf"), createFullPoll({}, "2026-11-13", folder + "Special-a.pdf")];
+    const first = await compare(polls, reports);
+    assert.deepEqual(first.downloads, [url, old, dead]);
+    assert.deepEqual(first.polls.map(poll => poll.dates.end), ["2026-12-11", "2026-12-04"]);
+    // Dead links aren't downloaded again, and only have an alert until they're fixed
+    const second = await compare(polls, reports);
+    assert.deepEqual(second.downloads, []);
+    assert.deepEqual(second.alerts.map(alert => alert.text), [`Unable to read a report from Nanos: ${dead}`]);
+    assert.deepEqual((await compare(polls.toSpliced(2, 1), reports)).alerts, []);
+    assert.equal(inPosts.mock.callCount(), 3);
 });

@@ -6,6 +6,7 @@ import path from "node:path";
 import axios from "axios";
 import { loadConfig } from "../src/config.js";
 import { update } from "../src/update.js";
+import { nanos } from "../src/sources/pollsters/nanos.js";
 import { getPages } from "./pages/pages.js";
 import { createPdf, createReport } from "./reports/reports.js";
 
@@ -43,6 +44,7 @@ function setup(t) {
     for (const method of ["log", "warn", "error"]) {
         t.mock.method(console, method, () => {});
     }
+    t.mock.method(nanos, "isReport", url => url === reportUrl); // Not the real ones that Wikipedia links to
     const run = async (output, api = "missing", { failing = [], edit = html => html, getReport = getPendingReport } = {}) => {
         const requests = [];
         const messages = [];
@@ -119,7 +121,7 @@ test("a source that stops working uses the saved polls, and is only sent to disc
     assert.equal((await run("fifth", "fourth", { failing: ["2026"] })).embeds.length, 1);
 });
 
-test("reports from pollsters are compared, but never change the api", async t => {
+test("reports from pollsters are compared, but don't change the api unless wikipedia links to them", async t => {
     const run = setup(t);
     const getReport = url => url === reportUrl ? createPdf(createReport()) : getPosts();
     // The website of a pollster being down can't stop the update

@@ -2,12 +2,13 @@
  * Creates a report with the same layout as the ones from Nanos. The real ones are copyrighted, so these numbers are
  * made up. Each page is a string, using | for a new line.
  */
-export function createReport({ date = "December 11, 2026", sample = "1,043", text = [], chart, results } = {}) {
+export function createReport({ date = "December 11, 2026", sample = "1,043", text = [], chart, results,
+    methods = "(land- and cell-lines) telephone" } = {}) {
     const [lpc, cpc, ndp, bloc, green, ppc] = results ?? [40.1, 30.2, 15.3, 7.4, 4.5, 2];
     const format = number => number.toFixed(1);
     const labels = chart ?? [lpc, cpc, ndp, bloc, green, ppc];
     return [
-        `Weekly report|ending ${date}, n=${sample}, accurate 3.0|percentage points plus or minus, 19 times out of 20.`,
+        `Weekly report|Source: RDD dual frame ${methods} survey, weekly tracking|ending ${date}, n=${sample}, accurate 3.0|percentage points plus or minus, 19 times out of 20.`,
         `At a glance|Ballot – The latest Nanos federal ballot tracking has the Liberals at ${format(lpc)} per cent, the ` +
             `Conservatives|at ${format(cpc)} the NDP at ${format(ndp)} per cent, the Bloc at ${format(bloc)}, the Green Party at ` +
             `${format(green)} per cent and the|Peoples Party at ${format(ppc)} per cent.|Accessible Voters – Asked whether`,
