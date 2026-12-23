@@ -386,3 +386,7 @@ numbers can only be published with their permission.
   they're from.
 - cheerio still asks for old versions of `parse5` and `css-what`, which `npm audit` reports. `overrides` in `package.json`
   uses the fixed ones, so remove that once cheerio does.
+- `npm audit` also reports 6 high severity problems, which all come from the `domutils` that cheerio 1.2.0 uses. An override can't
+  fix it, since version 4 removed functions that cheerio needs. Most of them are about pages with extremely deep nesting, which
+  could make an update slow or fail. Update cheerio once there's a newer version, and don't use `npm audit fix --force`,
+  since that installs cheerio 0.22.
