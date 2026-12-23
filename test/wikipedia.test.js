@@ -137,6 +137,14 @@ test("tables without a class are supported, and missing headers fail", () => {
     assert.throws(() => parse(createPage(columns, [])), /No polls found/);
 });
 
+test("a link without a title is still a citation", () => {
+    const getCitation = cell => parse(createPage(columns, [row.with(2, cell)], ""))[0].sources[0].citation;
+    assert.deepEqual(getCitation('<a class="external autonumber" href="https://example.com/a"></a>'),
+        { url: "https://example.com/a", date: null });
+    assert.equal(getCitation(""), null);
+    assert.equal(getCitation("PDF"), null);
+});
+
 test("the date of a citation can be missing or invalid", () => {
     const getCitation = details => parse(createPage(columns, [row.with(2, '<a href="#cite_note-1">[1]</a>')],
         `<li id="cite_note-1"><span class="reference-text"><cite><a href="https://example.com/a">Poll</a>${details}</cite></span></li>`

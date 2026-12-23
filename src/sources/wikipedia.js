@@ -234,10 +234,8 @@ export class WikipediaSource extends Source {
         if (!cell) {
             return null;
         }
+        // Links without a title have no text, Wikipedia shows them as a number using css
         const $cell = cheerio.load(cell);
-        if ($cell.text().trim() === '') {
-            return null;
-        }
         // The first one that has a link, otherwise the first offline source. Cells can also link to notes, which have neither
         let offline = null;
         for (const href of $cell('a[href]').toArray().map(el => $cell(el).attr('href'))) {
