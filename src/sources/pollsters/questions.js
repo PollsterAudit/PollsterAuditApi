@@ -220,6 +220,21 @@ export function getProblem({ topic, answers, groups, multiple, unit }) {
     return null;
 }
 
+/**
+ * Checks if we don't know what a question is about, or what an answer is called
+ */
+function getUnclearPart({ subject, text, answers }) {
+    if (/^Base ?=/i.test(subject ?? "")) {
+        return "only has who was asked";
+    }
+    // Two lines that were read as one - E.x. to the next election Fairly committed
+    if (answers.some(({ name }) => /^\p{Ll}.* (?:\p{Lu}\p{Ll}|Net:)/u.test(name))) {
+        return "answers with a part of another one";
+    }
+    return !subject && /(?<!which of )the following (?:individuals|people|statements)|each of the following/i.test(text ?? "") ?
+        "doesn't say who or what it's about" : null;
+}
+
 const groupRows = ["all", "region", "gender", "age", "area", "education", "income"];
 const dates = /^(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.? \d/;
 
@@ -337,7 +352,7 @@ export function checkQuestions(questions, parties = {}) {
         !a.groups.some(group => b.groups.some(({ type, name }) => type === group.type && name === group.name));
     const describe = ({ topic, subject, text }) => `${topic}${subject ? ` (${subject})` : ""}: ${(text ?? "").substring(0, 60)}`;
     for (const question of questions) {
-        const problem = getProblem(question) ?? getVoteProblem(question, parties) ??
+        const problem = getProblem(question) ?? getVoteProblem(question, parties) ?? getUnclearPart(question) ??
             (!question.text && question.multiple ? "adds up to too much" : null) ??
             (!question.text && !question.groups.some(({ type }) => type === "all") ? "no question or total" : null) ??
             (!question.topic.startsWith("vote") && !["issues", "preferred-pm"].includes(question.topic) && !question.text && (!question.subject || question.topic === "other") ? "no question" : null);

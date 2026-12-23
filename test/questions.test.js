@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handlers } from "../src/compare.js";
 import { getSchemaErrors } from "../src/schemas.js";
-import { getParty, getProblem } from "../src/sources/pollsters/questions.js";
+import { checkQuestions, getParty, getProblem } from "../src/sources/pollsters/questions.js";
 import { isSoonAfter } from "../src/sources/pollsters/reading.js";
 import { createPage, createPdf, createTable } from "./reports/reports.js";
 
@@ -105,6 +105,24 @@ test("a table that isn't clear is left out, and doesn't affect the others", asyn
     // The vote was already read from the text of the report
     assert.match((await parse("research-co", [createPdf([[[20, 700, voteQuestion], ...createTable({ names, rows: toPercent(votes) })]])],
         { "ca-lpc": 48 })).problems.join(), /another result for ca-lpc/);
+});
+
+test("a question that doesn't say who or what it's about is left out", () => {
+    const names = ["Approve", "Disapprove"];
+    const createQuestion = ({ subject = null, text, answers = names }) => ({
+        topic: "other", subject, text, unit: "percent", multiple: false, answers: answers.map(name => ({ name, party: null, net: false })),
+        groups: [{ type: "all", name: "Total", region: null, sample: null, weighted: null, values: [60, 40] }]
+    });
+    const isUsed = question => checkQuestions([createQuestion(question)]).questions.length === 1;
+    const text = "How do you feel about each of the following?";
+    assert.equal(isUsed({ text }), false);
+    assert.equal(isUsed({ text, subject: "Mark Carney" }), true);
+    assert.equal(isUsed({ text, subject: "Base=Voters" }), false); // Only who was asked
+    assert.equal(isUsed({ text: "How do you feel when the following individuals speak?" }), false);
+    assert.equal(isUsed({ text: "Which of the following people are you a fan of?" }), true); // Those are the answers
+    // Two lines that were read as one
+    assert.equal(isUsed({ text: "How committed are you?", answers: ["Very committed", "to the next election Fairly committed"] }), false);
+    assert.equal(isUsed({ text: "How would you vote?", answers: ["Liberal", "another party"] }), true);
 });
 
 test("a region can leave out a small party, but not a large one", () => {
