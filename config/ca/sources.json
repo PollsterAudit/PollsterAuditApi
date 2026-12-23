@@ -2604,6 +2604,11 @@
         "compareOnly": false
       },
       {
+        "pollster": "leger",
+        "election": "ca-federal-45",
+        "compareOnly": false
+      },
+      {
         "pollster": "liaison-strategies",
         "election": "ca-federal-46",
         "compareOnly": false
@@ -2611,6 +2616,11 @@
       {
         "pollster": "mainstreet-research",
         "election": "ca-federal-46",
+        "compareOnly": false
+      },
+      {
+        "pollster": "mainstreet-research",
+        "election": "ca-federal-45",
         "compareOnly": false
       },
       {
