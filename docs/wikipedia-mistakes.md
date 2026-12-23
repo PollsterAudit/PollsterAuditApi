@@ -199,11 +199,9 @@ are 10 pairs from Gallup between 1950 and 1988, since whole percentages without 
 | --- | --- |
 | Next election | Abacus Data 2026-06-17 |
 | 2025 | JL Partners 2025-04-16 |
-| 2019 | MQO Research 2019-01-27, regional |
 | 2008 | Harris-Decima 2008-09-24, 2008-03-16 and 2007-10-03, Decima 2007-03-25 and 2006-09-04, Strategic Counsel 2008-04-13 and 2008-02-17, Environics 2006-10-12, Ipsos 2006-08-24 |
 | 2006 | 95 polls |
 | 2004 | Nanos 2004-06-18, 2004-06-16 and 2004-06-07, Ekos 2001-12-12, and two regional ones from Nanos on 2004-06-24 |
-| 1997 | Angus Reid 1995-11-01, regional |
 | Ireland, 2020 | Survation 2020-02-02, Ireland Thinks 2019-12-24 |
 
 ## Dead links

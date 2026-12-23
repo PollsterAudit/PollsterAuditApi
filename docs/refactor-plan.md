@@ -378,7 +378,9 @@ numbers can only be published with their permission.
 
 ## Smaller things that are left
 
-- 116 polls still have no source in `/v2/`, and 95 of those are from 2006. Wikipedia doesn't have a source for most of them.
+- 114 polls have no source in `/v2/`, and 95 of those are from 2006. I checked every one on December 23rd 2026, and the parser isn't
+  missing any. Their cell is empty, or it only has text such as `PDF`, `N/A`, or `citation needed`. The only way to fix these is to
+  add the source on Wikipedia. They're listed in [wikipedia-mistakes.md](wikipedia-mistakes.md#polls-without-a-source).
 - `28-29` for the PCs in October 1972 is published as `28`. Anything else would be a guess, and would change `/v1/`.
 - `2026` only has a pre-campaign period. The election is scheduled for October 15th 2029, but can be called earlier. Once it
   is, add the campaign to `elections.json` with its dates.
