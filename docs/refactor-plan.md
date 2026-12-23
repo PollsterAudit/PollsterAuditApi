@@ -4,7 +4,8 @@ Written 2026-12-21. The goal is to support three things that the old code couldn
 pollsters, regional results, and other countries. `/v1/` has to keep working the whole time, since pollsteraudit.ca
 reads it.
 
-**Every phase is done**, and the numbers from Nanos are used since December 22nd 2026. See [what's next](#whats-next).
+**Every phase is done.** The numbers from Nanos are used since December 22nd 2026, and the ones from the other pollsters since December
+23rd. See [what's next](#whats-next).
 
 ## What was in the way
 
@@ -193,19 +194,55 @@ doesn't have, or that was only for the people who decided. `/v1/` doesn't have n
 - **There are no messages on Discord for these.** The differences end up in `_saved/compared/` on the `api` branch.
 - **The other questions are only read since March 2024**, when the current format started.
 
+### Using the numbers from the other pollsters
+
+On December 23rd 2026, every other pollster gave the same permission as Nanos. We can use any link on Wikipedia that's publicly accessible.
+They follow the same rules as the reports from Nanos. In a test with every report that could be downloaded, 134 of their polls
+used one:
+
+| Pollster | Polls that use their report |
+| --- | --- |
+| Abacus Data | 39 of 42 |
+| Angus Reid | 13 of 13 |
+| EKOS | 11 of 12 |
+| Innovative Research | 3 of 7 |
+| Ipsos | 5 of 6 |
+| Leger | 15 of 16 |
+| Liaison | 26 of 65 |
+| Mainstreet | 6 of 7 |
+| Pallas | 5 of 6 |
+| Pollara | 2 of 2 |
+| Research Co. | 5 of 6 |
+| Spark Advocacy | 2 of 4 |
+| Red C | 2 of 18 |
+
+This changed 16 polls in `/v1/`, and only 3 percentages. 27 polls have new regional results in `/v2/`. Their average matches the national
+numbers within 2 points.
+
+- **The PDFs that a report links to aren't used**, unless Wikipedia links to them too. The permission is only for the links on Wikipedia.
+  So far there are none, which leaves out most of the tables from Angus Reid, EKOS, Ipsos, and Research Co.
+- **Some reports don't have a date.** Those are only used if a single poll on Wikipedia has that link, and the percentages are the same.
+- **Some have their results in an image.** Those only add the sample size, the margin of error, and the other questions.
+- **Polls with another date on Wikipedia keep its numbers** until that's fixed. There are 5 of those in
+  [wikipedia-mistakes.md](wikipedia-mistakes.md).
+- **Past elections don't use them yet.** I tried the same parsers on the reports from the 2025 election, and some of them find the wrong
+  numbers. Angus Reid in September 2024 would have 45 for the Liberals instead of 21. The older reports need their own parsers, like
+  the ones from Nanos.
+- **It takes about 12 updates to catch up**, since each pollster gets at most 5 downloads per update.
+
 ### Comparing reports
 
 `compare.js` looks for the same poll on Wikipedia, and Discord gets a message if any number isn't exactly the same. It doesn't use the 0.5 points from merging, since that would hide small mistakes.
 
-- **New pollsters start with `compareOnly` turned on.** Those never change the api, and their numbers are never saved. Ask
-  the pollster before turning it off.
+- **New pollsters start with `compareOnly` turned on.** Those never change the api, and their numbers are never saved. Check what
+  their parser finds before turning it off.
 - **`_saved/compared/` never has the numbers in it.** The `api` branch is public, and it also has the reports that we can't
-  use. It only has the link, a hash of what Wikipedia has, and which parties are different.
+  use, such as the ones with another date on Wikipedia. It only has the link, a hash of what Wikipedia has, and which parties are different.
 - **A report is only downloaded once**, unless Wikipedia or the parser changes. At most 5 per pollster are downloaded per update,
   so the first 17 updates catch up with the older ones. Until then, those polls have the numbers from Wikipedia.
 - **Problems are sent again if Discord was down**, since they stay in the file until they're fixed.
 
-These pollsters have their own parser, for the next election. Only Nanos gave us permission, so the others all have `compareOnly` turned on.
+These pollsters have their own parser, and the next election uses the numbers from all of them.
 
 | Pollster | What we can read |
 | --- | --- |
@@ -270,14 +307,12 @@ have a match so far:
 Reports have a lot more than who people would vote for. Each poll can have `questions`, with every answer and the results of
 every group: regions, ages, genders, incomes, education, how they voted, and anything else that's in the table.
 
-- **Only the ones from Nanos are saved and published**, in the `questions.json` of the next election and 2025. That's the most important issue,
-  the preferred prime minister, and the Party Power Index.
-- **The other 13 are only read to check that it works.** The log has how many questions were found, and nothing else is kept.
-  If one of them gives permission, turn off its `compareOnly`. Reports still need the same link as on Wikipedia, like the ones
-  from Nanos. Check the results first, since some parsers leave out a party that they aren't sure about.
+- **They're in the `questions.json` of each election.** From Nanos, that's the most important issue, the preferred prime minister, and
+  the Party Power Index, for the next election and 2025. The other pollsters have about 300 questions, only for the next election.
 - **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than
   one, and every column needs a name. A group can be as low as 85% if the report leaves out a small party for it. If the
-  report has the size of each group, their average also has to match the total. The rest of the poll isn't affected.
+  report has the size of each group, their average also has to match the total. It also has to say who or what it's about, if the
+  same thing was asked about several people. The rest of the poll isn't affected.
 - **A `null` value means that the report doesn't have it.** It's never changed to 0. The sizes of the groups are also `null` for
   Abacus, Innovative, Liaison, Red C, Research Co., and most tables from Angus Reid.
 
@@ -331,7 +366,7 @@ Each file in `/v2/` only has results for a single region, so a Quebec subsample 
 1. **Saved pages as tests.** Done. `test/pages/` has a trimmed copy of each page, and `test/expected/` has their output.
 2. **IDs and countries.** Done. The config is in `config/ca/`, and gets checked before every update.
 3. **Split the steps.** Done. `/v1/` is exactly the same as before.
-4. **First pollster.** Done. The numbers from Nanos are used, and compared with Wikipedia.
+4. **Pollsters.** Done. Their numbers are used, and compared with Wikipedia.
 5. **`/v2/` and regions.** Done. Canada has 1,069 regional results from 15 elections, using the tables on Wikipedia.
 6. **Second country.** Done. Ireland has 306 polls, for the elections in 2020, 2024, and the next one.
 
@@ -367,8 +402,10 @@ If a page with national polls fails before it was ever saved, the whole update s
 tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
 doesn't use these for its regional tables, so their permission doesn't include them.
 
-**Asking the other pollsters.** 13 of them have their own parser, and most of those reports have full tables by region. Their
-numbers can only be published with their permission.
+**The tables that reports link to.** Angus Reid, EKOS, Ipsos, Leger, Mainstreet, Pallas, and Research Co. have a PDF with full tables,
+and we can already read those. Either ask the pollsters if we can use those too, or add the PDFs to Wikipedia as a source.
+
+**The other pollsters in past elections.** Their older reports need their own parsers.
 
 **Fixing Wikipedia.** Every mistake that we know of is in [wikipedia-mistakes.md](wikipedia-mistakes.md), for one large edit.
 

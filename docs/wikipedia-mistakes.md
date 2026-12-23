@@ -228,7 +228,7 @@ These match their source, so leave them alone.
 
 - Angus Reid on 2021-04-25 adds up to 103% because of rounding.
 - Angus Reid on 2026-07-27 has a sample size of 1,769. Its report says that this is everyone who's decided or leaning, and
-  1,770 is everyone. Discord still gets a message about this one.
+  1,770 is everyone. We use the second one, and Discord still gets a message about it.
 - Campaign Research on 2019-10-19 and 2019-10-20, Ipsos on 2012-04-05, and Angus Reid on 2023-06-03 have a small margin of
   error, but that's what the pollster published.
 - Ipsos on 2017-03-30 and 2017-09-27, and Liaison on 2026-10-17 and 2026-10-31, really do have the same numbers.
