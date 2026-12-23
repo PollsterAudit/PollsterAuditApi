@@ -2576,62 +2576,62 @@
       {
         "pollster": "abacus-data",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "angus-reid",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "ekos",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "innovative-research",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "ipsos",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "leger",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "liaison-strategies",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "mainstreet-research",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "pallas-data",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "pollara",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "research-co",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       },
       {
         "pollster": "spark-advocacy",
         "election": "ca-federal-46",
-        "compareOnly": true
+        "compareOnly": false
       }
     ]
   }

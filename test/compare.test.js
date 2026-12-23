@@ -290,6 +290,66 @@ test("handlers without a list of reports only follow the links on wikipedia", as
     assert.deepEqual((await compare([createPoll("2026-12-11", link)], page)).downloads, []);
 });
 
+const abacusSource = { pollster: "abacus-data", election: "ca-federal-46", compareOnly: false };
+const abacusLink = "https://abacusdata.ca/a/";
+const createAbacusPoll = (end, link, result) => ({ ...createFullPoll(result, end, link), pollster: "abacus-data", id: `ca-federal-46/abacus-data/${end}/1` });
+
+test("a report without a date is only used if it's clear which poll it's for", async t => {
+    const report = { end: null, methods: null, sample: 1050, marginOfError: null, parties: { "ca-lpc": 40, "ca-cpc": 30 }, chart: null };
+    const parse = t.mock.method(handlers["abacus-data"], "parse", async () => ({ ...report }));
+    const page = { [abacusLink]: ["A page"] };
+    const compare = setup(t, abacusSource);
+    const poll = createAbacusPoll("2026-12-11", abacusLink, { sample: null });
+    const first = await compare([poll], page);
+    assert.deepEqual(first.polls.map(({ dates, results: [{ sample }] }) => [dates.end, sample]), [["2026-12-11", 1050]]);
+    // Wikipedia has more precise numbers
+    assert.deepEqual(mergePolls([poll], first.polls).polls[0].results[0].parties, parties);
+    parse.mock.mockImplementation(async () => ({ ...report, marginOfError: 3 }));
+    for (const [marginOfError, expected] of [[3.04, 3.04], [3.1, 3], [null, 3]]) {
+        const precise = createAbacusPoll("2026-12-11", abacusLink, { marginOfError });
+        const { polls } = await setup(t, abacusSource)([precise], page);
+        assert.equal(mergePolls([precise], polls).polls[0].results[0].marginOfError, expected);
+    }
+    parse.mock.mockImplementation(async () => ({ ...report }));
+    assert.deepEqual((await compare([poll], page)).downloads, []);
+    // Two polls have this link, or it could be the report of another poll
+    assert.deepEqual((await setup(t, abacusSource)([poll, createAbacusPoll("2026-12-04", abacusLink)], page)).polls, []);
+    assert.deepEqual((await setup(t, abacusSource)([createAbacusPoll("2026-12-11", abacusLink, { parties: { ...parties, "ca-cpc": 33 } })], page)).polls, []);
+    parse.mock.mockImplementation(async () => ({ ...report, parties: {} }));
+    assert.deepEqual((await setup(t, abacusSource)([poll], page)).polls, []);
+});
+
+test("a report with its results in an image still has the sample size", async t => {
+    t.mock.method(handlers["abacus-data"], "parse", async () =>
+        ({ end: "2026-12-11", methods: null, sample: 1050, marginOfError: null, parties: {}, chart: null }));
+    const page = { [abacusLink]: ["A page"] };
+    const compare = setup(t, abacusSource);
+    const poll = createAbacusPoll("2026-12-11", abacusLink);
+    const { polls } = await compare([poll], page);
+    const [{ sample, parties: results }] = mergePolls([poll], polls).polls[0].results;
+    assert.deepEqual([sample, results], [1050, parties]);
+    assert.deepEqual((await compare([poll], page)).downloads, []);
+    // It could be for either of these
+    const other = { ...createAbacusPoll("2026-12-11", null), id: "ca-federal-46/abacus-data/2026-12-11/2" };
+    const both = setup(t, abacusSource);
+    assert.deepEqual((await both([poll, other], page)).polls, []);
+    assert.deepEqual((await both([poll, other], page)).downloads, []);
+});
+
+test("a file that a report links to is only used if it's on wikipedia too", async t => {
+    const tables = "https://abacusdata.ca/tables.pdf";
+    const report = { end: "2026-12-11", methods: null, sample: 1043, marginOfError: null, parties: { "ca-lpc": 40, "ca-cpc": 30 }, chart: null };
+    t.mock.method(handlers["abacus-data"], "parse", async () => ({ ...report }));
+    t.mock.method(handlers["abacus-data"], "getLinked", () => [tables]);
+    const parseQuestions = t.mock.method(handlers["abacus-data"], "parseQuestions", async () => ({ questions: [], problems: [] }));
+    const reports = { [abacusLink]: ["A page"], [tables]: ["Tables"] };
+    const poll = createAbacusPoll("2026-12-11", abacusLink);
+    assert.deepEqual((await setup(t, abacusSource)([poll], reports)).downloads, [abacusLink]);
+    assert.equal(parseQuestions.mock.calls[0].arguments[0].length, 1);
+    const other = { ...createAbacusPoll("2026-12-04", tables), pollster: "gallup" };
+    assert.deepEqual((await setup(t, abacusSource)([poll, other], reports)).downloads, [abacusLink, tables]);
+});
+
 const olderSource = { pollster: "nanos", election: "ca-federal-39", compareOnly: false };
 const olderFolder = "https://web.archive.org/web/2006/http://www.sesresearch.com/election/";
 

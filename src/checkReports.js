@@ -168,7 +168,7 @@ async function findReport(url, { pollster, end }, isAbout, getFile, busyHosts) {
 /**
  * Compares the polls on Wikipedia with the links that it has for them. Works for every pollster, election, and region. <br>
  * This only checks a few links per update, and the same one is only downloaded again if Wikipedia changes. Never has the
- * numbers of a report in it, since most pollsters didn't let us use them. This never throws, since the update doesn't
+ * numbers of a report in it, since this isn't sure enough to use them. This never throws, since the update doesn't
  * depend on it.
  *
  * @param polls the polls from Wikipedia, before the regional ones are added to the national ones

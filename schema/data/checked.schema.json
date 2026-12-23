@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Checked Reports Schema",
-  "description": "Whether the links on Wikipedia have the same numbers as Wikipedia, saved in _saved/checked/. This is public, and most pollsters didn't let us use their numbers. So never add any of them. Links that aren't checked yet aren't in here",
+  "description": "Whether the links on Wikipedia have the same numbers as Wikipedia, saved in _saved/checked/. This is public, and these numbers are only good enough to find mistakes. So never add any of them. Links that aren't checked yet aren't in here",
   "type": "object",
   "required": [
     "election",

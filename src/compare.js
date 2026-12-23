@@ -40,14 +40,16 @@ function toSource(handler) {
 /**
  * Reads the other questions in a report, and the results of each group. Some have those in another file that the page links
  * to. This never throws, since the main results don't depend on it
+ *
+ * @param canOpen checks if we can use a file that the page links to
  */
-async function readQuestions(handler, file, url, report, config) {
+async function readQuestions(handler, file, url, report, config, canOpen) {
     if (!handler.parseQuestions) {
         return [];
     }
     try {
         const files = [file];
-        for (const link of handler.getLinked?.(file, url, report) ?? []) {
+        for (const link of (handler.getLinked?.(file, url, report) ?? []).filter(canOpen)) {
             files.push(await handler.downloadReport(link));
         }
         const { questions, problems } = await handler.parseQuestions(files, report);
@@ -60,17 +62,26 @@ async function readQuestions(handler, file, url, report, config) {
     }
 }
 
+const hasResults = report => Object.keys(report.parties).length > 0;
+
 /**
- * @param onWikipedia the results of the same poll, if Wikipedia has it
+ * @param onWikipedia the main result of the same poll
  */
-function createPoll(handler, report, url, election, questions, config, onWikipedia = {}) {
+function createPoll(handler, report, url, election, questions, config, onWikipedia) {
+    const { parties, marginOfError } = onWikipedia;
     const regions = [...report.regions ?? [], ...getRegionResults(questions)].filter(({ region }) =>
         region !== election.region && config.country.regions.some(({ id }) => id === region));
     // Wikipedia fills these in, since we don't know which number is the right one
     const isClear = id => !report.chart || report.chart[id] === report.parties[id];
     // Some only have whole numbers, while Wikipedia got the exact ones from somewhere else
     const isRounded = Object.values(report.parties).every(Number.isInteger);
-    const isLessPrecise = id => isRounded && !Number.isInteger(onWikipedia[id] ?? 0) && isSame(id, onWikipedia[id], report.parties[id], true);
+    const isLessPrecise = id => isRounded && !Number.isInteger(parties[id] ?? 0) && isSame(id, parties[id], report.parties[id], true);
+    // E.x. 2.3 and 2.28
+    const getDecimals = value => String(value ?? "").split(".")[1]?.length ?? 0;
+    const isLessPreciseMargin = getDecimals(report.marginOfError) < getDecimals(marginOfError) &&
+        isSame("marginOfError", marginOfError, report.marginOfError);
+    // The results can be in an image. Wikipedia fills those in too, and the report still has the sample size or other questions
+    const ids = Object.keys(hasResults(report) ? report.parties : parties);
     return {
         election: election.id,
         period: getPeriod(election, report.end),
@@ -81,8 +92,8 @@ function createPoll(handler, report, url, election, questions, config, onWikiped
         results: [{
             region: election.region,
             sample: report.sample,
-            marginOfError: report.marginOfError,
-            parties: Object.fromEntries(Object.entries(report.parties).map(([id, value]) => [id, isClear(id) && !isLessPrecise(id) ? value : null])),
+            marginOfError: isLessPreciseMargin ? null : report.marginOfError,
+            parties: Object.fromEntries(ids.map(id => [id, isClear(id) && !isLessPrecise(id) ? report.parties[id] ?? null : null])),
             others: null
         }, ...regions],
         ...(questions.length > 0 ? { questions } : {}),
@@ -213,7 +224,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
             (source.url && candidates.find(poll => poll.dates.end === end)) ??
             (citing.length === 1 ? citing[0] : undefined); // Otherwise it could be for any of them
     };
-    // Pollsters only let us use the reports that Wikipedia links to. This is checked on every update, since links can change
+    // Pollsters only let us use the files that Wikipedia links to. This is checked on every update, since links can change
     const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end && isLinked(poll, url));
     // The polls that the last updates got from the reports. Without them, the reports are downloaded again
     const savedPolls = source.compareOnly ? null : loadSavedPolls(toSource(handler), source, config, apiDir);
@@ -223,6 +234,17 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
         .filter(([, poll]) => canUse(poll.sources[0].url, poll.dates.end)));
     const hasPoll = end => [...reportPolls.values()].some(poll => poll.dates.end === end);
     const getHash = poll => poll ? hashResult(poll, getMainResult(poll, election)) : null;
+    // Some reports don't have a date. It's only clear which poll they're for if a single one links to it, with the same results
+    const findEnd = (url, report) => {
+        const [poll, ...others] = candidates.filter(poll => isLinked(poll, url));
+        if (!poll || others.length > 0) {
+            return null;
+        }
+        const { parties } = getMainResult(poll, election);
+        const known = Object.keys(report.parties).filter(id => (parties[id] ?? null) !== null);
+        const { differences, unclear } = compareReport(report, poll, getMainResult(poll, election));
+        return known.length > 1 && !known.some(id => differences.includes(id) || unclear.includes(id)) ? poll.dates.end : null;
+    };
 
     const fail = error => {
         if (isPast) {
@@ -290,8 +312,13 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     compared.set(url, [{ ...base, status: "images" }]);
                     continue;
                 }
+                report.end ??= findEnd(url, report);
+                if (!hasResults(report) && candidates.filter(poll => poll.dates.end === report.end).length > 1) {
+                    report.end = null; // Nothing says which one of those it's for
+                }
                 // Also for the ones that are only compared, so that we know if they stop working
-                const questions = await readQuestions(handler, file, url, report, config);
+                const questions = await readQuestions(handler, file, url, report, config,
+                    link => polls.some(poll => isLinked(poll, normalizeUrl(link))));
                 const earlier = (report.earlier ?? []).filter(({ end }) => candidates.some(poll => poll.dates.end === end && isLinked(poll, url)));
                 // Wikipedia can also only use the report for the earlier one
                 const isUsed = earlier.length === 0 || candidates.some(poll => poll.dates.end === report.end && isLinked(poll, url));
@@ -301,7 +328,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     const result = poll ? compareReport(reading, poll, getMainResult(poll, election)) : {};
                     if (canUse(url, end)) {
                         const created = createPoll(handler, { ...reading, methods: report.methods }, url, election,
-                            reading === report ? questions : [], config, getMainResult(poll, election).parties);
+                            reading === report ? questions : [], config, getMainResult(poll, election));
                         const errors = isPast ? getErrors(created) : []; // The newer ones have an alert for those
                         if (errors.length > 0) {
                             throw new Error(errors.join(", "));
