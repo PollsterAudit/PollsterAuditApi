@@ -118,6 +118,8 @@ test("a question that doesn't say who or what it's about is left out", () => {
     assert.equal(isUsed({ text }), false);
     assert.equal(isUsed({ text, subject: "Mark Carney" }), true);
     assert.equal(isUsed({ text, subject: "Base=Voters" }), false); // Only who was asked
+    assert.equal(isUsed({ text, subject: "(weighted sample sizes)" }), false);
+    assert.equal(isUsed({ text: "Would that be a positive or a negative impact?" }), false); // Needs the question before it
     assert.equal(isUsed({ text: "How do you feel when the following individuals speak?" }), false);
     assert.equal(isUsed({ text: "Which of the following people are you a fan of?" }), true); // Those are the answers
     // Two lines that were read as one

@@ -224,14 +224,14 @@ export function getProblem({ topic, answers, groups, multiple, unit }) {
  * Checks if we don't know what a question is about, or what an answer is called
  */
 function getUnclearPart({ subject, text, answers }) {
-    if (/^Base ?=/i.test(subject ?? "")) {
+    if (/^Base ?=|^\(?weighted sample/i.test(subject ?? "")) {
         return "only has who was asked";
     }
     // Two lines that were read as one - E.x. to the next election Fairly committed
     if (answers.some(({ name }) => /^\p{Ll}.* (?:\p{Lu}\p{Ll}|Net:)/u.test(name))) {
         return "answers with a part of another one";
     }
-    return !subject && /(?<!which of )the following (?:individuals|people|statements)|each of the following/i.test(text ?? "") ?
+    return !subject && /(?<!which of )the following (?:individuals|people|statements)|each of the following|^would (?:that|this|it) be/i.test(text ?? "") ?
         "doesn't say who or what it's about" : null;
 }
 
