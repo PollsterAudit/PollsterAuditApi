@@ -22,6 +22,7 @@ import { getJsonFile, toIsoDate } from "./utils.mjs";
 
 const maxDownloads = 5; // Per update. The first ones catch up with the older reports
 const maxOlderDownloads = 10; // Per update, for every past election together
+const maxTypo = 2; // Any other difference is probably our mistake, instead of one on Wikipedia
 const maxOlderTime = 2 * 60000; // Most of those are on the Internet Archive, which can be slow
 
 export const handlers = Object.fromEntries([nanos, abacusData, angusReid, ekos, innovativeResearch, ipsos, leger, liaisonStrategies,
@@ -171,6 +172,29 @@ export function compareReport(report, poll, result) {
     return { differences, unclear };
 }
 
+/**
+ * Gets what we can use from a report, if its parser is cautious
+ *
+ * @param result the main result of the same poll on Wikipedia
+ * @param isPast if it's for a past election. There are no alerts for those, so it can only add what Wikipedia doesn't have
+ * @return the report, or null if its percentages are too different
+ */
+function getReliable(report, result, isPast) {
+    const isRounded = Object.values(report.parties).every(Number.isInteger);
+    const isKnown = id => (result.parties[id] ?? null) !== null;
+    const isReliable = Object.keys(report.parties).filter(isKnown).every(id => isPast ?
+        isSame(id, result.parties[id], report.parties[id], isRounded) :
+        Math.abs(result.parties[id] - report.parties[id]) <= maxTypo + 1e-9);
+    if (!isReliable || !isPast) {
+        return isReliable ? report : null;
+    }
+    const getValue = key => result[key] === null || isSame(key, result[key], report[key]) ? report[key] : null;
+    return {
+        ...report, sample: getValue("sample"), marginOfError: getValue("marginOfError"),
+        parties: Object.fromEntries(Object.entries(report.parties).filter(([id]) => isKnown(id)))
+    };
+}
+
 // These are public, so they never have the numbers of the pollster in them
 function getAlerts(source, name, reports, config) {
     const getName = key => ({ sample: "sample size", marginOfError: "margin of error" })[key] ??
@@ -270,7 +294,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
             // Nothing on Wikipedia changes whether we can read it
             return report.parserVersion === handler.parserVersion &&
                 (["unreadable", "images"].includes(report.status) || (report.wikipediaHash === getHash(findPoll(url, report.end)) &&
-                    (!canUse(url, report.end) || hasPoll(report.end))));
+                    (!canUse(url, report.end) || report.rejected || hasPoll(report.end))));
         });
         const hasFailed = url => compared.get(url)?.[0].status === "failed";
         const budget = isPast ? limit : { left: maxDownloads, time: Infinity };
@@ -316,8 +340,11 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                 if (!hasResults(report) && candidates.filter(poll => poll.dates.end === report.end).length > 1) {
                     report.end = null; // Nothing says which one of those it's for
                 }
+                // The table with the vote has to match the results. If those are in an image, use the ones from Wikipedia
+                const onWikipedia = hasResults(report) ? null : findPoll(url, report.end);
+                const known = onWikipedia ? { ...report, parties: getMainResult(onWikipedia, election).parties } : report;
                 // Also for the ones that are only compared, so that we know if they stop working
-                const questions = await readQuestions(handler, file, url, report, config,
+                const questions = await readQuestions(handler, file, url, known, config,
                     link => polls.some(poll => isLinked(poll, normalizeUrl(link))));
                 const earlier = (report.earlier ?? []).filter(({ end }) => candidates.some(poll => poll.dates.end === end && isLinked(poll, url)));
                 // Wikipedia can also only use the report for the earlier one
@@ -326,8 +353,9 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                     const { end } = reading;
                     const poll = findPoll(url, end);
                     const result = poll ? compareReport(reading, poll, getMainResult(poll, election)) : {};
-                    if (canUse(url, end)) {
-                        const created = createPoll(handler, { ...reading, methods: report.methods }, url, election,
+                    const usable = canUse(url, end) && (handler.isCautious ? getReliable(reading, getMainResult(poll, election), isPast) : reading);
+                    if (usable) {
+                        const created = createPoll(handler, { ...usable, methods: report.methods }, url, election,
                             reading === report ? questions : [], config, getMainResult(poll, election));
                         const errors = isPast ? getErrors(created) : []; // The newer ones have an alert for those
                         if (errors.length > 0) {
@@ -336,7 +364,8 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                         reportPolls.set(getKey(url, end), created);
                     }
                     const isSame = !result.differences?.length && !result.unclear?.length;
-                    return { ...base, end, wikipediaHash: getHash(poll), status: !poll ? "pending" : isSame ? "same" : "different", ...result };
+                    return { ...base, end, wikipediaHash: getHash(poll), status: !poll ? "pending" : isSame ? "same" : "different", ...result,
+                        ...(usable === null ? { rejected: true } : {}) };
                 }));
             } catch (error) {
                 console.warn(`Unable to read ${url}: ${error.message}`);

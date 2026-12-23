@@ -76,6 +76,10 @@
               }
             ]
           },
+          "rejected": {
+            "description": "If the percentages are too different to use this report. We probably read the wrong ones",
+            "const": true
+          },
           "status": {
             "description": "pending means that Wikipedia doesn't have this poll yet, images that the report has no text, and failed that the website didn't work. Only past elections have failed",
             "type": "string",

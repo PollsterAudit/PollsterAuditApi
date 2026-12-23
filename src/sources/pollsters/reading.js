@@ -70,7 +70,8 @@ async function getText(file, selector) {
 }
 
 /**
- * Creates the parser of a pollster that we only get the reports from by following the links on Wikipedia
+ * Creates the parser of a pollster that we only get the reports from by following the links on Wikipedia. <br>
+ * These can find the numbers of another question, so they're cautious. Those are never used without comparing them first
  *
  * @param urls matches the urls that this can read
  * @param article the selector of the article, if some are webpages
@@ -81,7 +82,7 @@ async function getText(file, selector) {
  */
 export function createParser({ id, name, parserVersion, urls, article = "body", linked, tables, read }) {
     return {
-        id, name, parserVersion, rolling: null,
+        id, name, parserVersion, rolling: null, isCautious: true,
         isReport: url => urls.test(url),
         downloadReport: download,
 

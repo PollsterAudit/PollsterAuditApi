@@ -336,6 +336,52 @@ test("a report with its results in an image still has the sample size", async t 
     assert.deepEqual((await both([poll, other], page)).downloads, []);
 });
 
+test("a report that was probably misread is never used", async t => {
+    const report = { end: "2026-12-11", methods: null, sample: 1050, marginOfError: null, parties: { "ca-lpc": 45, "ca-cpc": 45 }, chart: null };
+    const parse = t.mock.method(handlers["abacus-data"], "parse", async () => ({ ...report }));
+    const page = { [abacusLink]: ["A page"] };
+    const poll = createAbacusPoll("2026-12-11", abacusLink);
+    const compare = setup(t, abacusSource);
+    const { polls, alerts, reports } = await compare([poll], page);
+    assert.deepEqual([polls, reports[0].rejected], [[], true]);
+    assert.match(alerts[0].text, /Wikipedia has another sample size, LPC, CPC/); // Somebody still has to look at it
+    assert.deepEqual((await compare([poll], page)).downloads, []);
+    // Used once Wikipedia has nearly the same
+    const fixed = createAbacusPoll("2026-12-11", abacusLink, { parties: { ...parties, "ca-lpc": 43, "ca-cpc": 45 } });
+    const second = await compare([fixed], page);
+    assert.deepEqual(second.polls[0].results[0].parties, { "ca-lpc": 45, "ca-cpc": 45 });
+    assert.equal(second.reports[0].rejected, undefined);
+    // The parsers of Nanos know the whole format, so those can find larger mistakes
+    parse.mock.restore();
+    const nanosPoll = createFullPoll({ parties: { ...parties, "ca-lpc": 14 } });
+    assert.equal((await setup(t, publicSource)([nanosPoll], { [url]: createReport() })).polls[0].results[0].parties["ca-lpc"], 40.1);
+});
+
+test("the table with the vote has to match wikipedia if the results are in an image", async t => {
+    t.mock.method(handlers["abacus-data"], "parse", async () =>
+        ({ end: "2026-12-11", methods: null, sample: 1050, marginOfError: null, parties: {}, chart: null }));
+    const parseQuestions = t.mock.method(handlers["abacus-data"], "parseQuestions", async () => ({ questions: [], problems: [] }));
+    await setup(t, abacusSource)([createAbacusPoll("2026-12-11", abacusLink)], { [abacusLink]: ["A page"] });
+    assert.deepEqual(parseQuestions.mock.calls[0].arguments[1].parties, parties);
+});
+
+test("reports from past elections only add what wikipedia doesn't have", async t => {
+    const report = { end: "2024-12-11", methods: null, sample: 1050, marginOfError: 3, parties: { "ca-lpc": 40, "ca-cpc": 30, "ca-gpc": 4 }, chart: null };
+    t.mock.method(handlers["abacus-data"], "parse", async () => ({ ...report }));
+    const pastSource = { ...abacusSource, election: "ca-federal-45" };
+    const getResult = async result => {
+        const poll = { ...createAbacusPoll("2024-12-11", abacusLink, result), id: "ca-federal-45/abacus-data/2024-12-11/1", election: "ca-federal-45" };
+        const compare = setup(t, pastSource);
+        const { polls } = await compare([poll], { [abacusLink]: ["A page"] });
+        assert.deepEqual((await compare([poll], { [abacusLink]: ["A page"] })).downloads, []);
+        return polls.length === 0 ? null : mergePolls([poll], polls).polls[0].results[0];
+    };
+    const same = { ...parties, "ca-gpc": null };
+    const used = await getResult({ sample: null, marginOfError: 2.5, parties: same });
+    assert.deepEqual([used.sample, used.marginOfError, used.parties], [1050, 2.5, same]);
+    assert.equal(await getResult({ parties: { ...same, "ca-lpc": 41 } }), null);
+});
+
 test("a file that a report links to is only used if it's on wikipedia too", async t => {
     const tables = "https://abacusdata.ca/tables.pdf";
     const report = { end: "2026-12-11", methods: null, sample: 1043, marginOfError: null, parties: { "ca-lpc": 40, "ca-cpc": 30 }, chart: null };
