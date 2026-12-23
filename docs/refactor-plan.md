@@ -225,10 +225,39 @@ numbers within 2 points.
 - **Some have their results in an image.** Those only add the sample size, the margin of error, and the other questions.
 - **Polls with another date on Wikipedia keep its numbers** until that's fixed. There are 5 of those in
   [wikipedia-mistakes.md](wikipedia-mistakes.md).
-- **Past elections don't use them yet.** I tried the same parsers on the reports from the 2025 election, and some of them find the wrong
-  numbers. Angus Reid in September 2024 would have 45 for the Liberals instead of 21. The older reports need their own parsers, like
-  the ones from Nanos.
+- **A report that we probably read wrong isn't used.** If a percentage is more than 2 points away from Wikipedia, it keeps the numbers
+  from Wikipedia, and Discord still gets a message. These parsers can find the numbers of another question. Angus Reid in
+  September 2024 would have 45 for the Liberals instead of 21. This doesn't apply to Nanos, since its parsers only read one format.
 - **It takes about 12 updates to catch up**, since each pollster gets at most 5 downloads per update.
+
+### Older reports from the other pollsters
+
+Only the 2025 election uses these, and only from Mainstreet and Leger. Their percentages have to be the same as on Wikipedia, and they
+can only add what Wikipedia doesn't have. So they never change a number in `/v1/`. 55 polls use one, which adds 184 questions and the
+regions of one poll to `/v2/`.
+
+I tried the same parsers on every other report too. This is how many links have the same numbers as Wikipedia:
+
+| Pollster | 2025 | 2021 | 2019 |
+| --- | --- | --- | --- |
+| Abacus Data | 62 of 72 | 30 of 37 | 0 of 32 |
+| Angus Reid | 19 of 26 | 8 of 15 | 2 of 6 |
+| EKOS | 17 of 33 | 43 of 46 | 0 of 22 |
+| Innovative Research | 8 of 17 | 7 of 19 | 0 of 12 |
+| Ipsos | 19 of 24 | 1 of 2 | 22 of 26 |
+| Leger | 24 of 28 | 0 of 38 | 0 of 13 |
+| Liaison | 38 of 46 | | |
+| Mainstreet | 39 of 53 | 0 of 13 | 0 of 11 |
+| Pallas | 6 of 6 | | |
+| Pollara | 5 of 8 | 0 of 1 | 0 of 1 |
+| Research Co. | 10 of 11 | 6 of 8 | 3 of 3 |
+| Spark Advocacy | 0 of 2 | | |
+
+- **The others don't add anything.** They only repeat what Wikipedia has, except for one margin of error and 11 questions, and some of
+  those were wrong. So it isn't worth downloading them.
+- **The 0s have another format.** Those need their own parsers, like the older ones from Nanos. So do the older reports from EKOS,
+  Ipsos, and Red C, which none of the parsers can read.
+- **They share the limit of 10 downloads per update with Nanos.** There are 81 links, so it takes about 9 more updates.
 
 ### Comparing reports
 
@@ -308,7 +337,8 @@ Reports have a lot more than who people would vote for. Each poll can have `ques
 every group: regions, ages, genders, incomes, education, how they voted, and anything else that's in the table.
 
 - **They're in the `questions.json` of each election.** From Nanos, that's the most important issue, the preferred prime minister, and
-  the Party Power Index, for the next election and 2025. The other pollsters have about 300 questions, only for the next election.
+  the Party Power Index, for the next election and 2025. The other pollsters have about 300 questions for the next
+  election, and Mainstreet and Leger have 184 for 2025.
 - **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than
   one, and every column needs a name. A group can be as low as 85% if the report leaves out a small party for it. If the
   report has the size of each group, their average also has to match the total. It also has to say who or what it's about, if the
@@ -405,7 +435,8 @@ doesn't use these for its regional tables, so their permission doesn't include t
 **The tables that reports link to.** Angus Reid, EKOS, Ipsos, Leger, Mainstreet, Pallas, and Research Co. have a PDF with full tables,
 and we can already read those. Either ask the pollsters if we can use those too, or add the PDFs to Wikipedia as a source.
 
-**The other pollsters in past elections.** Their older reports need their own parsers.
+**The other pollsters in past elections.** Most reports from before 2021 need their own parsers. The ones that we can already read don't
+have anything new, so check if the others do before writing one.
 
 **Fixing Wikipedia.** Every mistake that we know of is in [wikipedia-mistakes.md](wikipedia-mistakes.md), for one large edit.
 
