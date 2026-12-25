@@ -216,11 +216,12 @@ used one:
 | Spark Advocacy | 2 of 4 |
 | Red C | 2 of 18 |
 
-This changed 16 polls in `/v1/`, and only 3 percentages. 27 polls have new regional results in `/v2/`. Their average matches the national
-numbers within 2 points.
+This changed 16 polls in `/v1/`, and only 3 percentages. 52 polls have new regional results in `/v2/`. Their average
+matches the national numbers within 2 points.
 
-- **The PDFs that a report links to aren't used**, unless Wikipedia links to them too. The permission is only for the links on Wikipedia.
-  So far there are none, which leaves out most of the tables from Angus Reid, EKOS, Ipsos, and Research Co.
+- **The PDFs that a report links to are used too.** On December 24th 2026, the pollsters confirmed that any file type is fine. Most of these have the
+  full tables, with every question and group. Wikipedia still has to link to the report itself, and the files for subscribers are never used.
+- **If a PDF can't be downloaded, the next update tries the report again.** If it doesn't exist or isn't public, only the report is used.
 - **Some reports don't have a date.** Those are only used if a single poll on Wikipedia has that link, and the percentages are the same.
 - **Some have their results in an image.** Those only add the sample size, the margin of error, and the other questions.
 - **Polls with another date on Wikipedia keep its numbers** until that's fixed. There are 5 of those in
@@ -232,9 +233,14 @@ numbers within 2 points.
 
 ### Older reports from the other pollsters
 
-Only the 2025 election uses these, and only from Mainstreet and Leger. Their percentages have to be the same as on Wikipedia, and they
-can only add what Wikipedia doesn't have. So they never change a number in `/v1/`. 55 polls use one, which adds 184 questions and the
-regions of one poll to `/v2/`.
+These are only used if they add something. Their percentages have to be the same as on Wikipedia, and they can only add what Wikipedia
+doesn't have. The only change in `/v1/` is a more precise margin of error, for EKOS in November 2022.
+
+| Election | Pollsters | Polls that use their report | With regions | Questions |
+| --- | --- | --- | --- | --- |
+| 2025 | Angus Reid, EKOS, Ipsos, Leger, Mainstreet, Research Co. | 122 | 27 | 420 |
+| 2021 | Research Co. | 6 | 1 | 4 |
+| 2019 | Ipsos | 16 | 2 | 8 |
 
 I tried the same parsers on every other report too. This is how many links have the same numbers as Wikipedia:
 
@@ -253,11 +259,12 @@ I tried the same parsers on every other report too. This is how many links have 
 | Research Co. | 10 of 11 | 6 of 8 | 3 of 3 |
 | Spark Advocacy | 0 of 2 | | |
 
-- **The others don't add anything.** They only repeat what Wikipedia has, except for one margin of error and 11 questions, and some of
-  those were wrong. So it isn't worth downloading them.
+- **The others don't add anything.** They only repeat what Wikipedia has, except for 8 questions, and some of those were wrong. So it
+  isn't worth downloading them.
 - **The 0s have another format.** Those need their own parsers, like the older ones from Nanos. So do the older reports from EKOS,
   Ipsos, and Red C, which none of the parsers can read.
-- **They share the limit of 10 downloads per update with Nanos.** There are 81 links, so it takes about 9 more updates.
+- **11 reports have PDFs that we can't use anything from**, mostly the ones from Angus Reid during the 2025 campaign.
+- **They share the limit of 10 downloads per update with Nanos.** There are 209 links, so it takes about 21 more updates.
 
 ### Comparing reports
 
@@ -337,12 +344,13 @@ Reports have a lot more than who people would vote for. Each poll can have `ques
 every group: regions, ages, genders, incomes, education, how they voted, and anything else that's in the table.
 
 - **They're in the `questions.json` of each election.** From Nanos, that's the most important issue, the preferred prime minister, and
-  the Party Power Index, for the next election and 2025. The other pollsters have about 300 questions for the next
-  election, and Mainstreet and Leger have 184 for 2025.
+  the Party Power Index, for the next election and 2025. The other pollsters have about 520 questions for the next
+  election, 420 for 2025, and 12 for 2019 and 2021.
 - **A question that isn't clear is left out.** Its answers have to add up to about 100%, unless people could pick more than
   one, and every column needs a name. A group can be as low as 85% if the report leaves out a small party for it. If the
   report has the size of each group, their average also has to match the total. It also has to say who or what it's about, if the
-  same thing was asked about several people. The rest of the poll isn't affected.
+  same thing was asked about several people. The rest of the poll isn't affected. Some tables from Angus Reid are left out because
+  they come with the text of the next question.
 - **A `null` value means that the report doesn't have it.** It's never changed to 0. The sizes of the groups are also `null` for
   Abacus, Innovative, Liaison, Red C, Research Co., and most tables from Angus Reid.
 
@@ -431,9 +439,6 @@ If a page with national polls fails before it was ever saved, the whole update s
 **More regional results.** The current weekly reports from Nanos only have a few charts by region. Their posts link to the full
 tables on SharePoint, which I haven't opened. They also sell a data portal with regional numbers. Wikipedia
 doesn't use these for its regional tables, so their permission doesn't include them.
-
-**The tables that reports link to.** Angus Reid, EKOS, Ipsos, Leger, Mainstreet, Pallas, and Research Co. have a PDF with full tables,
-and we can already read those. Either ask the pollsters if we can use those too, or add the PDFs to Wikipedia as a source.
 
 **The other pollsters in past elections.** Most reports from before 2021 need their own parsers. The ones that we can already read don't
 have anything new, so check if the others do before writing one.
