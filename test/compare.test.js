@@ -382,18 +382,29 @@ test("reports from past elections only add what wikipedia doesn't have", async t
     assert.equal(await getResult({ parties: { ...same, "ca-lpc": 41 } }), null);
 });
 
-test("a file that a report links to is only used if it's on wikipedia too", async t => {
+test("the files that a report links to are used, if wikipedia links to the report", async t => {
     const tables = "https://abacusdata.ca/tables.pdf";
     const report = { end: "2026-12-11", methods: null, sample: 1043, marginOfError: null, parties: { "ca-lpc": 40, "ca-cpc": 30 }, chart: null };
     t.mock.method(handlers["abacus-data"], "parse", async () => ({ ...report }));
     t.mock.method(handlers["abacus-data"], "getLinked", () => [tables]);
     const parseQuestions = t.mock.method(handlers["abacus-data"], "parseQuestions", async () => ({ questions: [], problems: [] }));
     const reports = { [abacusLink]: ["A page"], [tables]: ["Tables"] };
+    const getFiles = () => parseQuestions.mock.calls.at(-1).arguments[0].length;
     const poll = createAbacusPoll("2026-12-11", abacusLink);
-    assert.deepEqual((await setup(t, abacusSource)([poll], reports)).downloads, [abacusLink]);
-    assert.equal(parseQuestions.mock.calls[0].arguments[0].length, 1);
-    const other = { ...createAbacusPoll("2026-12-04", tables), pollster: "gallup" };
-    assert.deepEqual((await setup(t, abacusSource)([poll, other], reports)).downloads, [abacusLink, tables]);
+    const compare = setup(t, abacusSource);
+    assert.deepEqual([(await compare([poll], reports)).downloads, getFiles()], [[abacusLink, tables], 2]);
+    assert.deepEqual((await compare([poll], reports)).downloads, []);
+    // Can't be used for a poll with another date, or if its reports are only compared
+    assert.deepEqual((await setup(t, abacusSource)([createAbacusPoll("2026-12-04", abacusLink)], reports)).downloads, [abacusLink]);
+    assert.deepEqual((await setup(t, { ...abacusSource, compareOnly: true })([poll], reports)).downloads, [abacusLink]);
+    // The rest of the report is still used if the file doesn't exist
+    const dead = await setup(t, abacusSource)([poll], { [abacusLink]: ["A page"] });
+    assert.deepEqual([dead.polls.length, getFiles()], [1, 1]);
+    // If their website is down, the next update tries again
+    const down = setup(t, abacusSource);
+    const failed = await down([poll], { [abacusLink]: ["A page"], [tables]: null });
+    assert.deepEqual([failed.polls.length, failed.reports.length], [0, 0]);
+    assert.deepEqual([(await down([poll], reports)).polls.length, getFiles()], [1, 2]);
 });
 
 const olderSource = { pollster: "nanos", election: "ca-federal-39", compareOnly: false };

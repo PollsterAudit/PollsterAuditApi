@@ -39,20 +39,35 @@ function toSource(handler) {
 }
 
 /**
- * Reads the other questions in a report, and the results of each group. Some have those in another file that the page links
- * to. This never throws, since the main results don't depend on it
- *
- * @param canOpen checks if we can use a file that the page links to
+ * Downloads the files with tables that a report links to. The ones that don't exist or aren't public are left out
  */
-async function readQuestions(handler, file, url, report, config, canOpen) {
+async function downloadLinked(handler, file, url, report) {
+    const files = [];
+    for (const link of handler.getLinked?.(file, url, report) ?? []) {
+        try {
+            files.push(await handler.downloadReport(link));
+        } catch (error) {
+            const status = error.response?.status;
+            if (!(status >= 400 && status < 500) || [408, 429].includes(status)) {
+                throw error; // Could work later
+            }
+            console.warn(`Unable to download ${link}: ${error.message}`);
+        }
+    }
+    return files;
+}
+
+/**
+ * Reads the other questions in a report, and the results of each group. This never throws, since the main results don't
+ * depend on it
+ *
+ * @param files the report, followed by the files that it links to
+ */
+async function readQuestions(handler, files, url, report, config) {
     if (!handler.parseQuestions) {
         return [];
     }
     try {
-        const files = [file];
-        for (const link of (handler.getLinked?.(file, url, report) ?? []).filter(canOpen)) {
-            files.push(await handler.downloadReport(link));
-        }
         const { questions, problems } = await handler.parseQuestions(files, report);
         const valid = questions.filter(question => getQuestionErrors(question, config).length === 0);
         console.log(`Found ${valid.length} questions, and left out ${problems.length + questions.length - valid.length}`);
@@ -248,7 +263,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
             (source.url && candidates.find(poll => poll.dates.end === end)) ??
             (citing.length === 1 ? citing[0] : undefined); // Otherwise it could be for any of them
     };
-    // Pollsters only let us use the files that Wikipedia links to. This is checked on every update, since links can change
+    // Pollsters only let us use the reports that Wikipedia links to. This is checked on every update, since links can change
     const canUse = (url, end) => !source.compareOnly && candidates.some(poll => poll.dates.end === end && isLinked(poll, url));
     // The polls that the last updates got from the reports. Without them, the reports are downloaded again
     const savedPolls = source.compareOnly ? null : loadSavedPolls(toSource(handler), source, config, apiDir);
@@ -310,10 +325,7 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                 differences: [], unclear: [] };
             const removePolls = () => [...reportPolls].filter(([, poll]) => poll.sources[0].url === url)
                 .forEach(([key]) => reportPolls.delete(key));
-            let file;
-            try {
-                file = await handler.downloadReport(url);
-            } catch (error) {
+            const failDownload = error => {
                 if ([404, 410].includes(error.response?.status)) {
                     compared.set(url, [{ ...base, status: "unreadable" }]); // A dead link
                 } else if (isPast) {
@@ -327,12 +339,18 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                 } else {
                     fail(error); // Not saved, so the next update tries again
                 }
+            };
+            let file;
+            try {
+                file = await handler.downloadReport(url);
+            } catch (error) {
+                failDownload(error);
                 continue;
             }
             try {
                 const report = await handler.parse(file, url);
-                removePolls(); // They could be different now
                 if (!report) {
+                    removePolls();
                     compared.set(url, [{ ...base, status: "images" }]);
                     continue;
                 }
@@ -340,12 +358,20 @@ export async function compareWithReports(source, config, polls, { apiDir }, aler
                 if (!hasResults(report) && candidates.filter(poll => poll.dates.end === report.end).length > 1) {
                     report.end = null; // Nothing says which one of those it's for
                 }
+                // They also let us use the files that those link to
+                let linkedFiles = [];
+                try {
+                    linkedFiles = canUse(url, report.end) ? await downloadLinked(handler, file, url, report) : [];
+                } catch (error) {
+                    failDownload(error);
+                    continue;
+                }
+                removePolls(); // They could be different now
                 // The table with the vote has to match the results. If those are in an image, use the ones from Wikipedia
                 const onWikipedia = hasResults(report) ? null : findPoll(url, report.end);
                 const known = onWikipedia ? { ...report, parties: getMainResult(onWikipedia, election).parties } : report;
                 // Also for the ones that are only compared, so that we know if they stop working
-                const questions = await readQuestions(handler, file, url, known, config,
-                    link => polls.some(poll => isLinked(poll, normalizeUrl(link))));
+                const questions = await readQuestions(handler, [file, ...linkedFiles], url, known, config);
                 const earlier = (report.earlier ?? []).filter(({ end }) => candidates.some(poll => poll.dates.end === end && isLinked(poll, url)));
                 // Wikipedia can also only use the report for the earlier one
                 const isUsed = earlier.length === 0 || candidates.some(poll => poll.dates.end === report.end && isLinked(poll, url));
