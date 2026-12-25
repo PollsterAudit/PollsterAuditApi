@@ -2584,8 +2584,18 @@
         "compareOnly": false
       },
       {
+        "pollster": "angus-reid",
+        "election": "ca-federal-45",
+        "compareOnly": false
+      },
+      {
         "pollster": "ekos",
         "election": "ca-federal-46",
+        "compareOnly": false
+      },
+      {
+        "pollster": "ekos",
+        "election": "ca-federal-45",
         "compareOnly": false
       },
       {
@@ -2596,6 +2606,16 @@
       {
         "pollster": "ipsos",
         "election": "ca-federal-46",
+        "compareOnly": false
+      },
+      {
+        "pollster": "ipsos",
+        "election": "ca-federal-45",
+        "compareOnly": false
+      },
+      {
+        "pollster": "ipsos",
+        "election": "ca-federal-43",
         "compareOnly": false
       },
       {
@@ -2636,6 +2656,16 @@
       {
         "pollster": "research-co",
         "election": "ca-federal-46",
+        "compareOnly": false
+      },
+      {
+        "pollster": "research-co",
+        "election": "ca-federal-45",
+        "compareOnly": false
+      },
+      {
+        "pollster": "research-co",
+        "election": "ca-federal-44",
         "compareOnly": false
       },
       {
