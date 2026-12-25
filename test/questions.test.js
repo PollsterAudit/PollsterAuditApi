@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handlers } from "../src/compare.js";
 import { getSchemaErrors } from "../src/schemas.js";
-import { checkQuestions, getParty, getProblem } from "../src/sources/pollsters/questions.js";
+import { checkQuestions, createQuestions, getParty, getProblem } from "../src/sources/pollsters/questions.js";
 import { isSoonAfter } from "../src/sources/pollsters/reading.js";
 import { createPage, createPdf, createTable } from "./reports/reports.js";
 
@@ -125,6 +125,29 @@ test("a question that doesn't say who or what it's about is left out", () => {
     // Two lines that were read as one
     assert.equal(isUsed({ text: "How committed are you?", answers: ["Very committed", "to the next election Fairly committed"] }), false);
     assert.equal(isUsed({ text: "How would you vote?", answers: ["Liberal", "another party"] }), true);
+    assert.equal(isUsed({ text: "How would you vote?", answers: ["Conservative Party of Canada Liberal Party of", "Canada"] }), false);
+    // The text of the next question
+    assert.equal(isUsed({ text: "What do you think of these projects? Total QA2.5. And why are you unsatisfied?" }), false);
+    assert.equal(isUsed({ text: "Is the following statement true or false?" }), false);
+    assert.equal(isUsed({ text: "Which party are you leaning towards?", subject: "Rather not say in QF1" }), false);
+    assert.equal(createQuestions({ names: ["Total"], rows: [{ label: "Yes", values: [60] }, { label: "No", values: [40] }], heading: "GOVTRUST" },
+        { text: "Do you trust the government?" })[0].subject, null);
+});
+
+test("a table is only used once if its subject is different", () => {
+    const text = "Are each of the following doing a good job?";
+    const create = (subject, names, values, group = "Total") => ({
+        topic: "other", subject, text, unit: "percent", multiple: false, answers: names.map(name => ({ name, party: null, net: false })),
+        groups: [["all", "Total"], ["region", group]].map(([type, name]) => ({ type, name, region: null, sample: null, weighted: null, values }))
+    });
+    const names = ["Good", "Bad"];
+    // The name of a group was read as a part of the subject
+    const [merged, ...others] = checkQuestions([create("Mark Carney SK MB", names, [60, 40], "SK"), create("Mark Carney Minority", names, [60, 40], "QC"),
+        create("Mark Carney", names, [60, 40], "ON"), create("Mark", names, [50, 50])]).questions;
+    assert.deepEqual([merged.subject, merged.groups.map(({ name }) => name), others.length], ["Mark Carney", ["Total", "SK", "QC", "ON"], 1]);
+    // A summary of the other tables
+    const summaries = ["Good", "Top2box"].map(subject => ({ ...create(subject, ["Mark Carney", "Pierre Poilievre"], [60, 45]), multiple: true }));
+    assert.deepEqual(checkQuestions([create("Mark Carney", names, [60, 40]), ...summaries]).questions.map(({ subject }) => subject), ["Mark Carney"]);
 });
 
 test("a region can leave out a small party, but not a large one", () => {

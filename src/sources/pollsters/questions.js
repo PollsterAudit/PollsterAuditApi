@@ -224,14 +224,17 @@ export function getProblem({ topic, answers, groups, multiple, unit }) {
  * Checks if we don't know what a question is about, or what an answer is called
  */
 function getUnclearPart({ subject, text, answers }) {
-    if (/^Base ?=|^\(?weighted sample/i.test(subject ?? "")) {
+    if (/^Base ?=|^\(?weighted sample|^all respondents$|rather not say/i.test(subject ?? "")) {
         return "only has who was asked";
     }
-    // Two lines that were read as one - E.x. to the next election Fairly committed
-    if (answers.some(({ name }) => /^\p{Ll}.* (?:\p{Lu}\p{Ll}|Net:)/u.test(name))) {
+    if (/\bQ[A-Z0-9][\w.]*\. /.test(text ?? "")) {
+        return "has the text of another question"; // Its code is in the middle, and the table could be for either one
+    }
+    // Two lines that were read as one - E.x. to the next election Fairly committed | Conservative Party of Canada Liberal Party of
+    if (answers.some(({ name }) => /^\p{Ll}.* (?:\p{Lu}\p{Ll}|Net:)|Party of$/u.test(name))) {
         return "answers with a part of another one";
     }
-    return !subject && /(?<!which of )the following (?:individuals|people|statements)|each of the following|^would (?:that|this|it) be/i.test(text ?? "") ?
+    return !subject && /(?<!which of )the following (?:individuals|people|statements?\b)|each of the following|^would (?:that|this|it) be|^(?:do you agree or disagree|how about you)\?$/i.test(text ?? "") ?
         "doesn't say who or what it's about" : null;
 }
 
@@ -327,8 +330,8 @@ function createQuestion({ names, rows, bases = [], heading = null }, { text = nu
         topic = "vote-all";
     }
     subject ??= getSubject(heading ?? "") ?? getSubject(text ?? "") ?? getSubject(title ?? "") ?? (topic.startsWith("vote") ? null : heading);
-    if (topic === "government") {
-        subject = null;
+    if (topic === "government" || /^[A-Z]{7,}$/.test(subject ?? "")) {
+        subject = null; // Some only have a code - E.x. GOVTRUST
     }
     const all = groups.find(({ type }) => type === "all") ?? groups[0];
     const total = all?.values.reduce((total, value, i) => answers[i].net ? total : total + (value ?? 0), 0);
@@ -351,7 +354,12 @@ export function checkQuestions(questions, parties = {}) {
     const isOther = (a, b) => [a, b].some(({ groups }) => !groups.some(({ type }) => type === "all")) &&
         !a.groups.some(group => b.groups.some(({ type, name }) => type === group.type && name === group.name));
     const describe = ({ topic, subject, text }) => `${topic}${subject ? ` (${subject})` : ""}: ${(text ?? "").substring(0, 60)}`;
-    for (const question of questions) {
+    const getTotal = ({ groups }) => JSON.stringify(groups.find(({ type }) => type === "all")?.values);
+    // Some have the name of a group after the subject - E.x. President of the United States SK MB
+    const getSubjectOnly = question => questions.filter(other => other.subject && question.subject?.startsWith(`${other.subject} `) &&
+        other.text === question.text && getTotal(other) && getTotal(other) === getTotal(question))[0]?.subject ?? question.subject;
+    for (const original of questions) {
+        const question = { ...original, subject: getSubjectOnly(original) };
         const problem = getProblem(question) ?? getVoteProblem(question, parties) ?? getUnclearPart(question) ??
             (!question.text && question.multiple ? "adds up to too much" : null) ??
             (!question.text && !question.groups.some(({ type }) => type === "all") ? "no question or total" : null) ??
@@ -360,7 +368,6 @@ export function checkQuestions(questions, parties = {}) {
             problems.push(`${describe(question)} ${problem}`);
             continue;
         }
-        const getTotal = ({ groups }) => JSON.stringify(groups.find(({ type }) => type === "all")?.values);
         const same = checked.find(other => other.topic === question.topic && other.subject === question.subject && (other.text === question.text || !question.text || !other.text) &&
             JSON.stringify(other.answers) === JSON.stringify(question.answers) && (getTotal(other) === getTotal(question) || isOther(other, question)));
         if (same) {
@@ -370,6 +377,10 @@ export function checkQuestions(questions, parties = {}) {
             checked.push(question);
         }
     }
+    // A summary of the other tables, with a single answer for each person or issue - E.x. Top2box
+    const isSummary = ({ subject, text, multiple }) => /^(?:top|bottom) ?\d ?box$/i.test(subject ?? "") ||
+        (subject && multiple && checked.some(other => other.text === text && !other.multiple && other.answers.some(({ name }) => name.toLowerCase().endsWith(subject.toLowerCase()))));
+    checked.splice(0, checked.length, ...checked.filter(question => !isSummary(question)));
     // One without its text could be the same question again
     const isKnown = ({ topic, subject, text }) => !text && checked.some(other => other.text && other.topic === topic && other.subject === subject);
     checked.splice(0, checked.length, ...checked.filter(question => !isKnown(question)));
