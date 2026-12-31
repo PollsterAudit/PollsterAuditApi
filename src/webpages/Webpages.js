@@ -117,6 +117,9 @@ export function setupWebpages(context) {
     // Add stylesheet used by api pages
     copyFile(context.websiteDir + "style.css", context.outputDir + "style.css");
 
+    // Add pollster logos
+    fs.cpSync(context.websiteDir + "logos/", context.outputDir + "logos/", { recursive: true });
+
     // Add empty robots.txt
     writeToFile(context.outputDir, "robots.txt", "", true);
 }

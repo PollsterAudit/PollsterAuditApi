@@ -58,7 +58,8 @@ const index = async () => {
         writeJsonToFile(mainDirectory, "index", index, true);
         writeJsonToFile(mainDirectory, "citations", citations, true);
         writeJsonToFile(mainDirectory, "parties", parties, true);
-        writeJsonToFile(mainDirectory, "pollsters", pollsters, true);
+        writeJsonToFile(mainDirectory, "pollsters", pollsters.map(pollster => "logo" in pollster ?
+            { ...pollster, "logo": baseUrl + "logos/" + pollster["logo"] } : pollster), true);
 
         // Setup webpages
         setupWebpages(context);

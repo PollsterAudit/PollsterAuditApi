@@ -40,6 +40,11 @@
             "type": "string",
             "format": "uri"
           },
+          "logo": {
+            "description": "File name of the pollsters logo within website/logos/. Should be a square png. Published as the url of the logo. Don't include if the pollster doesn't have a logo.",
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.png$"
+          },
           "wikipedia": {
             "description": "The pollsters wikipedia page. Don't include if the pollster doesn't have a wikipedia page.",
             "type": "string",

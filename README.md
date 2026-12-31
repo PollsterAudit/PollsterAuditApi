@@ -26,6 +26,7 @@ Main endpoints:
 - [`/v1/citations.json`](https://api.pollsteraudit.ca/v1/citations.json) – Contains all citations used within this dataset
 - [`/v1/parties.json`](https://api.pollsteraudit.ca/v1/parties.json) – Contains information about all the parties found within the dataset
 - [`/v1/pollsters.json`](https://api.pollsteraudit.ca/v1/pollsters.json) – Contains information about all pollsters found within the dataset
+- `/logos/` – Logos of the pollsters, linked from `pollsters.json`. They belong to their respective owners
 
 The API is automatically regenerated **every hour** via [GitHub Actions](https://github.com/PollsterAudit/PollsterAuditApi/actions), and served from the [`api` branch](https://github.com/PollsterAudit/PollsterAuditApi/tree/api).
 

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import { loadJson } from "./utils.mjs";
@@ -19,3 +20,11 @@ function validateConfigs(configId) {
 validateConfigs("parties");
 validateConfigs("pollsters");
 validateConfigs("sources");
+
+// Makes sure that every logo exists, otherwise the api would link to missing images
+const missingLogos = loadJson("../config/pollsters.json")["pollsters"]
+    .filter(pollster => "logo" in pollster && !fs.existsSync(new URL(`../website/logos/${pollster["logo"]}`, import.meta.url)))
+    .map(pollster => pollster["logo"]);
+if (missingLogos.length > 0) {
+    throw new Error(`Missing logos within website/logos/: ${missingLogos.join(", ")}`);
+}

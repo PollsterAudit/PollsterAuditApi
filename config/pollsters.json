@@ -6,6 +6,7 @@
       "canadian": true,
       "cric": true,
       "website": "https://abacusdata.ca/",
+      "logo": "abacus-data.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Abacus_Data"
     },
     {
@@ -19,6 +20,7 @@
         "Angus Reid Strategies"
       ],
       "website": "https://angusreid.org/",
+      "logo": "angus-reid.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Angus_Reid_(entrepreneur)#The_Angus_Reid_Institute"
     },
     {
@@ -26,7 +28,8 @@
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://www.askingcanadians.ca/"
+      "website": "https://www.askingcanadians.ca/",
+      "logo": "asking-canadians.png"
     },
     {
       "name": "Canadian Facts",
@@ -52,6 +55,7 @@
         "cbc-carleton"
       ],
       "website": "https://carleton.ca/",
+      "logo": "carleton.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Carleton_University"
     },
     {
@@ -59,7 +63,8 @@
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://www.campaignresearch.com/"
+      "website": "https://www.campaignresearch.com/",
+      "logo": "campaign-research.png"
     },
     {
       "name": "CBC",
@@ -67,6 +72,7 @@
       "canadian": true,
       "cric": false,
       "website": "https://www.cbc.ca/",
+      "logo": "cbc.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Canadian_Broadcasting_Corporation",
       "possibleBias": [
         {
@@ -117,7 +123,8 @@
       "alternatives": [
         "Counsel Public Affairs"
       ],
-      "website": "https://counselpa.com/"
+      "website": "https://counselpa.com/",
+      "logo": "counsel.png"
     },
     {
       "name": "CRIC",
@@ -127,7 +134,8 @@
       "alternatives": [
         "Insight Canada Research"
       ],
-      "website": "https://www.canadianresearchinsightscouncil.ca/"
+      "website": "https://www.canadianresearchinsightscouncil.ca/",
+      "logo": "cric.png"
     },
     {
       "name": "CROP",
@@ -140,6 +148,7 @@
         "CROP-Environics"
       ],
       "website": "https://www.crop.ca/",
+      "logo": "crop.png",
       "wikipedia": "https://en.wikipedia.org/wiki/CROP_(polling_firm)"
     },
     {
@@ -154,6 +163,7 @@
       "canadian": true,
       "cric": false,
       "website": "https://www.ctv.ca/",
+      "logo": "ctv.png",
       "wikipedia": "https://en.wikipedia.org/wiki/CTV_Television_Network"
     },
     {
@@ -173,14 +183,16 @@
       "active": false,
       "canadian": false,
       "cric": false,
-      "website": "https://web.archive.org/web/20210107235205/https://www.delphipolling.com/"
+      "website": "https://web.archive.org/web/20210107235205/https://www.delphipolling.com/",
+      "logo": "delphi-polling.png"
     },
     {
       "name": "Deltapoll",
       "active": true,
       "canadian": false,
       "cric": false,
-      "website": "https://deltapoll.co.uk/"
+      "website": "https://deltapoll.co.uk/",
+      "logo": "deltapoll.png"
     },
     {
       "name": "Earnscliffe",
@@ -190,7 +202,8 @@
       "alternatives": [
         "Earnscliffe Strategy Group"
       ],
-      "website": "https://earnscliffe.ca"
+      "website": "https://earnscliffe.ca",
+      "logo": "earnscliffe.png"
     },
     {
       "name": "Ekos",
@@ -201,6 +214,7 @@
         "EKOS Research Associates"
       ],
       "website": "https://www.ekospolitics.com/",
+      "logo": "ekos.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Ekos_Research_Associates",
       "possibleBias": [
         {
@@ -222,7 +236,8 @@
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://empiricalintel.com/"
+      "website": "https://empiricalintel.com/",
+      "logo": "empirical-intelligence.png"
     },
     {
       "name": "Environics",
@@ -233,6 +248,7 @@
         "Environics Research"
       ],
       "website": "https://environics.ca/",
+      "logo": "environics.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Environics"
     },
     {
@@ -240,7 +256,8 @@
       "active": true,
       "canadian": false,
       "cric": false,
-      "website": "https://www.focaldata.com/"
+      "website": "https://www.focaldata.com/",
+      "logo": "focaldata.png"
     },
     {
       "name": "Forum Research",
@@ -248,6 +265,7 @@
       "canadian": true,
       "cric": true,
       "website": "https://www.forumresearch.com/",
+      "logo": "forum-research.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Forum_Research"
     },
     {
@@ -256,6 +274,7 @@
       "canadian": false,
       "cric": false,
       "website": "https://www.gallup.com/",
+      "logo": "gallup.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Gallup,_Inc."
     },
     {
@@ -272,7 +291,8 @@
       "alternatives": [
         "Innovative Research Group"
       ],
-      "website": "https://innovativeresearch.ca/"
+      "website": "https://innovativeresearch.ca/",
+      "logo": "innovative-research.png"
     },
     {
       "name": "Ipsos",
@@ -285,6 +305,7 @@
         "Zogby"
       ],
       "website": "https://www.ipsos.com/",
+      "logo": "ipsos.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Ipsos"
     },
     {
@@ -292,14 +313,16 @@
       "active": true,
       "canadian": false,
       "cric": false,
-      "website": "https://jlpartners.com/"
+      "website": "https://jlpartners.com/",
+      "logo": "jl-partners.png"
     },
     {
       "name": "Kolosowski Strategies",
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://www.kolosowski.ca/"
+      "website": "https://www.kolosowski.ca/",
+      "logo": "kolosowski-strategies.png"
     },
     {
       "name": "Leger",
@@ -312,6 +335,7 @@
         "Insights West"
       ],
       "website": "https://leger360.com/",
+      "logo": "leger.png",
       "wikipedia": "https://en.wikipedia.org/wiki/L%C3%A9ger_(company)"
     },
     {
@@ -319,7 +343,8 @@
       "active": true,
       "canadian": true,
       "cric": true,
-      "website": "https://liaisonstrategies.ca/"
+      "website": "https://liaisonstrategies.ca/",
+      "logo": "liaison-strategies.png"
     },
     {
       "name": "Mainstreet Research",
@@ -327,6 +352,7 @@
       "canadian": true,
       "cric": true,
       "website": "https://www.mainstreetresearch.ca/",
+      "logo": "mainstreet-research.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Mainstreet_Research",
       "possibleBias": [
         {
@@ -343,14 +369,16 @@
       "alternatives": [
         "dart/maru"
       ],
-      "website": "https://www.marugroup.net/"
+      "website": "https://www.marugroup.net/",
+      "logo": "maru.png"
     },
     {
       "name": "MQO Research",
       "active": true,
       "canadian": true,
       "cric": true,
-      "website": "https://www.mqoresearch.com/"
+      "website": "https://www.mqoresearch.com/",
+      "logo": "mqo-research.png"
     },
     {
       "name": "Nanos",
@@ -364,6 +392,7 @@
         "SES"
       ],
       "website": "https://nanos.co/",
+      "logo": "nanos.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Nanos_Research"
     },
     {
@@ -375,6 +404,7 @@
         "Discover by Navigator"
       ],
       "website": "https://navltd.com/integrated-services/discover/",
+      "logo": "navigator-ltd.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Navigator_Ltd",
       "possibleBias": [
         {
@@ -396,14 +426,16 @@
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://www.oraclepoll.com/"
+      "website": "https://www.oraclepoll.com/",
+      "logo": "oraclepoll-research.png"
     },
     {
       "name": "Pallas Data",
       "active": true,
       "canadian": true,
       "cric": true,
-      "website": "https://pallas-data.ca/"
+      "website": "https://pallas-data.ca/",
+      "logo": "pallas-data.png"
     },
     {
       "name": "Peter Regenstreif",
@@ -416,7 +448,8 @@
       "active": true,
       "canadian": false,
       "cric": false,
-      "website": "https://plurielresearch.com/"
+      "website": "https://plurielresearch.com/",
+      "logo": "pluriel-research.png"
     },
     {
       "name": "Pollara",
@@ -427,6 +460,7 @@
         "Pollara Strategic Insights"
       ],
       "website": "https://www.pollara.com/",
+      "logo": "pollara.png",
       "wikipedia": "https://en.wikipedia.org/wiki/Pollara",
       "possibleBias": [
         {
@@ -451,7 +485,8 @@
       "active": true,
       "canadian": true,
       "cric": false,
-      "website": "https://www.relaystrategies.ca/"
+      "website": "https://www.relaystrategies.ca/",
+      "logo": "relay-strategies.png"
     },
     {
       "name": "Research Co.",
@@ -459,6 +494,7 @@
       "canadian": true,
       "cric": false,
       "website": "https://researchco.ca/",
+      "logo": "research-co.png",
       "alternatives": [
         "research co"
       ]
@@ -471,7 +507,8 @@
       "alternatives": [
         "Unimarketing"
       ],
-      "website": "https://www.segmarecherche.ca/"
+      "website": "https://www.segmarecherche.ca/",
+      "logo": "segma.png"
     },
     {
       "name": "Sorecom",
@@ -485,6 +522,7 @@
       "canadian": true,
       "cric": false,
       "website": "https://sparkadvocacy.ca/",
+      "logo": "spark-advocacy.png",
       "alternatives": [
         "spark insights"
       ]
@@ -495,6 +533,7 @@
       "canadian": true,
       "cric": false,
       "website": "https://www.stratcom.ca/",
+      "logo": "stratcom.png",
       "possibleBias": [
         {
           "party": "NDP",
@@ -513,7 +552,8 @@
         "Strategic",
         "The Strategic Counsel"
       ],
-      "website": "https://www.thestrategiccounsel.com/"
+      "website": "https://www.thestrategiccounsel.com/",
+      "logo": "strategic-counsel.png"
     },
     {
       "name": "Thompson-Lightstone",
@@ -526,6 +566,7 @@
       "active": false,
       "canadian": true,
       "cric": false,
+      "logo": "tns.png",
       "alternatives": [
         "TNS Canada"
       ]
@@ -536,6 +577,7 @@
       "canadian": false,
       "cric": false,
       "website": "https://yougov.co.uk/",
+      "logo": "yougov.png",
       "wikipedia": "https://en.wikipedia.org/wiki/YouGov"
     }
   ]
