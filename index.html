@@ -862,7 +862,8 @@
 <body>
 <h1>📊 Pollsters Audit API</h1>
 <p>
-    This is a static API providing publicly available data on opinion polling in Canada. <br>
+    This is a static API providing publicly available data on opinion polling in Canada and Ireland. <br>
+    <code>/v1/</code> only has federal elections in Canada, <code>/v2/</code> has every country, and regional results. <br>
     The API is accessible at <a href="https://api.pollsteraudit.ca/" target="_blank">https://api.pollsteraudit.ca/</a>
 </p>
 <p>
@@ -895,6 +896,14 @@
         <strong><code>/v1/pollsters.json</code></strong><br/>
         <a href="https://api.pollsteraudit.ca/v1/pollsters.json" target="_blank">View JSON</a><br/>
         <small>Information about all pollsters found within the dataset.</small>
+    </li>
+    <li>
+        <strong><code>/v2/index.json</code></strong><br/>
+        <a href="https://api.pollsteraudit.ca/v2/index.json" target="_blank">View JSON</a><br/>
+        <small>
+            Links to the polls of every election in each country, and to the parties and pollsters. Everything has an id, and the polls
+            also have their methods and sources. This is new, so its format can still change.
+        </small>
     </li>
 </ul>
 <footer>
