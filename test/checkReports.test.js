@@ -92,15 +92,15 @@ test("dead links use the copy from the internet archive, except for nanos", asyn
     assert.deepEqual([home.downloads.length, home.statuses], [2, ["missing"]]);
 });
 
-test("websites that block us are left alone, and other problems are only tried a few times", async t => {
+test("websites that we never use are left alone, and other problems are only tried a few times", async t => {
     const check = setup(t);
     const polls = [createPoll({ link: "https://twitter.com/a/status/1" }), createPoll({ link: "https://example.com/b", end: "2015-05-05" }), createPoll()];
     const pages = { "https://example.com/b": 403, [url]: 503 };
     const first = await check(polls, pages);
     assert.deepEqual(first.downloads.toSorted(), ["https://example.com/b", url]);
     assert.deepEqual(first.statuses.toSorted(), ["blocked", "blocked", "failed"]);
-    assert.deepEqual((await check(polls, pages)).downloads, [url]);
-    assert.deepEqual((await check(polls, pages)).downloads, [url]);
+    assert.deepEqual((await check(polls, pages)).downloads.toSorted(), ["https://example.com/b", url]);
+    assert.deepEqual((await check(polls, pages)).downloads.toSorted(), ["https://example.com/b", url]);
     assert.deepEqual((await check(polls, pages)).downloads, []);
 });
 

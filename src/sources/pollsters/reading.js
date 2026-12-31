@@ -1,7 +1,7 @@
-import axios from "axios";
 import * as cheerio from "cheerio";
 import { extractText, getDocumentProxy } from "unpdf";
-import { parseCleanFloat, parseDate, toIsoDate, userAgent } from "../../utils.mjs";
+import { get } from "../../request.js";
+import { parseCleanFloat, parseDate, toIsoDate } from "../../utils.mjs";
 import { checkQuestions, createQuestions, findQuestion, splitTable } from "./questions.js";
 import { getPages, readHtmlTables, readTables as readPdfTables } from "./tables.js";
 
@@ -136,9 +136,7 @@ export function createParser({ id, name, parserVersion, urls, article = "body", 
 
 export async function download(url) {
     try {
-        const { data } = await axios.get(url, {
-            timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
-        });
+        const { data } = await get(url, { responseType: "arraybuffer", maxContentLength: 50_000_000 });
         return new Uint8Array(data);
     } catch (error) {
         // The older files of EKOS only redirect to themselves with www

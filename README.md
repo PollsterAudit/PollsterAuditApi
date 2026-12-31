@@ -75,6 +75,9 @@ To run the API locally:
 
    This will generate the `./output` folder locally, which mirrors what gets published at [api.pollsteraudit.ca](https://api.pollsteraudit.ca).
 
+   Some websites block the servers of GitHub. Requests that fail are sent again through a web proxy if `WEB_PROXY_URL` (its domain) and
+   `WEB_PROXY_TOKEN` (`username:app password`) are set. It has to support the [Wisp protocol](https://github.com/MercuryWorkshop/wisp-protocol).
+
 4. **Validate the config & run the tests**
    ```bash
    npm run validate

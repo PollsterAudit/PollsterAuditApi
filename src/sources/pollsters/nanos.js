@@ -1,9 +1,9 @@
-import axios from "axios";
 import { extractText, getDocumentProxy } from "unpdf";
 import { parseOlderReport } from "./nanosOlder.js";
 import { checkQuestions, getParty } from "./questions.js";
 import { getLines, getPages } from "./tables.js";
-import { parseCleanFloat, parseDate, parseMethods, toIsoDate, userAgent } from "../../utils.mjs";
+import { get } from "../../request.js";
+import { parseCleanFloat, parseDate, parseMethods, toIsoDate } from "../../utils.mjs";
 
 const uploadDate = /\/(\d{4})\/(\d{2})\/[^/]+$/;
 // They had other names and websites before, and Wikipedia often links to the copy on the Internet Archive. The last one had the
@@ -229,7 +229,7 @@ export const nanos = {
      * Gets the urls of the national reports in their posts, from newest to oldest
      */
     async getReports(source) {
-        const { data } = await axios.get(source.url, { timeout: 30000, headers: { "User-Agent": userAgent } });
+        const { data } = await get(source.url, { timeout: 30000 });
         const links = data.flatMap(post => [...post.content.rendered.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
         const urls = [...new Set(links)].filter(url => this.isReport(url));
         if (urls.length === 0) {
@@ -239,9 +239,7 @@ export const nanos = {
     },
 
     async downloadReport(url) {
-        const { data } = await axios.get(url, {
-            timeout: 60000, headers: { "User-Agent": userAgent }, responseType: "arraybuffer", maxContentLength: 50_000_000
-        });
+        const { data } = await get(url, { responseType: "arraybuffer", maxContentLength: 50_000_000 });
         return new Uint8Array(data);
     },
 

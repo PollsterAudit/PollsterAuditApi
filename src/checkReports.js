@@ -191,7 +191,9 @@ export async function checkReports(election, config, polls, { apiDir }, limit, {
                 const report = { pollster: poll.pollster, region: result.region, url, end: poll.dates.end, wikipediaHash: hashResult(poll, result) };
                 const key = getKey(report);
                 const old = saved.get(key);
-                const isDone = old?.readerVersion === readerVersion && (old.status !== "failed" || old.attempts >= maxAttempts);
+                // The web proxy could be able to get the ones that are blocked, except for websites that we never use
+                const canRetry = old?.status === "failed" || (old?.status === "blocked" && !blockedHosts.test(new URL(url).hostname));
+                const isDone = old?.readerVersion === readerVersion && (!canRetry || old.attempts >= maxAttempts);
                 const isTried = old?.readerVersion === readerVersion;
                 checks.set(key, { report: old ?? report, result, isDone, isTried });
             }

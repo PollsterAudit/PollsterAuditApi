@@ -1,4 +1,3 @@
-import axios from "axios";
 import * as cheerio from "cheerio";
 import { Tabletojson as tabletojson } from "tabletojson";
 import {
@@ -9,9 +8,9 @@ import {
     parseMethods,
     parseRolling,
     removeFootnotes,
-    toIsoDate,
-    userAgent
+    toIsoDate
 } from "../utils.mjs";
+import { get } from "../request.js";
 import { assignIds, getPeriod, getPublication } from "../polls/polls.js";
 import { Source } from "./Source.js";
 
@@ -84,10 +83,7 @@ export class WikipediaSource extends Source {
 
     async getPolls(source, config) {
         if (!this.pages.has(source.url)) {
-            this.pages.set(source.url, axios.get(source.url, {
-                timeout: 60000, // Otherwise a stalled connection would hang until the workflow gets cancelled
-                headers: { "User-Agent": userAgent }
-            }));
+            this.pages.set(source.url, get(source.url));
         }
         return this.parse((await this.pages.get(source.url)).data, source, config);
     }

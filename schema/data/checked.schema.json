@@ -63,7 +63,7 @@
             "minimum": 1
           },
           "status": {
-            "description": "same (the report has the same numbers as Wikipedia), different (it has other numbers for the same poll), unsure (it's not clear which numbers are for this poll), images (there's no text in it, such as a scan), missing (the link is dead, or it's for something else now), blocked (the website doesn't let us download it), or failed (something went wrong while downloading it, so it's tried again)",
+            "description": "same (the report has the same numbers as Wikipedia), different (it has other numbers for the same poll), unsure (it's not clear which numbers are for this poll), images (there's no text in it, such as a scan), missing (the link is dead, or it's for something else now), blocked (the website doesn't let us download it, so it's tried again a few times), or failed (something went wrong while downloading it, so it's tried again)",
             "type": "string",
             "enum": [
               "same",

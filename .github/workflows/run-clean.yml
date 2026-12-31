@@ -35,6 +35,9 @@ jobs:
         run: node src/validateConfig.js
       - name: Run Index
         run: node src/index.js
+        env: # For the websites that block GitHub
+          WEB_PROXY_URL: ${{ secrets.WEB_PROXY_URL }}
+          WEB_PROXY_TOKEN: ${{ secrets.WEB_PROXY_TOKEN }}
       - name: Check if index.json exists
         if: ${{ hashFiles('output/v1/index.json') == '' }}
         run: exit 1

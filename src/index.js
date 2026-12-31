@@ -1,5 +1,7 @@
+import { setProxy } from "./request.js";
 import { update } from "./update.js";
 
+setProxy();
 await update({
     baseUrl: "https://api.pollsteraudit.ca/",
     websiteDir: "./website/",
