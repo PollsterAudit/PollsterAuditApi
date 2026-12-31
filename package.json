@@ -21,11 +21,17 @@
     "ajv-formats": "^3.0.1",
     "axios": "^1.8.4",
     "cheerio": "^1.0.0",
+    "domutils": "file:compat/domutils",
     "tabletojson": "^4.1.5",
     "unpdf": "^3.1.0"
   },
   "overrides": {
     "parse5": "^8.1.1",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "domutils": "$domutils",
+    "domhandler": "^6.0.1",
+    "dom-serializer": "^3.2.0",
+    "htmlparser2": "^12.0.0",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2"
   }
 }

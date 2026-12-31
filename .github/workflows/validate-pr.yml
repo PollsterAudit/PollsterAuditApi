@@ -3,6 +3,7 @@ name: Validate pull request
 on:
   pull_request:
     paths:
+      - 'compat/**'
       - 'config/**'
       - 'schema/**'
       - 'src/**'
