@@ -95,7 +95,6 @@
             "BQ",
             "GPC",
             "PPC",
-            "Others",
             "MarginOfError",
             "SampleSize",
             "PollingMethod"
@@ -120,7 +119,6 @@
             "LPC",
             "BQ",
             "GPC",
-            "Others",
             "MarginOfError",
             "SampleSize",
             "PollingMethod"
