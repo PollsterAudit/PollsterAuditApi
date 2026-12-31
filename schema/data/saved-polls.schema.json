@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Saved Polls Schema",
+  "description": "The polls of a single source, from before merging. Saved under _saved/, and used when the source is locked or fails",
+  "type": "object",
+  "required": [
+    "source",
+    "election",
+    "configHash",
+    "parserVersion",
+    "polls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source": {
+      "description": "wikipedia, wikipedia-regions, or the id of a pollster",
+      "anyOf": [
+        {
+          "enum": [
+            "wikipedia",
+            "wikipedia-regions"
+          ]
+        },
+        {
+          "$ref": "../common.schema.json#/definitions/pollsterId"
+        }
+      ]
+    },
+    "url": {
+      "description": "The url from sources.json. Pollsters without one only have the reports that Wikipedia links to",
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/definitions/url"
+        }
+      ]
+    },
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "configHash": {
+      "description": "SHA-256 of all the config that the parser used. That's the source, its election, and the names and ids of the parties and pollsters. Otherwise adding a pollster wouldn't change its older polls",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parserVersion": {
+      "description": "Increase this in the parser whenever its output changes",
+      "type": "integer",
+      "minimum": 1
+    },
+    "polls": {
+      "description": "The polls from this source",
+      "type": "array",
+      "items": {
+        "$ref": "poll.schema.json"
+      },
+      "minItems": 1
+    }
+  }
+}

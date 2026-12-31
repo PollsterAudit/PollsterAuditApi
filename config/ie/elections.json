@@ -1,0 +1,41 @@
+{
+  "$schema": "../../schema/config/elections.schema.json",
+  "elections": [
+    {
+      "id": "ie-dail-35",
+      "name": "Next Irish general election",
+      "region": "ie",
+      "date": null,
+      "periods": [
+        {
+          "id": "all",
+          "name": "All polls"
+        }
+      ]
+    },
+    {
+      "id": "ie-dail-34",
+      "name": "2024 Irish general election",
+      "region": "ie",
+      "date": "2024-11-29",
+      "periods": [
+        {
+          "id": "all",
+          "name": "All polls"
+        }
+      ]
+    },
+    {
+      "id": "ie-dail-33",
+      "name": "2020 Irish general election",
+      "region": "ie",
+      "date": "2020-02-08",
+      "periods": [
+        {
+          "id": "all",
+          "name": "All polls"
+        }
+      ]
+    }
+  ]
+}

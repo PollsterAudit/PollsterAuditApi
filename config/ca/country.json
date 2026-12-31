@@ -1,0 +1,116 @@
+{
+  "$schema": "../../schema/config/country.schema.json",
+  "id": "ca",
+  "name": "Canada",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "associations": [
+    {
+      "id": "cric",
+      "name": "Canadian Research Insights Council",
+      "website": "https://www.canadianresearchinsightscouncil.ca/"
+    }
+  ],
+  "regions": [
+    {
+      "id": "ca-nl",
+      "name": "Newfoundland and Labrador"
+    },
+    {
+      "id": "ca-pe",
+      "name": "Prince Edward Island"
+    },
+    {
+      "id": "ca-ns",
+      "name": "Nova Scotia"
+    },
+    {
+      "id": "ca-nb",
+      "name": "New Brunswick"
+    },
+    {
+      "id": "ca-qc",
+      "name": "Quebec"
+    },
+    {
+      "id": "ca-on",
+      "name": "Ontario"
+    },
+    {
+      "id": "ca-mb",
+      "name": "Manitoba"
+    },
+    {
+      "id": "ca-sk",
+      "name": "Saskatchewan"
+    },
+    {
+      "id": "ca-ab",
+      "name": "Alberta"
+    },
+    {
+      "id": "ca-bc",
+      "name": "British Columbia"
+    },
+    {
+      "id": "ca-yt",
+      "name": "Yukon"
+    },
+    {
+      "id": "ca-nt",
+      "name": "Northwest Territories"
+    },
+    {
+      "id": "ca-nu",
+      "name": "Nunavut"
+    },
+    {
+      "id": "ca-atlantic",
+      "name": "Atlantic Canada",
+      "includes": [
+        "ca-nl",
+        "ca-pe",
+        "ca-ns",
+        "ca-nb"
+      ]
+    },
+    {
+      "id": "ca-prairies",
+      "name": "Prairies",
+      "includes": [
+        "ca-ab",
+        "ca-sk",
+        "ca-mb"
+      ]
+    },
+    {
+      "id": "ca-sk-mb",
+      "name": "Saskatchewan and Manitoba",
+      "includes": [
+        "ca-sk",
+        "ca-mb"
+      ]
+    },
+    {
+      "id": "ca-maritimes",
+      "name": "Maritimes",
+      "includes": [
+        "ca-pe",
+        "ca-ns",
+        "ca-nb"
+      ]
+    },
+    {
+      "id": "ca-west",
+      "name": "Western Canada",
+      "includes": [
+        "ca-mb",
+        "ca-sk",
+        "ca-ab",
+        "ca-bc"
+      ]
+    }
+  ]
+}

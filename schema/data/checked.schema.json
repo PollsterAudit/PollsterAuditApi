@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Checked Reports Schema",
+  "description": "Whether the links on Wikipedia have the same numbers as Wikipedia, saved in _saved/checked/. This is public, and these numbers are only good enough to find mistakes. So never add any of them. Links that aren't checked yet aren't in here",
+  "type": "object",
+  "required": [
+    "election",
+    "reports"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "reports": {
+      "description": "From newest to oldest. The same link can be there more than once, since it can be for more than one poll or region",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pollster",
+          "region",
+          "url",
+          "end",
+          "wikipediaHash",
+          "readerVersion",
+          "status",
+          "differences",
+          "attempts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pollster": {
+            "$ref": "../common.schema.json#/definitions/pollsterId"
+          },
+          "region": {
+            "$ref": "../common.schema.json#/definitions/regionId"
+          },
+          "url": {
+            "description": "The link on Wikipedia",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/url"
+              }
+            ]
+          },
+          "end": {
+            "description": "The last day of the poll on Wikipedia",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
+          "wikipediaHash": {
+            "description": "SHA-256 of the numbers on Wikipedia. The link is checked again once this changes",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "readerVersion": {
+            "description": "The version of the reader that checked this. It's checked again once that changes",
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "description": "same (the report has the same numbers as Wikipedia), different (it has other numbers for the same poll), unsure (it's not clear which numbers are for this poll), images (there's no text in it, such as a scan), missing (the link is dead, or it's for something else now), blocked (the website doesn't let us download it), or failed (something went wrong while downloading it, so it's tried again)",
+            "type": "string",
+            "enum": [
+              "same",
+              "different",
+              "unsure",
+              "images",
+              "missing",
+              "blocked",
+              "failed"
+            ]
+          },
+          "differences": {
+            "description": "What's different on Wikipedia. Either date, sample, marginOfError, or the id of a party",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "attempts": {
+            "description": "How many times it was downloaded by this version of the reader. It stops after a few",
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

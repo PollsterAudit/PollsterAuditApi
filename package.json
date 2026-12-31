@@ -4,18 +4,28 @@
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "validate": "node src/validateConfigs.js"
+    "validate": "node src/validateConfig.js",
+    "test": "node --test \"test/*.test.js\"",
+    "save-pages": "node test/pages/trim.js"
   },
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "keywords": [],
   "author": "FX Morin",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "description": "An API to get pollster data to audit pollsters",
   "dependencies": {
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "axios": "^1.8.4",
     "cheerio": "^1.0.0",
-    "tabletojson": "^4.1.5"
+    "tabletojson": "^4.1.5",
+    "unpdf": "^3.1.0"
+  },
+  "overrides": {
+    "parse5": "^8.1.1",
+    "css-what": "^8.1.0"
   }
 }

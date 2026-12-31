@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pollsters Schema",
+  "description": "The config schema for config/{country}/pollsters.json",
+  "type": "object",
+  "required": [
+    "pollsters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "pollsters": {
+      "description": "The pollsters that show up within the data",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/pollster"
+      },
+      "minItems": 1
+    }
+  },
+  "definitions": {
+    "pollster": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "active",
+        "country",
+        "associations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Never change this, poll ids include it",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/pollsterId"
+            }
+          ]
+        },
+        "name": {
+          "description": "The most commonly used name for this pollster",
+          "type": "string",
+          "minLength": 1
+        },
+        "active": {
+          "description": "If the pollster is still active",
+          "type": "boolean"
+        },
+        "country": {
+          "description": "Where the pollster is from, or null if it's unknown. Sets canadian within /v1/",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../common.schema.json#/definitions/countryId"
+            }
+          ]
+        },
+        "associations": {
+          "description": "The associations from country.json that this pollster is a member of. Sets cric within /v1/",
+          "type": "array",
+          "items": {
+            "$ref": "../common.schema.json#/definitions/associationId"
+          },
+          "uniqueItems": true
+        },
+        "website": {
+          "description": "The pollster's website. Don't include if it doesn't have one",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "logo": {
+          "description": "File name of the pollster's logo within website/logos/, should be a square png. It's published as a link. Don't include if it doesn't have one",
+          "type": "string",
+          "pattern": "^(https://[^ ]+/logos/)?[a-z0-9-]+\\.png$"
+        },
+        "wikipedia": {
+          "description": "The pollster's wikipedia page. Don't include if it doesn't have one",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "alternatives": {
+          "description": "Other names which might be used within the data. Case and accents don't matter",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "possibleBias": {
+          "description": "Possible biases which might impact this pollster's results",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "citation",
+              "description"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "citation": {
+                "description": "Link to the citation",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "description": {
+                "description": "Describe why this citation is a bias",
+                "type": "string",
+                "minLength": 1
+              },
+              "party": {
+                "description": "Set if this is a bias about a specific party",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/partyId"
+                  }
+                ]
+              },
+              "relation": {
+                "description": "How this pollster would be biased towards the party",
+                "type": "string",
+                "enum": [
+                  "positive",
+                  "negative"
+                ]
+              }
+            },
+            "dependencies": {
+              "party": [
+                "relation"
+              ],
+              "relation": [
+                "party"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

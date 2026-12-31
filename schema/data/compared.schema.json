@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Compared Reports Schema",
+  "description": "The reports of a pollster that we compared with Wikipedia, saved in _saved/compared/. This is public, and pollsters only let us use the reports that Wikipedia links to. So never add any of their numbers",
+  "type": "object",
+  "required": [
+    "pollster",
+    "election",
+    "reports"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "pollster": {
+      "$ref": "../common.schema.json#/definitions/pollsterId"
+    },
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "reports": {
+      "description": "From newest to oldest. A report is in there twice if Wikipedia uses it for two polls",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url",
+          "parserVersion",
+          "end",
+          "wikipediaHash",
+          "status",
+          "differences",
+          "unclear"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "description": "The report",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/url"
+              }
+            ]
+          },
+          "parserVersion": {
+            "description": "The parser that read this report. It's compared again once that changes",
+            "type": "integer",
+            "minimum": 1
+          },
+          "end": {
+            "description": "The last day of the poll, or null if the report doesn't say it, or we can't read it",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
+          "wikipediaHash": {
+            "description": "SHA-256 of the numbers on Wikipedia, or null if it doesn't have this poll. The report is compared again once this changes",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "tried": {
+            "description": "The last day that we tried to download it. Only for the ones that failed, since those are only tried once a day",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/date"
+              }
+            ]
+          },
+          "rejected": {
+            "description": "If the percentages are too different to use this report. We probably read the wrong ones",
+            "const": true
+          },
+          "status": {
+            "description": "pending means that Wikipedia doesn't have this poll yet, images that the report has no text, and failed that the website didn't work. Only past elections have failed",
+            "type": "string",
+            "enum": [
+              "same",
+              "different",
+              "pending",
+              "unreadable",
+              "images",
+              "failed"
+            ]
+          },
+          "differences": {
+            "description": "What's different on Wikipedia. Either date, sample, marginOfError, or the id of a party",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "unclear": {
+            "description": "Parties where the text and the chart of the report have different numbers, and Wikipedia doesn't match the text",
+            "type": "array",
+            "items": {
+              "$ref": "../common.schema.json#/definitions/partyId"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

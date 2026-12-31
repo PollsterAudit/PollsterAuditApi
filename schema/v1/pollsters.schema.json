@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V1 Pollsters Schema",
+  "description": "The schema for /v1/pollsters.json. /v1/ is frozen, so don't change this",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "name",
+      "active",
+      "canadian",
+      "cric"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "description": "The most commonly used name for this pollster",
+        "type": "string"
+      },
+      "active": {
+        "description": "If the pollster is still active",
+        "type": "boolean"
+      },
+      "canadian": {
+        "description": "If the pollster is canadian",
+        "type": "boolean"
+      },
+      "cric": {
+        "description": "If the pollster is a member of CRIC",
+        "type": "boolean"
+      },
+      "website": {
+        "$ref": "../common.schema.json#/definitions/url"
+      },
+      "logo": {
+        "$ref": "../common.schema.json#/definitions/url"
+      },
+      "wikipedia": {
+        "$ref": "../common.schema.json#/definitions/url"
+      },
+      "alternatives": {
+        "description": "Other names which are used within the data",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "possibleBias": {
+        "description": "Possible biases which might impact this pollster's results",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "citation",
+            "description"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "citation": {
+              "$ref": "../common.schema.json#/definitions/url"
+            },
+            "description": {
+              "description": "Why this citation is a bias",
+              "type": "string"
+            },
+            "party": {
+              "description": "The abbreviation of the party that this bias is about",
+              "type": "string"
+            },
+            "relation": {
+              "description": "How this pollster would be biased towards the party",
+              "type": "string",
+              "enum": [
+                "positive",
+                "negative"
+              ]
+            }
+          },
+          "dependencies": {
+            "party": [
+              "relation"
+            ],
+            "relation": [
+              "party"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V2 Questions Schema",
+  "description": "The schema for /v2/{country}/{election}/questions.json. Has the other questions of the polls, such as the approval of leaders, and the results of each group. They're in their own file since most groups are small, so don't use them as if they're national results",
+  "type": "object",
+  "required": [
+    "election",
+    "polls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "polls": {
+      "description": "The polls that have questions, from newest to oldest",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pollster",
+          "dates",
+          "questions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The same as in polls.json, which has the rest of this poll",
+            "allOf": [
+              {
+                "$ref": "../common.schema.json#/definitions/pollId"
+              }
+            ]
+          },
+          "pollster": {
+            "$ref": "../common.schema.json#/definitions/pollsterId"
+          },
+          "dates": {
+            "$ref": "../common.schema.json#/definitions/dates"
+          },
+          "questions": {
+            "description": "The questions, in the same order as the report",
+            "type": "array",
+            "items": {
+              "$ref": "../data/poll.schema.json#/definitions/question"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

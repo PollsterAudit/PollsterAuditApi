@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sent Alerts Schema",
+  "description": "The problems that Discord already has an alert for, saved in _saved/alerts.json. They're removed once the problem is gone",
+  "type": "array",
+  "items": {
+    "description": "The type of alert, and the id of the problem - E.x. pollster:new pollster | source:ca-federal-46/wikipedia",
+    "type": "string",
+    "pattern": "^(pollster|source|poll|conflict):."
+  },
+  "uniqueItems": true
+}

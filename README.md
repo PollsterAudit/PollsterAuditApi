@@ -3,7 +3,7 @@
 <div align="center">
 
 [![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/PollsterAudit/PollsterAuditApi/run.yml)](https://github.com/PollsterAudit/PollsterAuditApi/actions)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](https://github.com/PollsterAudit/PollsterAuditApi/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](https://github.com/PollsterAudit/PollsterAuditApi/blob/master/LICENSE)
 [![Discord](https://img.shields.io/discord/1359947804981858324?logo=discord)](https://discord.gg/6grVnjE3DC)
 [![Open Collective backers and sponsors](https://img.shields.io/opencollective/all/pollster-audit)](https://opencollective.com/pollster-audit)
 
@@ -26,7 +26,11 @@ Main endpoints:
 - [`/v1/citations.json`](https://api.pollsteraudit.ca/v1/citations.json) – Contains all citations used within this dataset
 - [`/v1/parties.json`](https://api.pollsteraudit.ca/v1/parties.json) – Contains information about all the parties found within the dataset
 - [`/v1/pollsters.json`](https://api.pollsteraudit.ca/v1/pollsters.json) – Contains information about all pollsters found within the dataset
+- [`/v2/index.json`](https://api.pollsteraudit.ca/v2/index.json) – Links to the polls of every election in each country, using IDs for parties and pollsters. This is new, so its format can still change
+- [`/v2/ca/federal-46/questions.json`](https://api.pollsteraudit.ca/v2/ca/federal-46/questions.json) – The other questions that pollsters asked, such as the most important issue and the preferred prime minister. Only has Nanos for now, for this election and [2025](https://api.pollsteraudit.ca/v2/ca/federal-45/questions.json)
 - `/logos/` – Logos of the pollsters, linked from `pollsters.json`. They belong to their respective owners
+
+Every file has a schema in [`schema/`](schema).
 
 The API is automatically regenerated **every hour** via [GitHub Actions](https://github.com/PollsterAudit/PollsterAuditApi/actions), and served from the [`api` branch](https://github.com/PollsterAudit/PollsterAuditApi/tree/api).
 
@@ -34,12 +38,12 @@ The API is automatically regenerated **every hour** via [GitHub Actions](https:/
 
 ## 📦 Current Data Source
 
-- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada.
+- 🗳️ **Wikipedia (English)**: We currently parse data from Wikipedia’s electoral opinion polling pages for Canada and Ireland. Only `/v2/` has Ireland and regional results.
 - 🧪 **Federal polling only** for now (national voting intention).
 - 🌎 **Plans for expansion**:
     - Provincial-level polling
     - Issue-based and leadership polling
-    - Direct parsing from pollster websites (less reliance on third parties)
+    - Direct parsing from pollster websites (less reliance on third parties). Reports from 14 pollsters are already used if Wikipedia links to them. Some past elections use them too
     - Automatically updating wikipedia with polls from credible sources
 
 We prioritize **verifiable and transparent sources** and aim to include citations for all polling data.   
@@ -69,7 +73,15 @@ To run the API locally:
    npm start
    ```
 
-This will generate the `./output` folder locally, which mirrors what gets published at [api.pollsteraudit.ca](https://api.pollsteraudit.ca).
+   This will generate the `./output` folder locally, which mirrors what gets published at [api.pollsteraudit.ca](https://api.pollsteraudit.ca).
+
+4. **Validate the config & run the tests**
+   ```bash
+   npm run validate
+   npm test
+   ```
+
+See [the refactor plan](docs/refactor-plan.md) for how the code is split up.
 
 ---
 

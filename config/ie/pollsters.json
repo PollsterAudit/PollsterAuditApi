@@ -1,0 +1,86 @@
+{
+  "$schema": "../../schema/config/pollsters.schema.json",
+  "pollsters": [
+    {
+      "id": "amarach-research",
+      "name": "Amárach Research",
+      "active": true,
+      "country": "ie",
+      "associations": [],
+      "website": "https://amarach.com/"
+    },
+    {
+      "id": "behaviour-attitudes",
+      "name": "Behaviour & Attitudes",
+      "active": false,
+      "country": "ie",
+      "associations": [],
+      "alternatives": [
+        "Behaviour and Attitudes"
+      ]
+    },
+    {
+      "id": "ipsos-b-a",
+      "name": "Ipsos B&A",
+      "active": true,
+      "country": "ie",
+      "associations": [],
+      "website": "https://www.ipsos.com/en-ie"
+    },
+    {
+      "id": "ipsos-mrbi",
+      "name": "Ipsos MRBI",
+      "active": false,
+      "country": "ie",
+      "associations": []
+    },
+    {
+      "id": "ireland-thinks",
+      "name": "Ireland Thinks",
+      "active": true,
+      "country": "ie",
+      "associations": [],
+      "website": "https://www.irelandthinks.ie/"
+    },
+    {
+      "id": "millward-brown",
+      "name": "Millward Brown",
+      "active": false,
+      "country": "ie",
+      "associations": []
+    },
+    {
+      "id": "opinions",
+      "name": "Opinions",
+      "active": true,
+      "country": "ie",
+      "associations": [],
+      "website": "https://opinions.ie/"
+    },
+    {
+      "id": "panelbase",
+      "name": "Panelbase",
+      "active": false,
+      "country": "gb",
+      "associations": []
+    },
+    {
+      "id": "red-c",
+      "name": "Red C",
+      "active": true,
+      "country": "ie",
+      "associations": [],
+      "website": "https://redcresearch.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Red_C"
+    },
+    {
+      "id": "survation",
+      "name": "Survation",
+      "active": true,
+      "country": "gb",
+      "associations": [],
+      "website": "https://www.survation.com/",
+      "wikipedia": "https://en.wikipedia.org/wiki/Survation"
+    }
+  ]
+}

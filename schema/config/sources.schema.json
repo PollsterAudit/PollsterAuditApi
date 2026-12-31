@@ -1,0 +1,376 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sources Schema",
+  "description": "The config schema for config/{country}/sources.json",
+  "type": "object",
+  "required": [
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Lets your editor find this schema. Not used by the api",
+      "type": "string"
+    },
+    "sources": {
+      "description": "Where we get our polls from",
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "wikipedia": {
+          "description": "Pages from Wikipedia",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "election",
+              "tables"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "The page to get the polls from",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "election": {
+                "description": "The election that these polls are for",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/electionId"
+                  }
+                ]
+              },
+              "locked": {
+                "description": "If the saved polls should be used instead of downloading the page again. The page is still downloaded if this config or the parser changed",
+                "type": "boolean"
+              },
+              "tables": {
+                "description": "The tables to use from this page",
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/table"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "wikipediaRegions": {
+          "description": "Pages from Wikipedia with a table for each region. Separate from the national ones, so that a problem with one of these never holds back the national polls",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "url",
+              "election",
+              "tables"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "description": "The page to get the polls from",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "election": {
+                "description": "The election that these polls are for",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/electionId"
+                  }
+                ]
+              },
+              "locked": {
+                "description": "If the saved polls should be used instead of downloading the page again. The page is still downloaded if this config or the parser changed",
+                "type": "boolean"
+              },
+              "tables": {
+                "description": "The tables to use from this page",
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/regionTable"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "pollsters": {
+          "description": "The reports from the pollsters themselves. How to read one is up to its parser, since they all use different formats",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pollster",
+              "election",
+              "compareOnly"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pollster": {
+                "description": "Also selects the parser",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/pollsterId"
+                  }
+                ]
+              },
+              "url": {
+                "description": "The page to find the reports on. Leave this out if the parser only follows the links on Wikipedia",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/url"
+                  }
+                ]
+              },
+              "election": {
+                "description": "The election that these polls are for",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/electionId"
+                  }
+                ]
+              },
+              "locked": {
+                "description": "If the saved polls should be used instead of downloading the page again. The page is still downloaded if this config or the parser changed",
+                "type": "boolean"
+              },
+              "compareOnly": {
+                "description": "If the polls are only compared with the ones from Wikipedia, and the differences sent to Discord. Otherwise their numbers replace the ones from Wikipedia, but only while Wikipedia links to the same report. Make sure that the pollster allows it",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "table": {
+      "type": "object",
+      "required": [
+        "section",
+        "headings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "description": "The title of the section that this table is in",
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "description": "The period that these polls belong to. If it isn't set, the dates of the periods within elections.json decide",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/periodId"
+            }
+          ]
+        },
+        "headings": {
+          "description": "The columns that we use, in the order that /v1/ publishes them. Where they are in the table doesn't matter. Either one of the names below, or the id of a party",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 4,
+          "allOf": [
+            {
+              "type": "array",
+              "contains": {
+                "const": "PollingFirm"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Date"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Citation"
+              }
+            }
+          ]
+        },
+        "names": {
+          "description": "What the table calls its columns, for headings where that isn't one of the usual names or the abbreviation of the party. Only the letters matter. Two headings can use the same column, such as when the citation is next to the pollster - E.x. {\"ie-pbps\": \"S–PBP\"}",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "[A-Za-z]"
+          }
+        },
+        "hasClient": {
+          "description": "If the pollster is followed by a slash and whoever paid for the poll - E.x. Red C/Business Post",
+          "type": "boolean"
+        }
+      }
+    },
+    "regionTable": {
+      "type": "object",
+      "required": [
+        "region",
+        "section",
+        "headings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "description": "The region that these polls are for. The table has to be right below its section",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/regionId"
+            }
+          ]
+        },
+        "within": {
+          "description": "A section before that one, which is needed if the page has multiple with the same title",
+          "type": "string",
+          "minLength": 1
+        },
+        "table": {
+          "description": "Which table to use if the section has multiple, starting at 1",
+          "type": "integer",
+          "minimum": 1
+        },
+        "section": {
+          "description": "The title of the section that this table is in",
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "description": "The period that these polls belong to. If it isn't set, the dates of the periods within elections.json decide",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/periodId"
+            }
+          ]
+        },
+        "headings": {
+          "description": "The columns that we use, in the order that /v1/ publishes them. Where they are in the table doesn't matter. Either one of the names below, or the id of a party",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 4,
+          "allOf": [
+            {
+              "type": "array",
+              "contains": {
+                "const": "PollingFirm"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Date"
+              }
+            },
+            {
+              "type": "array",
+              "contains": {
+                "const": "Citation"
+              }
+            }
+          ]
+        },
+        "names": {
+          "description": "What the table calls its columns, for headings where that isn't one of the usual names or the abbreviation of the party. Only the letters matter. Two headings can use the same column, such as when the citation is next to the pollster - E.x. {\"ie-pbps\": \"S–PBP\"}",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PollingFirm",
+                  "Date",
+                  "Citation",
+                  "Others",
+                  "MarginOfError",
+                  "SampleSize",
+                  "PollingMethod"
+                ]
+              },
+              {
+                "$ref": "../common.schema.json#/definitions/partyId"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "[A-Za-z]"
+          }
+        },
+        "hasClient": {
+          "description": "If the pollster is followed by a slash and whoever paid for the poll - E.x. Red C/Business Post",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

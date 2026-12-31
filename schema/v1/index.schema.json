@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V1 Index Schema",
+  "description": "The schema for /v1/index.json. /v1/ is frozen, so don't change this",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^[0-9]{4}$": {
+      "description": "An election year, with each of its periods",
+      "type": "object",
+      "required": [
+        "range"
+      ],
+      "minProperties": 2,
+      "properties": {
+        "range": {
+          "description": "The dates of the first and last poll",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/timestamp"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "range"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name of the period",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where to find the polls",
+            "type": "string",
+            "format": "uri",
+            "pattern": "/v1/[0-9]{4}/[a-z0-9_-]+\\.json$"
+          },
+          "range": {
+            "description": "The dates of the first and last poll",
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/timestamp"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "timestamp": {
+      "description": "A UTC timestamp in milliseconds. Negative before 1970",
+      "type": "integer",
+      "multipleOf": 86400000
+    }
+  }
+}

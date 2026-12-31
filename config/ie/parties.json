@@ -1,0 +1,179 @@
+{
+  "$schema": "../../schema/config/parties.schema.json",
+  "parties": [
+    {
+      "id": "ie-ff",
+      "name": "Fianna Fáil",
+      "abbreviations": [
+        "FF"
+      ],
+      "founded": "1926-05-16",
+      "ideology": [
+        "Conservatism",
+        "Christian democracy",
+        "Conservative liberalism",
+        "Irish republicanism"
+      ],
+      "position": "centre to centre-right",
+      "color": "#66BB66",
+      "wikipedia": "https://en.wikipedia.org/wiki/Fianna_F%C3%A1il"
+    },
+    {
+      "id": "ie-fg",
+      "name": "Fine Gael",
+      "abbreviations": [
+        "FG"
+      ],
+      "founded": "1933-09-08",
+      "ideology": [
+        "Liberal conservatism",
+        "Christian democracy"
+      ],
+      "position": "centre-right",
+      "color": "#6699FF",
+      "wikipedia": "https://en.wikipedia.org/wiki/Fine_Gael"
+    },
+    {
+      "id": "ie-sf",
+      "name": "Sinn Féin",
+      "abbreviations": [
+        "SF"
+      ],
+      "founded": "1905-11-28",
+      "ideology": [
+        "Irish republicanism",
+        "Democratic socialism",
+        "Left-wing nationalism"
+      ],
+      "position": "centre-left to left-wing",
+      "color": "#326760",
+      "wikipedia": "https://en.wikipedia.org/wiki/Sinn_F%C3%A9in"
+    },
+    {
+      "id": "ie-sd",
+      "name": "Social Democrats",
+      "abbreviations": [
+        "SD"
+      ],
+      "founded": "2015-07-15",
+      "ideology": [
+        "Social democracy",
+        "Pro-Europeanism"
+      ],
+      "position": "centre-left",
+      "color": "#752F8B",
+      "wikipedia": "https://en.wikipedia.org/wiki/Social_Democrats_(Ireland)"
+    },
+    {
+      "id": "ie-lab",
+      "name": "Labour Party",
+      "abbreviations": [
+        "Lab"
+      ],
+      "founded": "1912-05-28",
+      "ideology": [
+        "Social democracy",
+        "Pro-Europeanism"
+      ],
+      "position": "centre-left",
+      "color": "#CC0000",
+      "wikipedia": "https://en.wikipedia.org/wiki/Labour_Party_(Ireland)"
+    },
+    {
+      "id": "ie-aon",
+      "name": "Aontú",
+      "abbreviations": [
+        "Aon"
+      ],
+      "founded": "2019-01-28",
+      "ideology": [
+        "Irish republicanism",
+        "Social conservatism",
+        "Populism",
+        "Euroscepticism"
+      ],
+      "position": "fiscal: left-wing, social: right-wing",
+      "color": "#44532A",
+      "wikipedia": "https://en.wikipedia.org/wiki/Aont%C3%BA"
+    },
+    {
+      "id": "ie-ii",
+      "name": "Independent Ireland",
+      "abbreviations": [
+        "II"
+      ],
+      "founded": "2023-11-10",
+      "ideology": [
+        "Conservatism",
+        "Right-wing populism"
+      ],
+      "position": "right-wing",
+      "color": "#3BEE56",
+      "wikipedia": "https://en.wikipedia.org/wiki/Independent_Ireland"
+    },
+    {
+      "id": "ie-gp",
+      "name": "Green Party",
+      "abbreviations": [
+        "GP"
+      ],
+      "founded": "1981-12-03",
+      "ideology": [
+        "Green politics",
+        "Pro-Europeanism"
+      ],
+      "position": "centre-left to left-wing",
+      "color": "#22AC6F",
+      "wikipedia": "https://en.wikipedia.org/wiki/Green_Party_(Ireland)"
+    },
+    {
+      "id": "ie-pbps",
+      "name": "People Before Profit–Solidarity",
+      "abbreviations": [
+        "PBP–S"
+      ],
+      "founded": "2015",
+      "ideology": [
+        "Socialism",
+        "Trotskyism",
+        "Left-wing populism"
+      ],
+      "position": "left-wing to far-left",
+      "color": "#FF0090",
+      "wikipedia": "https://en.wikipedia.org/wiki/People_Before_Profit%E2%80%93Solidarity"
+    },
+    {
+      "id": "ie-ri",
+      "name": "Renua",
+      "abbreviations": [
+        "RI"
+      ],
+      "founded": "2015-03-13",
+      "ideology": [
+        "Anti-abortion",
+        "Social conservatism",
+        "Economic liberalism",
+        "Soft Euroscepticism",
+        "Anti-immigration"
+      ],
+      "position": "right-wing to far-right",
+      "color": "#FFA500",
+      "wikipedia": "https://en.wikipedia.org/wiki/Renua"
+    },
+    {
+      "id": "ie-ia",
+      "name": "Independent Alliance",
+      "abbreviations": [
+        "IA"
+      ],
+      "founded": "2015-03-30",
+      "dissolved": "2020",
+      "ideology": [
+        "Nonpartisan politics"
+      ],
+      "position": "big tent",
+      "color": "#DCDCDC",
+      "wikipedia": "https://en.wikipedia.org/wiki/Independent_Alliance_(Ireland)"
+    }
+  ]
+}

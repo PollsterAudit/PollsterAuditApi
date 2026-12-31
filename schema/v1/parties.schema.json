@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "V1 Parties Schema",
+  "description": "The schema for /v1/parties.json. /v1/ is frozen, so don't change this",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "name",
+      "abbreviations",
+      "founded",
+      "color"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "description": "The party's name",
+        "type": "string"
+      },
+      "abbreviations": {
+        "description": "The first one is used in the headings, the second one is the french variant",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true,
+        "minItems": 1,
+        "maxItems": 2
+      },
+      "founded": {
+        "$ref": "../common.schema.json#/definitions/date"
+      },
+      "dissolved": {
+        "description": "Only included if the party was dissolved",
+        "allOf": [
+          {
+            "$ref": "../common.schema.json#/definitions/date"
+          }
+        ]
+      },
+      "ideology": {
+        "description": "The ideologies of this party",
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "uniqueItems": true
+      },
+      "position": {
+        "description": "The political position of this party",
+        "type": "string"
+      },
+      "color": {
+        "description": "The official color of the party",
+        "allOf": [
+          {
+            "$ref": "../common.schema.json#/definitions/color"
+          }
+        ]
+      },
+      "graphColor": {
+        "description": "The color used for the party on a graph",
+        "allOf": [
+          {
+            "$ref": "../common.schema.json#/definitions/color"
+          }
+        ]
+      },
+      "website": {
+        "$ref": "../common.schema.json#/definitions/url"
+      },
+      "wikipedia": {
+        "$ref": "../common.schema.json#/definitions/url"
+      }
+    }
+  }
+}

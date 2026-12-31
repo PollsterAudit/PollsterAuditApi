@@ -1,0 +1,516 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Poll Schema",
+  "description": "A single poll. Every source returns these, and everything after that uses them. Not published as is, see v2/polls",
+  "type": "object",
+  "required": [
+    "id",
+    "election",
+    "period",
+    "pollster",
+    "dates",
+    "methods",
+    "rolling",
+    "results",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "../common.schema.json#/definitions/pollId"
+    },
+    "election": {
+      "$ref": "../common.schema.json#/definitions/electionId"
+    },
+    "period": {
+      "description": "One of the periods of the election",
+      "allOf": [
+        {
+          "$ref": "../common.schema.json#/definitions/periodId"
+        }
+      ]
+    },
+    "pollster": {
+      "description": "null if the pollster isn't in the config. Its name is in raw, and we send an alert to Discord",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../common.schema.json#/definitions/pollsterId"
+        }
+      ]
+    },
+    "dates": {
+      "$ref": "../common.schema.json#/definitions/dates"
+    },
+    "methods": {
+      "$ref": "../common.schema.json#/definitions/methods"
+    },
+    "rolling": {
+      "$ref": "../common.schema.json#/definitions/rolling"
+    },
+    "results": {
+      "description": "One for each region, including the whole country. Each region can only be there once",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/result"
+      },
+      "minItems": 1
+    },
+    "questions": {
+      "description": "Everything else that the pollster asked, and the results of each group. Only reports from pollsters have these, so leave it out if there are none",
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/question"
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "description": "Every place that has this poll",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "wikipedia",
+              "pollster"
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "type": {
+              "const": "wikipedia"
+            }
+          }
+        },
+        "then": {
+          "$ref": "#/definitions/wikipediaSource"
+        },
+        "else": {
+          "$ref": "#/definitions/pollsterSource"
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "if": {
+    "properties": {
+      "pollster": {
+        "type": "null"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[^/]+/unknown-"
+      },
+      "sources": {
+        "type": "array",
+        "contains": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "wikipedia"
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[^/]+/(?!unknown-)"
+      }
+    }
+  },
+  "definitions": {
+    "result": {
+      "type": "object",
+      "required": [
+        "region",
+        "sample",
+        "marginOfError",
+        "parties",
+        "others"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "region": {
+          "description": "Where these people live. Results for a region are a part of the poll, and have a much larger margin of error",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/regionId"
+            }
+          ]
+        },
+        "sample": {
+          "$ref": "../common.schema.json#/definitions/sample"
+        },
+        "marginOfError": {
+          "$ref": "../common.schema.json#/definitions/marginOfError"
+        },
+        "parties": {
+          "$ref": "../common.schema.json#/definitions/partyResults"
+        },
+        "others": {
+          "description": "Every other party combined, or null if there's no value",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/percentage"
+            }
+          ]
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": [
+        "topic",
+        "subject",
+        "text",
+        "unit",
+        "multiple",
+        "answers",
+        "groups"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "description": "What the question is about. vote is who people would vote for, only counting decided voters if the pollster has that. vote-all also has the people who are undecided. power-index is the Nanos Party Power Index",
+          "type": "string",
+          "enum": [
+            "vote",
+            "vote-all",
+            "vote-considered",
+            "vote-second-choice",
+            "vote-certainty",
+            "vote-past",
+            "expected-winner",
+            "preferred-pm",
+            "approval",
+            "favourability",
+            "government",
+            "direction",
+            "issues",
+            "best-on-issue",
+            "election-timing",
+            "power-index",
+            "other"
+          ]
+        },
+        "subject": {
+          "description": "Who or what it's about, if there's one question for each - E.x. Mark Carney | Health care",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "text": {
+          "description": "The question as the report has it, or null if it only has the answers",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "unit": {
+          "description": "What the values are. An index isn't a percentage, so it can't be compared with one",
+          "type": "string",
+          "enum": [
+            "percent",
+            "index"
+          ]
+        },
+        "multiple": {
+          "description": "If people could choose more than one answer, or if each answer was its own question. The values don't add up to 100 then",
+          "type": "boolean"
+        },
+        "answers": {
+          "description": "The answers, in the same order as the values of each group",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "party",
+              "net"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "E.x. Liberal Party | Strongly approve | Jobs/economy",
+                "type": "string",
+                "minLength": 1
+              },
+              "party": {
+                "description": "The party that this answer is for, or that the person leads. Otherwise null",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "../common.schema.json#/definitions/partyId"
+                  }
+                ]
+              },
+              "net": {
+                "description": "If this is the total of other answers, so don't add it up - E.x. Total approve",
+                "type": "boolean"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "groups": {
+          "description": "The results for each group of people. Usually starts with everyone",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "name",
+              "region",
+              "sample",
+              "weighted",
+              "values"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "description": "What the group is based on. all is everyone who was asked, and other is anything that we don't know",
+                "type": "string",
+                "enum": [
+                  "all",
+                  "region",
+                  "area",
+                  "gender",
+                  "age",
+                  "education",
+                  "income",
+                  "language",
+                  "class",
+                  "ethnicity",
+                  "vote",
+                  "past-vote",
+                  "other"
+                ]
+              },
+              "name": {
+                "description": "The group's name in the report - E.x. Total | 18-34 | SK/MB",
+                "type": "string",
+                "minLength": 1
+              },
+              "region": {
+                "description": "The region, if this group is one that's in country.json",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "../common.schema.json#/definitions/regionId"
+                  }
+                ]
+              },
+              "sample": {
+                "description": "How many people in this group were asked, or null if it's unknown. Small groups have a large margin of error",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/sample"
+                  }
+                ]
+              },
+              "weighted": {
+                "description": "The size of this group after weighting, or null if it's unknown",
+                "allOf": [
+                  {
+                    "$ref": "../common.schema.json#/definitions/sample"
+                  }
+                ]
+              },
+              "values": {
+                "description": "One for each answer. null if the report doesn't have it",
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "wikipediaSource": {
+      "type": "object",
+      "required": [
+        "type",
+        "url",
+        "retrieved",
+        "position",
+        "citation",
+        "raw"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "wikipedia"
+        },
+        "url": {
+          "description": "The Wikipedia page",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/url"
+            }
+          ]
+        },
+        "retrieved": {
+          "description": "The day that we first saw this version of the poll. Keep the old date if nothing changed, otherwise every poll would change daily",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        },
+        "position": {
+          "description": "Which row of the table this is, starting at 0. /v1/ keeps the order of the table",
+          "type": "integer",
+          "minimum": 0
+        },
+        "citation": {
+          "description": "The source that Wikipedia uses, or null if it doesn't have one that we can read",
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "url",
+                "date"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "description": "Where the poll was published, or null if it's offline. The details are in sourceExt",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedUrl"
+                    }
+                  ]
+                },
+                "date": {
+                  "description": "When it was published, or when a Wikipedia editor last opened it. null if it's unknown",
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "../common.schema.json#/definitions/scrapedDate"
+                    }
+                  ]
+                },
+                "sourceExt": {
+                  "description": "Extra details from the citation. Don't include if there are none",
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "minProperties": 1
+                }
+              }
+            }
+          ]
+        },
+        "raw": {
+          "description": "What the table has written in it. /v1/ publishes these",
+          "type": "object",
+          "required": [
+            "pollster",
+            "method"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pollster": {
+              "description": "The name of the pollster, without footnotes",
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "description": "The polling method. Can be empty, and is null if the table doesn't have that column",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pollsterSource": {
+      "type": "object",
+      "required": [
+        "type",
+        "url",
+        "retrieved"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "pollster"
+        },
+        "url": {
+          "description": "The page or file that has this poll",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/scrapedUrl"
+            }
+          ]
+        },
+        "retrieved": {
+          "description": "The day that we first saw this version of the poll. Keep the old date if nothing changed, otherwise every poll would change daily",
+          "allOf": [
+            {
+              "$ref": "../common.schema.json#/definitions/date"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
