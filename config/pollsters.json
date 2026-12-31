@@ -113,12 +113,11 @@
       "name": "Counsel",
       "active": true,
       "canadian": true,
-      "cric": true,
+      "cric": false,
       "alternatives": [
-        "Strategic",
-        "Strategic Counsel"
+        "Counsel Public Affairs"
       ],
-      "website": "https://www.thestrategiccounsel.com/"
+      "website": "https://counselpa.com/"
     },
     {
       "name": "CRIC",
@@ -504,6 +503,17 @@
           "description": "Gets paid by NDP to do opinion polling."
         }
       ]
+    },
+    {
+      "name": "Strategic Counsel",
+      "active": true,
+      "canadian": true,
+      "cric": true,
+      "alternatives": [
+        "Strategic",
+        "The Strategic Counsel"
+      ],
+      "website": "https://www.thestrategiccounsel.com/"
     },
     {
       "name": "Thompson-Lightstone",
